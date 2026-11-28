@@ -1,0 +1,33 @@
+name: Alchemical 050 toolchain acquisition
+on:
+  push:
+    paths:
+      - '.github/workflows/alchemical-050-toolchain.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Acquire pinned Rust version and execute primitive
+        shell: bash
+        run: |
+          set -euxo pipefail
+          rustup toolchain install 1.85.1 --profile minimal
+          rustc +1.85.1 -vV
+          cargo +1.85.1 -V
+          cat > "$RUNNER_TEMP/alc050.rs" <<'RS'
+          fn pack(r:u8,b:u8,g:u8)->u32 { (r as u32)<<16 | (b as u32)<<8 | g as u32 }
+          fn main() {
+              assert_eq!(pack(255,128,64),0xff8040);
+              assert_eq!(pack(0,0,0),0);
+              assert_eq!(pack(255,255,255),0xffffff);
+              println!("ALCHEMICAL-050 smoke primitive passed; full kernel NOT qualified");
+          }
+          RS
+          sha256sum "$RUNNER_TEMP/alc050.rs"
+          rustc +1.85.1 --edition=2021 "$RUNNER_TEMP/alc050.rs" -o "$RUNNER_TEMP/alc050"
+          sha256sum "$RUNNER_TEMP/alc050"
+          "$RUNNER_TEMP/alc050"

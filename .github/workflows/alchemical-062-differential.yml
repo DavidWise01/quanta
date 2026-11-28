@@ -1,0 +1,46 @@
+name: Alchemical 062 native differential parity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-062-differential.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and stage frozen inputs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          echo "e9124ad4092736f6c97dea5273ff329126800e1cdb230390682c95cd7a328ef9  ada/alchemical-053/vectors.py" | sha256sum -c -
+          echo "fd4129b6786f17ca9a6418414b0eb52589d8f571efa51b81378bd8c3d5a6a62e  ada/alchemical-053/differential.rs" | sha256sum -c -
+          python3 ada/alchemical-053/vectors.py
+          echo "528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b  ada/alchemical-053/vectors.txt" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/alchemical"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"
+          mkdir "$RUNNER_TEMP/alchemical/tests"
+          cp ada/alchemical-053/{differential.rs,vectors.txt} "$RUNNER_TEMP/alchemical/tests/"
+      - name: Acquire compiler
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustc +1.85.1 -vV
+          cargo +1.85.1 -V
+      - name: Debug and release parity
+        working-directory: ${{ runner.temp }}/alchemical
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cargo +1.85.1 test --offline --test differential -- --nocapture 2>&1 | tee "$RUNNER_TEMP/debug.log"
+          grep -Fx 'DIFFERENTIAL_ROWS=3909' "$RUNNER_TEMP/debug.log"
+          cargo +1.85.1 test --offline --release --test differential -- --nocapture 2>&1 | tee "$RUNNER_TEMP/release.log"
+          grep -Fx 'DIFFERENTIAL_ROWS=3909' "$RUNNER_TEMP/release.log"
+          sha256sum "$RUNNER_TEMP/"{debug,release}.log

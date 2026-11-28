@@ -1,0 +1,235 @@
+﻿2026-11-28T23:08:34.8266341Z Current runner version: '2.338.2'
+2026-11-28T23:08:34.8293828Z ##[group]Runner Image Provisioner
+2026-11-28T23:08:34.8294843Z Hosted Compute Agent
+2026-11-28T23:08:34.8295556Z Version: 20261111.635
+2026-11-28T23:08:34.8296282Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T23:08:34.8297278Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T23:08:34.8298089Z Worker ID: {0584ace0-8073-41d4-a769-7389ef329826}
+2026-11-28T23:08:34.8299207Z Region: eastus
+2026-11-28T23:08:34.8299879Z Cloud: Azure
+2026-11-28T23:08:34.8300497Z ##[endgroup]
+2026-11-28T23:08:34.8302207Z ##[group]Operating System
+2026-11-28T23:08:34.8303012Z Ubuntu
+2026-11-28T23:08:34.8303700Z 24.04.5
+2026-11-28T23:08:34.8304316Z LTS
+2026-11-28T23:08:34.8304912Z ##[endgroup]
+2026-11-28T23:08:34.8305705Z ##[group]Runner Image
+2026-11-28T23:08:34.8306420Z Image: ubuntu-24.04
+2026-11-28T23:08:34.8307087Z Version: 20261122.23.1
+2026-11-28T23:08:34.8308628Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-28T23:08:34.8310811Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-28T23:08:34.8311999Z ##[endgroup]
+2026-11-28T23:08:34.8313401Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T23:08:34.8315354Z Contents: read
+2026-11-28T23:08:34.8316180Z Metadata: read
+2026-11-28T23:08:34.8316945Z ##[endgroup]
+2026-11-28T23:08:34.8319769Z Secret source: Actions
+2026-11-28T23:08:34.8320924Z Cache mode: write
+2026-11-28T23:08:34.8322013Z Prepare workflow directory
+2026-11-28T23:08:34.8673794Z Prepare all required actions
+2026-11-28T23:08:34.8727661Z Getting action download info
+2026-11-28T23:08:35.0449676Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-28T23:08:35.3454553Z Complete job name: native
+2026-11-28T23:08:35.4237142Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-28T23:08:35.4237947Z with:
+2026-11-28T23:08:35.4238333Z   persist-credentials: false
+2026-11-28T23:08:35.4238902Z   repository: DavidWise01/quanta
+2026-11-28T23:08:35.4242164Z   token: ***
+2026-11-28T23:08:35.4242521Z   ssh-strict: true
+2026-11-28T23:08:35.4242876Z   ssh-user: git
+2026-11-28T23:08:35.4243214Z   clean: true
+2026-11-28T23:08:35.4243573Z   sparse-checkout-cone-mode: true
+2026-11-28T23:08:35.4243995Z   fetch-depth: 1
+2026-11-28T23:08:35.4244347Z   fetch-tags: false
+2026-11-28T23:08:35.4244699Z   show-progress: true
+2026-11-28T23:08:35.4245056Z   lfs: false
+2026-11-28T23:08:35.4245390Z   submodules: false
+2026-11-28T23:08:35.4245743Z   set-safe-directory: true
+2026-11-28T23:08:35.4246275Z ##[endgroup]
+2026-11-28T23:08:35.6162930Z Syncing repository: DavidWise01/quanta
+2026-11-28T23:08:35.6164952Z ##[group]Getting Git version info
+2026-11-28T23:08:35.6165745Z Working directory is '/home/runner/work/quanta/quanta'
+2026-11-28T23:08:35.6166803Z [command]/usr/bin/git version
+2026-11-28T23:08:35.6202791Z git version 2.56.1
+2026-11-28T23:08:35.6219170Z ##[endgroup]
+2026-11-28T23:08:35.6231637Z Temporarily overriding HOME='/home/runner/work/_temp/ddbaa587-31e1-47d5-9f41-86aba8aa5702' before making global git config changes
+2026-11-28T23:08:35.6233828Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T23:08:35.6235821Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-28T23:08:35.6278215Z Deleting the contents of '/home/runner/work/quanta/quanta'
+2026-11-28T23:08:35.6282050Z ##[group]Initializing the repository
+2026-11-28T23:08:35.6286345Z [command]/usr/bin/git init /home/runner/work/quanta/quanta
+2026-11-28T23:08:35.7299834Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-28T23:08:35.7300873Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-28T23:08:35.7301838Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-28T23:08:35.7302938Z hint: call:
+2026-11-28T23:08:35.7303627Z hint:
+2026-11-28T23:08:35.7304157Z hint: 	git config --global init.defaultBranch <name>
+2026-11-28T23:08:35.7304737Z hint:
+2026-11-28T23:08:35.7305280Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-28T23:08:35.7306108Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-28T23:08:35.7307089Z hint:
+2026-11-28T23:08:35.7307755Z hint: 	git branch -m <name>
+2026-11-28T23:08:35.7308304Z hint:
+2026-11-28T23:08:35.7309069Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-28T23:08:35.7310002Z Initialized empty Git repository in /home/runner/work/quanta/quanta/.git/
+2026-11-28T23:08:35.7313572Z [command]/usr/bin/git remote add origin https://github.com/DavidWise01/quanta
+2026-11-28T23:08:35.7364389Z ##[endgroup]
+2026-11-28T23:08:35.7365235Z ##[group]Disabling automatic garbage collection
+2026-11-28T23:08:35.7367121Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-28T23:08:35.7403514Z ##[endgroup]
+2026-11-28T23:08:35.7404245Z ##[group]Setting up auth
+2026-11-28T23:08:35.7408309Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T23:08:35.7444785Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T23:08:35.7741931Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T23:08:35.7778080Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T23:08:35.7990313Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-28T23:08:35.8036099Z ##[endgroup]
+2026-11-28T23:08:35.8037371Z ##[group]Fetching the repository
+2026-11-28T23:08:35.8046473Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3a1b6529204b027ad95a2ecf7dec0c0ab000c538:refs/remotes/pull/3/merge
+2026-11-28T23:08:36.2206063Z From https://github.com/DavidWise01/quanta
+2026-11-28T23:08:36.2207408Z  * [new ref]         3a1b6529204b027ad95a2ecf7dec0c0ab000c538 -> pull/3/merge
+2026-11-28T23:08:36.2210819Z ##[endgroup]
+2026-11-28T23:08:36.2211778Z ##[group]Determining the checkout info
+2026-11-28T23:08:36.2219301Z ##[endgroup]
+2026-11-28T23:08:36.2219878Z [command]/usr/bin/git sparse-checkout disable
+2026-11-28T23:08:36.2276280Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-28T23:08:36.2310198Z ##[group]Checking out the ref
+2026-11-28T23:08:36.2315020Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3/merge
+2026-11-28T23:08:36.3541170Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-11-28T23:08:36.3542013Z 
+2026-11-28T23:08:36.3542664Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T23:08:36.3544164Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T23:08:36.3545701Z state without impacting any branches by switching back to a branch.
+2026-11-28T23:08:36.3546610Z 
+2026-11-28T23:08:36.3547220Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T23:08:36.3548655Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T23:08:36.3549677Z 
+2026-11-28T23:08:36.3550005Z   git switch -c <new-branch-name>
+2026-11-28T23:08:36.3550557Z 
+2026-11-28T23:08:36.3550912Z Or undo this operation with:
+2026-11-28T23:08:36.3551467Z 
+2026-11-28T23:08:36.3551783Z   git switch -
+2026-11-28T23:08:36.3552218Z 
+2026-11-28T23:08:36.3552939Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T23:08:36.3553993Z 
+2026-11-28T23:08:36.3555255Z HEAD is now at 3a1b652 Merge d3f81d0bbcf061e884ed2f474bb7e113c1916470 into f9ca9f37af3e37f6c0c27dda87e30072d5131bf4
+2026-11-28T23:08:36.3560425Z ##[endgroup]
+2026-11-28T23:08:36.3614777Z [command]/usr/bin/git log -1 --format=%H
+2026-11-28T23:08:36.3644398Z 3a1b6529204b027ad95a2ecf7dec0c0ab000c538
+2026-11-28T23:08:36.3652034Z ##[group]Removing auth
+2026-11-28T23:08:36.3654981Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T23:08:36.3689570Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T23:08:36.3892853Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T23:08:36.3921743Z http.https://github.com/.extraheader
+2026-11-28T23:08:36.3928953Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-28T23:08:36.3966494Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T23:08:36.4163063Z ##[endgroup]
+2026-11-28T23:08:36.4367346Z ##[group]Run set -euxo pipefail
+2026-11-28T23:08:36.4368138Z [36;1mset -euxo pipefail[0m
+2026-11-28T23:08:36.4369146Z [36;1mecho "RUN_ID=$GITHUB_RUN_ID HEAD=$GITHUB_SHA"[0m
+2026-11-28T23:08:36.4370372Z [36;1mbase64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"[0m
+2026-11-28T23:08:36.4372454Z [36;1mecho "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -[0m
+2026-11-28T23:08:36.4374171Z [36;1mmkdir "$RUNNER_TEMP/alchemical"[0m
+2026-11-28T23:08:36.4375183Z [36;1mtar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"[0m
+2026-11-28T23:08:36.4417719Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T23:08:36.4418600Z ##[endgroup]
+2026-11-28T23:08:36.4493980Z + echo 'RUN_ID=46200128719 HEAD=3a1b6529204b027ad95a2ecf7dec0c0ab000c538'
+2026-11-28T23:08:36.4495314Z RUN_ID=46200128719 HEAD=3a1b6529204b027ad95a2ecf7dec0c0ab000c538
+2026-11-28T23:08:36.4496339Z + base64 -d ada/alchemical-052/kernel.b64
+2026-11-28T23:08:36.4511566Z + echo '8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  /home/runner/work/_temp/kernel.tar.gz'
+2026-11-28T23:08:36.4513254Z + sha256sum -c -
+2026-11-28T23:08:36.4525789Z /home/runner/work/_temp/kernel.tar.gz: OK
+2026-11-28T23:08:36.4527690Z + mkdir /home/runner/work/_temp/alchemical
+2026-11-28T23:08:36.4540043Z + tar -xzf /home/runner/work/_temp/kernel.tar.gz -C /home/runner/work/_temp/alchemical
+2026-11-28T23:08:36.4619012Z ##[group]Run rustup toolchain install 1.85.1 --profile minimal
+2026-11-28T23:08:36.4620112Z [36;1mrustup toolchain install 1.85.1 --profile minimal[0m
+2026-11-28T23:08:36.4620947Z [36;1mrustc +1.85.1 -vV[0m
+2026-11-28T23:08:36.4621520Z [36;1mcargo +1.85.1 -V[0m
+2026-11-28T23:08:36.4622086Z [36;1mopenssl version[0m
+2026-11-28T23:08:36.4656689Z shell: /usr/bin/bash -e {0}
+2026-11-28T23:08:36.4657286Z ##[endgroup]
+2026-11-28T23:08:36.5077392Z info: syncing channel updates for 1.85.1-x86_64-unknown-linux-gnu
+2026-11-28T23:08:36.6553009Z info: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)
+2026-11-28T23:08:36.6554664Z info: downloading 3 components
+2026-11-28T23:08:42.9642700Z 
+2026-11-28T23:08:42.9711476Z   1.85.1-x86_64-unknown-linux-gnu installed - rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-28T23:08:42.9712306Z 
+2026-11-28T23:08:42.9947301Z rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-28T23:08:42.9947982Z binary: rustc
+2026-11-28T23:08:42.9948504Z commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+2026-11-28T23:08:42.9949116Z commit-date: 2025-03-15
+2026-11-28T23:08:42.9949376Z host: x86_64-unknown-linux-gnu
+2026-11-28T23:08:42.9949616Z release: 1.85.1
+2026-11-28T23:08:42.9949852Z LLVM version: 19.1.7
+2026-11-28T23:08:43.0027427Z cargo 1.85.1 (d73d2caf9 2024-12-31)
+2026-11-28T23:08:43.0052070Z OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+2026-11-28T23:08:43.0116895Z ##[group]Run set -euxo pipefail
+2026-11-28T23:08:43.0117196Z [36;1mset -euxo pipefail[0m
+2026-11-28T23:08:43.0117634Z [36;1mcargo +1.85.1 test --offline --all-targets -- --nocapture 2>&1 | tee "$RUNNER_TEMP/alchemical-debug.log"[0m
+2026-11-28T23:08:43.0118144Z [36;1msha256sum "$RUNNER_TEMP/alchemical-debug.log"[0m
+2026-11-28T23:08:43.0157981Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T23:08:43.0158311Z ##[endgroup]
+2026-11-28T23:08:43.0212920Z + cargo +1.85.1 test --offline --all-targets -- --nocapture
+2026-11-28T23:08:43.0213750Z + tee /home/runner/work/_temp/alchemical-debug.log
+2026-11-28T23:08:43.0552833Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-28T23:08:43.5426043Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+2026-11-28T23:08:43.5427945Z      Running unittests src/lib.rs (target/debug/deps/alchemical-b8945a6319575bbc)
+2026-11-28T23:08:43.5439058Z 
+2026-11-28T23:08:43.5439312Z running 11 tests
+2026-11-28T23:08:43.5451537Z test clock::tests::overflow ... ok
+2026-11-28T23:08:43.5452128Z test clock::tests::continuity ... ok
+2026-11-28T23:08:43.5452709Z test banks::tests::masks ... ok
+2026-11-28T23:08:43.5453092Z test grammar::tests::addresses ... ok
+2026-11-28T23:08:43.5459710Z test grammar::tests::canonical ... ok
+2026-11-28T23:08:43.5475136Z test banks::tests::byte_positions ... ok
+2026-11-28T23:08:43.5475791Z test grammar::tests::isolation ... ok
+2026-11-28T23:08:43.5489355Z test tests::faults ... ok
+2026-11-28T23:08:43.5490044Z test tests::roundtrip ... ok
+2026-11-28T23:08:43.5563092Z test receipt::tests::chain ... ok
+2026-11-28T23:08:43.5595804Z test recovery::tests::bounded ... ok
+2026-11-28T23:08:43.5596070Z 
+2026-11-28T23:08:43.5596389Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-11-28T23:08:43.5596756Z 
+2026-11-28T23:08:43.5608453Z + sha256sum /home/runner/work/_temp/alchemical-debug.log
+2026-11-28T23:08:43.5620310Z 2f07cc546821ea29ac2c4ac7775e5bc9a6085af5af26642a3758848357801d67  /home/runner/work/_temp/alchemical-debug.log
+2026-11-28T23:08:43.5652692Z ##[group]Run set -euxo pipefail
+2026-11-28T23:08:43.5652950Z [36;1mset -euxo pipefail[0m
+2026-11-28T23:08:43.5653362Z [36;1mcargo +1.85.1 test --offline --release --all-targets -- --nocapture 2>&1 | tee "$RUNNER_TEMP/alchemical-release.log"[0m
+2026-11-28T23:08:43.5653822Z [36;1msha256sum "$RUNNER_TEMP/alchemical-release.log"[0m
+2026-11-28T23:08:43.5691759Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T23:08:43.5692045Z ##[endgroup]
+2026-11-28T23:08:43.5743258Z + cargo +1.85.1 test --offline --release --all-targets -- --nocapture
+2026-11-28T23:08:43.5744136Z + tee /home/runner/work/_temp/alchemical-release.log
+2026-11-28T23:08:43.5860292Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-28T23:08:44.0816363Z     Finished `release` profile [optimized] target(s) in 0.50s
+2026-11-28T23:08:44.0817326Z      Running unittests src/lib.rs (target/release/deps/alchemical-a694f53650f58af4)
+2026-11-28T23:08:44.0828034Z 
+2026-11-28T23:08:44.0828221Z running 11 tests
+2026-11-28T23:08:44.0831747Z test banks::tests::byte_positions ... ok
+2026-11-28T23:08:44.0832383Z test banks::tests::masks ... ok
+2026-11-28T23:08:44.0832742Z test clock::tests::continuity ... ok
+2026-11-28T23:08:44.0833087Z test clock::tests::overflow ... ok
+2026-11-28T23:08:44.0833418Z test grammar::tests::addresses ... ok
+2026-11-28T23:08:44.0834056Z test grammar::tests::canonical ... ok
+2026-11-28T23:08:44.0834665Z test grammar::tests::isolation ... ok
+2026-11-28T23:08:44.0835535Z test tests::faults ... ok
+2026-11-28T23:08:44.0836010Z test tests::roundtrip ... ok
+2026-11-28T23:08:44.0841717Z test recovery::tests::bounded ... ok
+2026-11-28T23:08:44.0925875Z test receipt::tests::chain ... ok
+2026-11-28T23:08:44.0926125Z 
+2026-11-28T23:08:44.0926437Z test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-11-28T23:08:44.0927127Z 
+2026-11-28T23:08:44.0941054Z + sha256sum /home/runner/work/_temp/alchemical-release.log
+2026-11-28T23:08:44.0955486Z c327ea9285e9e764220fa8f23b7c4ed0259a92d312423e9ab09b1a23624650d2  /home/runner/work/_temp/alchemical-release.log
+2026-11-28T23:08:44.1051012Z Post job cleanup.
+2026-11-28T23:08:44.1743689Z [command]/usr/bin/git version
+2026-11-28T23:08:44.1812751Z git version 2.56.1
+2026-11-28T23:08:44.1845801Z Temporarily overriding HOME='/home/runner/work/_temp/d88b915a-52ca-48ab-8d77-2a5db652068b' before making global git config changes
+2026-11-28T23:08:44.1850900Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T23:08:44.1851622Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-28T23:08:44.1885852Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T23:08:44.1916913Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T23:08:44.2160009Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T23:08:44.2189850Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T23:08:44.2543686Z Cleaning up orphan processes
+2026-11-28T23:08:44.2922088Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

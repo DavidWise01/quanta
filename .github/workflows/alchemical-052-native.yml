@@ -1,0 +1,43 @@
+name: Alchemical 052 frozen native kernel
+on:
+  push:
+    paths:
+      - '.github/workflows/alchemical-052-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify source capsule and unpack
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/alchemical"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"
+      - name: Acquire toolchain and record identity
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustc +1.85.1 -vV
+          cargo +1.85.1 -V
+          openssl version
+      - name: Check and compile frozen kernel
+        working-directory: ${{ runner.temp }}/alchemical
+        run: |
+          cargo +1.85.1 check --offline --all-targets
+          cargo +1.85.1 build --offline --release
+          cargo +1.85.1 test --offline --no-run
+      - name: Debug regression
+        working-directory: ${{ runner.temp }}/alchemical
+        run: cargo +1.85.1 test --offline --all-targets -- --nocapture
+      - name: Release regression
+        working-directory: ${{ runner.temp }}/alchemical
+        run: cargo +1.85.1 test --offline --release --all-targets -- --nocapture
+      - name: Record release binary identity
+        working-directory: ${{ runner.temp }}/alchemical
+        run: sha256sum target/release/libalchemical.so

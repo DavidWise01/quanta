@@ -1,0 +1,98 @@
+﻿2026-11-29T14:16:03.9039310Z Current runner version: '2.338.2'
+2026-11-29T14:16:03.9065398Z ##[group]Runner Image Provisioner
+2026-11-29T14:16:03.9066465Z Hosted Compute Agent
+2026-11-29T14:16:03.9067217Z Version: 20261111.635
+2026-11-29T14:16:03.9067909Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T14:16:03.9069021Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T14:16:03.9069842Z Worker ID: {fda183c4-edd2-4cf4-8e57-170c1ded2354}
+2026-11-29T14:16:03.9070598Z Region: southcentralus
+2026-11-29T14:16:03.9071311Z Cloud: Azure
+2026-11-29T14:16:03.9071884Z ##[endgroup]
+2026-11-29T14:16:03.9073450Z ##[group]Operating System
+2026-11-29T14:16:03.9074208Z Ubuntu
+2026-11-29T14:16:03.9074748Z 24.04.5
+2026-11-29T14:16:03.9075340Z LTS
+2026-11-29T14:16:03.9075881Z ##[endgroup]
+2026-11-29T14:16:03.9076452Z ##[group]Runner Image
+2026-11-29T14:16:03.9077116Z Image: ubuntu-24.04
+2026-11-29T14:16:03.9077692Z Version: 20261122.23.1
+2026-11-29T14:16:03.9079420Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T14:16:03.9081014Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T14:16:03.9082078Z ##[endgroup]
+2026-11-29T14:16:03.9083286Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T14:16:03.9085526Z Contents: read
+2026-11-29T14:16:03.9086174Z Metadata: read
+2026-11-29T14:16:03.9086818Z ##[endgroup]
+2026-11-29T14:16:03.9089119Z Secret source: Actions
+2026-11-29T14:16:03.9090101Z Cache mode: write
+2026-11-29T14:16:03.9091202Z Prepare workflow directory
+2026-11-29T14:16:03.9432006Z Prepare all required actions
+2026-11-29T14:16:03.9486604Z Getting action download info
+2026-11-29T14:16:04.2096196Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-11-29T14:16:04.8392035Z Complete job name: compare
+2026-11-29T14:16:04.9205439Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-11-29T14:16:04.9206641Z with:
+2026-11-29T14:16:04.9207088Z   pattern: replica-*
+2026-11-29T14:16:04.9207566Z   path: replicas
+2026-11-29T14:16:04.9208025Z   merge-multiple: false
+2026-11-29T14:16:04.9208707Z   repository: DavidWise01/quanta
+2026-11-29T14:16:04.9209237Z   run-id: 46271836229
+2026-11-29T14:16:04.9209978Z ##[endgroup]
+2026-11-29T14:16:05.4633036Z (node:2195) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T14:16:05.4636053Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T14:16:05.6576247Z Found 2 artifact(s)
+2026-11-29T14:16:05.6578493Z Filtering artifacts by pattern 'replica-*'
+2026-11-29T14:16:05.6599771Z Preparing to download the following artifacts:
+2026-11-29T14:16:05.6602802Z - replica-b (ID: 15314467130, Size: 193687, Expected Digest: sha256:f2a534673251afd62897e5aacba6267f2e2f865c7ec02db89d1ac192e8d14d8a)
+2026-11-29T14:16:05.6607494Z - replica-a (ID: 15314004874, Size: 193686, Expected Digest: sha256:e7a5f88c178cd39a225bac44cde3a5a7050260292fa47e012b865c735a4aff0f)
+2026-11-29T14:16:05.8345244Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4e388c8a-94a1-8683-9d52-7a079542f19a/workflow-job-run-fefd6ea9-8416-55fa-ad5d-3372e0a9f12f/artifacts/a4cbc37e5a91a42b1c415688b5adcc7f696e2330e83aa5bd684cf22c96b174d3.zip
+2026-11-29T14:16:05.8346851Z Starting download of artifact to: /home/runner/work/quanta/quanta/replicas/replica-b
+2026-11-29T14:16:05.9201411Z Redirecting to blob download url: https://productionresultssa4.blob.core.windows.net/actions-results/4e388c8a-94a1-8683-9d52-7a079542f19a/workflow-job-run-b9b3a7b7-00b4-5b75-b9d2-5ccfe799e760/artifacts/63f963e071c0ffeda92db1eb82f5e9ca20fb33fe27b7bc2640cf620cacb35166.zip
+2026-11-29T14:16:05.9204256Z Starting download of artifact to: /home/runner/work/quanta/quanta/replicas/replica-a
+2026-11-29T14:16:06.0030904Z (node:2195) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-11-29T14:16:06.0979669Z SHA256 digest of downloaded artifact is f2a534673251afd62897e5aacba6267f2e2f865c7ec02db89d1ac192e8d14d8a
+2026-11-29T14:16:06.0980459Z Artifact download completed successfully.
+2026-11-29T14:16:06.1743789Z SHA256 digest of downloaded artifact is e7a5f88c178cd39a225bac44cde3a5a7050260292fa47e012b865c735a4aff0f
+2026-11-29T14:16:06.1744504Z Artifact download completed successfully.
+2026-11-29T14:16:06.1744905Z Total of 2 artifact(s) downloaded
+2026-11-29T14:16:06.1750141Z Download artifact has finished successfully
+2026-11-29T14:16:06.1975345Z ##[group]Run set -euxo pipefail
+2026-11-29T14:16:06.1975833Z [36;1mset -euxo pipefail[0m
+2026-11-29T14:16:06.1976344Z [36;1mfor r in a b; do (cd "replicas/replica-$r" && sha256sum -c SHA256SUMS); done[0m
+2026-11-29T14:16:06.1976981Z [36;1mcmp replicas/replica-a/compiler.txt replicas/replica-b/compiler.txt[0m
+2026-11-29T14:16:06.1977606Z [36;1mcmp replicas/replica-a/libalchemical.so replicas/replica-b/libalchemical.so[0m
+2026-11-29T14:16:06.1978527Z [36;1mcmp replicas/replica-a/alchemical.wasm replicas/replica-b/alchemical.wasm[0m
+2026-11-29T14:16:06.1979137Z [36;1mcd replicas/replica-a[0m
+2026-11-29T14:16:06.1979743Z [36;1mecho '43cd0a31968c0b9f2bda1b055b3572fec93cb7d6c4cbf0befe8e9b3c0a670c3d  libalchemical.so' | sha256sum -c -[0m
+2026-11-29T14:16:06.1980637Z [36;1mecho 'a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  alchemical.wasm' | sha256sum -c -[0m
+2026-11-29T14:16:06.1981300Z [36;1mecho 'ISOLATED_BINARY_PARITY=2; AUTHORITY=HOLD'[0m
+2026-11-29T14:16:06.2028785Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T14:16:06.2029276Z ##[endgroup]
+2026-11-29T14:16:06.2114350Z + for r in a b
+2026-11-29T14:16:06.2116824Z + cd replicas/replica-a
+2026-11-29T14:16:06.2117230Z + sha256sum -c SHA256SUMS
+2026-11-29T14:16:06.2141616Z libalchemical.so: OK
+2026-11-29T14:16:06.2141987Z alchemical.wasm: OK
+2026-11-29T14:16:06.2142305Z compiler.txt: OK
+2026-11-29T14:16:06.2142586Z identity.txt: OK
+2026-11-29T14:16:06.2144660Z + for r in a b
+2026-11-29T14:16:06.2147374Z + cd replicas/replica-b
+2026-11-29T14:16:06.2147945Z + sha256sum -c SHA256SUMS
+2026-11-29T14:16:06.2164173Z libalchemical.so: OK
+2026-11-29T14:16:06.2164581Z alchemical.wasm: OK
+2026-11-29T14:16:06.2164891Z compiler.txt: OK
+2026-11-29T14:16:06.2165183Z identity.txt: OK
+2026-11-29T14:16:06.2167487Z + cmp replicas/replica-a/compiler.txt replicas/replica-b/compiler.txt
+2026-11-29T14:16:06.2179963Z + cmp replicas/replica-a/libalchemical.so replicas/replica-b/libalchemical.so
+2026-11-29T14:16:06.2193743Z + cmp replicas/replica-a/alchemical.wasm replicas/replica-b/alchemical.wasm
+2026-11-29T14:16:06.2205235Z + cd replicas/replica-a
+2026-11-29T14:16:06.2208792Z + echo '43cd0a31968c0b9f2bda1b055b3572fec93cb7d6c4cbf0befe8e9b3c0a670c3d  libalchemical.so'
+2026-11-29T14:16:06.2210138Z + sha256sum -c -
+2026-11-29T14:16:06.2224498Z libalchemical.so: OK
+2026-11-29T14:16:06.2230171Z + echo 'a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  alchemical.wasm'
+2026-11-29T14:16:06.2231208Z + sha256sum -c -
+2026-11-29T14:16:06.2243229Z alchemical.wasm: OK
+2026-11-29T14:16:06.2246389Z + echo 'ISOLATED_BINARY_PARITY=2; AUTHORITY=HOLD'
+2026-11-29T14:16:06.2247121Z ISOLATED_BINARY_PARITY=2; AUTHORITY=HOLD
+2026-11-29T14:16:06.2339803Z Cleaning up orphan processes
+2026-11-29T14:16:06.2726186Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

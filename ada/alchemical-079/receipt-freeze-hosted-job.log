@@ -1,0 +1,544 @@
+﻿2026-11-29T18:56:35.2365765Z Current runner version: '2.338.2'
+2026-11-29T18:56:35.2385329Z ##[group]Runner Image Provisioner
+2026-11-29T18:56:35.2385951Z Hosted Compute Agent
+2026-11-29T18:56:35.2386448Z Version: 20261111.635
+2026-11-29T18:56:35.2386898Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T18:56:35.2387447Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T18:56:35.2387940Z Worker ID: {b48e04b5-c655-4b91-98a6-2ded8e8d363a}
+2026-11-29T18:56:35.2388461Z Region: us-west-2
+2026-11-29T18:56:35.2388868Z Cloud: AWS
+2026-11-29T18:56:35.2389253Z ##[endgroup]
+2026-11-29T18:56:35.2390562Z ##[group]Operating System
+2026-11-29T18:56:35.2391031Z Ubuntu
+2026-11-29T18:56:35.2391395Z 24.04.5
+2026-11-29T18:56:35.2391766Z LTS
+2026-11-29T18:56:35.2392144Z ##[endgroup]
+2026-11-29T18:56:35.2392513Z ##[group]Runner Image
+2026-11-29T18:56:35.2393021Z Image: ubuntu-24.04
+2026-11-29T18:56:35.2393429Z Version: 20261122.23.1
+2026-11-29T18:56:35.2394319Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T18:56:35.2395406Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T18:56:35.2396128Z ##[endgroup]
+2026-11-29T18:56:35.2396893Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T18:56:35.2398621Z Contents: read
+2026-11-29T18:56:35.2399025Z Metadata: read
+2026-11-29T18:56:35.2399432Z ##[endgroup]
+2026-11-29T18:56:35.2401272Z Secret source: Actions
+2026-11-29T18:56:35.2401960Z Cache mode: write
+2026-11-29T18:56:35.2402466Z Prepare workflow directory
+2026-11-29T18:56:35.2632410Z Prepare all required actions
+2026-11-29T18:56:35.2668538Z Getting action download info
+2026-11-29T18:56:35.6031867Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-29T18:56:36.9586637Z Complete job name: parity (ubuntu-24.04)
+2026-11-29T18:56:37.0350755Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-29T18:56:37.0352316Z with:
+2026-11-29T18:56:37.0353096Z   persist-credentials: false
+2026-11-29T18:56:37.0354071Z   repository: DavidWise01/quanta
+2026-11-29T18:56:37.0360784Z   token: ***
+2026-11-29T18:56:37.0361814Z   ssh-strict: true
+2026-11-29T18:56:37.0362572Z   ssh-user: git
+2026-11-29T18:56:37.0363419Z   clean: true
+2026-11-29T18:56:37.0364254Z   sparse-checkout-cone-mode: true
+2026-11-29T18:56:37.0365181Z   fetch-depth: 1
+2026-11-29T18:56:37.0365969Z   fetch-tags: false
+2026-11-29T18:56:37.0366752Z   show-progress: true
+2026-11-29T18:56:37.0367569Z   lfs: false
+2026-11-29T18:56:37.0368320Z   submodules: false
+2026-11-29T18:56:37.0369124Z   set-safe-directory: true
+2026-11-29T18:56:37.0370350Z ##[endgroup]
+2026-11-29T18:56:40.3501717Z Syncing repository: DavidWise01/quanta
+2026-11-29T18:56:40.3503132Z ##[group]Getting Git version info
+2026-11-29T18:56:40.3503653Z Working directory is '/home/runner/work/quanta/quanta'
+2026-11-29T18:56:40.3504326Z [command]/usr/bin/git version
+2026-11-29T18:56:40.6888724Z git version 2.56.1
+2026-11-29T18:56:40.6910735Z ##[endgroup]
+2026-11-29T18:56:40.6923101Z Temporarily overriding HOME='/home/runner/work/_temp/ca228fcd-8302-43b2-8b40-e0325ba2d220' before making global git config changes
+2026-11-29T18:56:40.6926595Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T18:56:40.6927145Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T18:56:40.7218903Z Deleting the contents of '/home/runner/work/quanta/quanta'
+2026-11-29T18:56:40.7222316Z ##[group]Initializing the repository
+2026-11-29T18:56:40.7225919Z [command]/usr/bin/git init /home/runner/work/quanta/quanta
+2026-11-29T18:56:40.7751606Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T18:56:40.7752552Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T18:56:40.7753201Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T18:56:40.7753646Z hint: call:
+2026-11-29T18:56:40.7754163Z hint:
+2026-11-29T18:56:40.7754527Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T18:56:40.7755070Z hint:
+2026-11-29T18:56:40.7755484Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T18:56:40.7756120Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T18:56:40.7756614Z hint:
+2026-11-29T18:56:40.7756926Z hint: 	git branch -m <name>
+2026-11-29T18:56:40.7757257Z hint:
+2026-11-29T18:56:40.7757657Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T18:56:40.7758263Z Initialized empty Git repository in /home/runner/work/quanta/quanta/.git/
+2026-11-29T18:56:40.7767359Z [command]/usr/bin/git remote add origin https://github.com/DavidWise01/quanta
+2026-11-29T18:56:40.7811779Z ##[endgroup]
+2026-11-29T18:56:40.7812767Z ##[group]Disabling automatic garbage collection
+2026-11-29T18:56:40.7814714Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T18:56:40.7836707Z ##[endgroup]
+2026-11-29T18:56:40.7837234Z ##[group]Setting up auth
+2026-11-29T18:56:40.7842096Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T18:56:40.7869507Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T18:56:41.1788613Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T18:56:41.1816726Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T18:56:41.1968590Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T18:56:41.1995684Z ##[endgroup]
+2026-11-29T18:56:41.1996734Z ##[group]Fetching the repository
+2026-11-29T18:56:41.2007756Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +aa70b73e98b725c6ba0432051eff13c7c8f55cd1:refs/remotes/pull/3/merge
+2026-11-29T18:56:41.9377883Z From https://github.com/DavidWise01/quanta
+2026-11-29T18:56:41.9378530Z  * [new ref]         aa70b73e98b725c6ba0432051eff13c7c8f55cd1 -> pull/3/merge
+2026-11-29T18:56:41.9382042Z ##[endgroup]
+2026-11-29T18:56:41.9382544Z ##[group]Determining the checkout info
+2026-11-29T18:56:41.9384814Z ##[endgroup]
+2026-11-29T18:56:41.9390170Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T18:56:41.9458261Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T18:56:41.9479299Z ##[group]Checking out the ref
+2026-11-29T18:56:41.9482869Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3/merge
+2026-11-29T18:56:42.0454242Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-11-29T18:56:42.0454977Z 
+2026-11-29T18:56:42.0455257Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T18:56:42.0455874Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T18:56:42.0456471Z state without impacting any branches by switching back to a branch.
+2026-11-29T18:56:42.0456840Z 
+2026-11-29T18:56:42.0457066Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T18:56:42.0457630Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T18:56:42.0458012Z 
+2026-11-29T18:56:42.0458379Z   git switch -c <new-branch-name>
+2026-11-29T18:56:42.0458638Z 
+2026-11-29T18:56:42.0458798Z Or undo this operation with:
+2026-11-29T18:56:42.0458967Z 
+2026-11-29T18:56:42.0459151Z   git switch -
+2026-11-29T18:56:42.0459349Z 
+2026-11-29T18:56:42.0459604Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T18:56:42.0459946Z 
+2026-11-29T18:56:42.0460571Z HEAD is now at aa70b73 Merge 81cfe20dc33730bfa9f0030a6822c8132e68a1df into 1a12f37648d7462b3b7f3e997744720663bfbdab
+2026-11-29T18:56:42.0472249Z ##[endgroup]
+2026-11-29T18:56:42.0513882Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T18:56:42.0540586Z aa70b73e98b725c6ba0432051eff13c7c8f55cd1
+2026-11-29T18:56:42.0547334Z ##[group]Removing auth
+2026-11-29T18:56:42.0549800Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T18:56:42.0572733Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T18:56:42.0724559Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T18:56:42.0746158Z http.https://github.com/.extraheader
+2026-11-29T18:56:42.0751837Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T18:56:42.0775393Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T18:56:42.0919802Z ##[endgroup]
+2026-11-29T18:56:42.1081941Z ##[group]Run set -euxo pipefail
+2026-11-29T18:56:42.1082367Z [36;1mset -euxo pipefail[0m
+2026-11-29T18:56:42.1082724Z [36;1mgit -c core.autocrlf=false checkout HEAD -- ada/alchemical-053/vectors.py[0m
+2026-11-29T18:56:42.1083542Z [36;1mpython -c 'import hashlib,pathlib; p=pathlib.Path("ada/alchemical-053/vectors.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert hashlib.sha256(b).hexdigest()=="e9124ad4092736f6c97dea5273ff329126800e1cdb230390682c95cd7a328ef9"; p.write_bytes(b)'[0m
+2026-11-29T18:56:42.1084311Z [36;1mpython ada/alchemical-053/vectors.py[0m
+2026-11-29T18:56:42.1086908Z [36;1mpython -c 'import base64,hashlib,pathlib,tarfile,io,os,shutil; p=pathlib.Path("ada"); b=base64.b64decode((p/"alchemical-052/kernel.b64").read_bytes()); assert hashlib.sha256(b).hexdigest()=="8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05"; root=pathlib.Path(os.environ["RUNNER_TEMP"])/"alchemical"; root.mkdir(); t=tarfile.open(fileobj=io.BytesIO(b),mode="r:gz"); assert all(m.isfile() and (m.name=="Cargo.toml" or (m.name.startswith("src/") and m.name.count("/")==1 and m.name.endswith(".rs"))) for m in t.getmembers()); t.extractall(root); (root/"tests").mkdir(); files={"differential.rs":"fd4129b6786f17ca9a6418414b0eb52589d8f571efa51b81378bd8c3d5a6a62e","vectors.txt":"528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"}; [(lambda data,name,h: (hashlib.sha256(data).hexdigest()==h or (_ for _ in ()).throw(ValueError(name)),(root/"tests"/name).write_bytes(data)))((p/"alchemical-053"/name).read_bytes().replace(b"\r\n",b"\n"),name,h) for name,h in files.items()]'[0m
+2026-11-29T18:56:42.4896031Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:42.4896464Z ##[endgroup]
+2026-11-29T18:56:42.4962158Z + git -c core.autocrlf=false checkout HEAD -- ada/alchemical-053/vectors.py
+2026-11-29T18:56:42.5163057Z + python -c 'import hashlib,pathlib; p=pathlib.Path("ada/alchemical-053/vectors.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert hashlib.sha256(b).hexdigest()=="e9124ad4092736f6c97dea5273ff329126800e1cdb230390682c95cd7a328ef9"; p.write_bytes(b)'
+2026-11-29T18:56:42.5375422Z + python ada/alchemical-053/vectors.py
+2026-11-29T18:56:42.5683134Z {
+2026-11-29T18:56:42.5683459Z   "counts": {
+2026-11-29T18:56:42.5683734Z     "A": 1296,
+2026-11-29T18:56:42.5684018Z     "R": 1040,
+2026-11-29T18:56:42.5684256Z     "H": 84,
+2026-11-29T18:56:42.5684461Z     "G": 256,
+2026-11-29T18:56:42.5684675Z     "B": 512,
+2026-11-29T18:56:42.5684878Z     "T": 721
+2026-11-29T18:56:42.5685247Z   },
+2026-11-29T18:56:42.5685478Z   "total": 3909,
+2026-11-29T18:56:42.5685797Z   "sha256": "528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"
+2026-11-29T18:56:42.5686175Z }
+2026-11-29T18:56:42.5721573Z + python -c 'import base64,hashlib,pathlib,tarfile,io,os,shutil; p=pathlib.Path("ada"); b=base64.b64decode((p/"alchemical-052/kernel.b64").read_bytes()); assert hashlib.sha256(b).hexdigest()=="8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05"; root=pathlib.Path(os.environ["RUNNER_TEMP"])/"alchemical"; root.mkdir(); t=tarfile.open(fileobj=io.BytesIO(b),mode="r:gz"); assert all(m.isfile() and (m.name=="Cargo.toml" or (m.name.startswith("src/") and m.name.count("/")==1 and m.name.endswith(".rs"))) for m in t.getmembers()); t.extractall(root); (root/"tests").mkdir(); files={"differential.rs":"fd4129b6786f17ca9a6418414b0eb52589d8f571efa51b81378bd8c3d5a6a62e","vectors.txt":"528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"}; [(lambda data,name,h: (hashlib.sha256(data).hexdigest()==h or (_ for _ in ()).throw(ValueError(name)),(root/"tests"/name).write_bytes(data)))((p/"alchemical-053"/name).read_bytes().replace(b"\r\n",b"\n"),name,h) for name,h in files.items()]'
+2026-11-29T18:56:42.6025106Z ##[group]Run rustup toolchain install 1.85.1 --profile minimal
+2026-11-29T18:56:42.6025523Z [36;1mrustup toolchain install 1.85.1 --profile minimal[0m
+2026-11-29T18:56:42.6025825Z [36;1mrustc +1.85.1 -vV[0m
+2026-11-29T18:56:42.6049244Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:42.6049638Z ##[endgroup]
+2026-11-29T18:56:43.6807821Z info: syncing channel updates for 1.85.1-x86_64-unknown-linux-gnu
+2026-11-29T18:56:44.0310890Z info: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T18:56:44.0311441Z info: downloading 3 components
+2026-11-29T18:56:50.3698775Z 
+2026-11-29T18:56:50.3758665Z   1.85.1-x86_64-unknown-linux-gnu installed - rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T18:56:50.3759206Z 
+2026-11-29T18:56:50.3914261Z rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T18:56:50.3914592Z binary: rustc
+2026-11-29T18:56:50.3914980Z commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+2026-11-29T18:56:50.3915459Z commit-date: 2025-03-15
+2026-11-29T18:56:50.3915704Z host: x86_64-unknown-linux-gnu
+2026-11-29T18:56:50.3915967Z release: 1.85.1
+2026-11-29T18:56:50.3916257Z LLVM version: 19.1.7
+2026-11-29T18:56:50.3951463Z ##[group]Run set -euxo pipefail
+2026-11-29T18:56:50.3951776Z [36;1mset -euxo pipefail[0m
+2026-11-29T18:56:50.3952245Z [36;1mtest "$(git hash-object ada/alchemical-078/receipt-equivalence.rs)" = 0478c677eafa863f65aa8db1a92ba80585851760[0m
+2026-11-29T18:56:50.3952748Z [36;1mcp -a "$RUNNER_TEMP/alchemical" "$RUNNER_TEMP/ancestral"[0m
+2026-11-29T18:56:50.3953215Z [36;1mcat ada/alchemical-078/receipt-equivalence.rs >> "$RUNNER_TEMP/ancestral/src/receipt.rs"[0m
+2026-11-29T18:56:50.3953606Z [36;1mcd "$RUNNER_TEMP/ancestral"[0m
+2026-11-29T18:56:50.3954070Z [36;1mRECEIPT_EXPORT="$RUNNER_TEMP/ancestral.bin" cargo +1.85.1 test --offline --lib receipt::receipt_equivalence::export_chain -- --nocapture[0m
+2026-11-29T18:56:50.3976360Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:50.3976731Z ##[endgroup]
+2026-11-29T18:56:50.4014702Z ++ git hash-object ada/alchemical-078/receipt-equivalence.rs
+2026-11-29T18:56:50.4025577Z + test 0478c677eafa863f65aa8db1a92ba80585851760 = 0478c677eafa863f65aa8db1a92ba80585851760
+2026-11-29T18:56:50.4026219Z + cp -a /home/runner/work/_temp/alchemical /home/runner/work/_temp/ancestral
+2026-11-29T18:56:50.4038221Z + cat ada/alchemical-078/receipt-equivalence.rs
+2026-11-29T18:56:50.4046232Z + cd /home/runner/work/_temp/ancestral
+2026-11-29T18:56:50.4046697Z + RECEIPT_EXPORT=/home/runner/work/_temp/ancestral.bin
+2026-11-29T18:56:50.4051817Z + cargo +1.85.1 test --offline --lib receipt::receipt_equivalence::export_chain -- --nocapture
+2026-11-29T18:56:50.4334531Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/ancestral)
+2026-11-29T18:56:51.1471156Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+2026-11-29T18:56:51.1476922Z      Running unittests src/lib.rs (target/debug/deps/alchemical-b8945a6319575bbc)
+2026-11-29T18:56:51.1484818Z 
+2026-11-29T18:56:51.1485305Z running 1 test
+2026-11-29T18:56:52.7496242Z RECEIPT_EXPORT_ROWS=1082
+2026-11-29T18:56:52.7497036Z test receipt::receipt_equivalence::export_chain ... ok
+2026-11-29T18:56:52.7497249Z 
+2026-11-29T18:56:52.7497574Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 1.60s
+2026-11-29T18:56:52.7497833Z 
+2026-11-29T18:56:52.7543802Z ##[group]Run set -euxo pipefail
+2026-11-29T18:56:52.7544150Z [36;1mset -euxo pipefail[0m
+2026-11-29T18:56:52.7544950Z [36;1mpython -c 'import pathlib,subprocess; p=pathlib.Path("ada/alchemical-078/stage-successor-v2.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert subprocess.check_output(["git","hash-object","--stdin"],input=b).decode().strip()=="04e96b71a3a16054d3140b5a3fcae9b7984176d3"'[0m
+2026-11-29T18:56:52.7545833Z [36;1mpython ada/alchemical-078/stage-successor-v2.py[0m
+2026-11-29T18:56:52.7569111Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:52.7569471Z ##[endgroup]
+2026-11-29T18:56:52.7604954Z + python -c 'import pathlib,subprocess; p=pathlib.Path("ada/alchemical-078/stage-successor-v2.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert subprocess.check_output(["git","hash-object","--stdin"],input=b).decode().strip()=="04e96b71a3a16054d3140b5a3fcae9b7984176d3"'
+2026-11-29T18:56:52.7833982Z + python ada/alchemical-078/stage-successor-v2.py
+2026-11-29T18:56:52.8023070Z OVERLAY_STAGED; FROZEN_CAPSULE_UNCHANGED
+2026-11-29T18:56:52.8103037Z ##[group]Run set -euxo pipefail
+2026-11-29T18:56:52.8103380Z [36;1mset -euxo pipefail[0m
+2026-11-29T18:56:52.8103628Z [36;1mcargo +1.85.1 generate-lockfile[0m
+2026-11-29T18:56:52.8104232Z [36;1mpython -c 'import hashlib,pathlib; assert hashlib.sha256(pathlib.Path("Cargo.lock").read_bytes()).hexdigest()=="92a240195bd8d0abc5b19c1f74bcb2ad981b6f853f7e3a2282e82f6d5fe0ef68"'[0m
+2026-11-29T18:56:52.8104802Z [36;1mcargo +1.85.1 fetch --locked[0m
+2026-11-29T18:56:52.8105063Z [36;1mcat Cargo.lock[0m
+2026-11-29T18:56:52.8105514Z [36;1mpython -c 'import hashlib,pathlib; print("LOCK_SHA256="+hashlib.sha256(pathlib.Path("Cargo.lock").read_bytes()).hexdigest())'[0m
+2026-11-29T18:56:52.8127525Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:52.8127827Z ##[endgroup]
+2026-11-29T18:56:52.8164142Z + cargo +1.85.1 generate-lockfile
+2026-11-29T18:56:52.8256174Z     Updating crates.io index
+2026-11-29T18:56:52.9268596Z      Locking 10 packages to latest compatible versions
+2026-11-29T18:56:52.9270050Z       Adding generic-array v0.14.7 (available: v0.14.9)
+2026-11-29T18:56:52.9273265Z       Adding sha2 v0.10.9 (available: v0.11.0)
+2026-11-29T18:56:52.9292412Z + python -c 'import hashlib,pathlib; assert hashlib.sha256(pathlib.Path("Cargo.lock").read_bytes()).hexdigest()=="92a240195bd8d0abc5b19c1f74bcb2ad981b6f853f7e3a2282e82f6d5fe0ef68"'
+2026-11-29T18:56:52.9501010Z + cargo +1.85.1 fetch --locked
+2026-11-29T18:56:52.9746337Z  Downloading crates ...
+2026-11-29T18:56:53.0324364Z   Downloaded crypto-common v0.1.7
+2026-11-29T18:56:53.0361559Z   Downloaded cpufeatures v0.2.17
+2026-11-29T18:56:53.0369226Z   Downloaded version_check v0.9.5
+2026-11-29T18:56:53.0435519Z   Downloaded block-buffer v0.10.4
+2026-11-29T18:56:53.0457810Z   Downloaded typenum v1.20.1
+2026-11-29T18:56:53.0492514Z   Downloaded cfg-if v1.0.5
+2026-11-29T18:56:53.0496211Z   Downloaded digest v0.10.7
+2026-11-29T18:56:53.0543867Z   Downloaded libc v0.2.191
+2026-11-29T18:56:53.1800522Z   Downloaded sha2 v0.10.9
+2026-11-29T18:56:53.2547076Z   Downloaded generic-array v0.14.7
+2026-11-29T18:56:53.2595156Z + cat Cargo.lock
+2026-11-29T18:56:53.2603681Z # This file is automatically @generated by Cargo.
+2026-11-29T18:56:53.2604218Z # It is not intended for manual editing.
+2026-11-29T18:56:53.2604545Z version = 4
+2026-11-29T18:56:53.2604746Z 
+2026-11-29T18:56:53.2604873Z [[package]]
+2026-11-29T18:56:53.2605127Z name = "alchemical"
+2026-11-29T18:56:53.2605437Z version = "0.9.0"
+2026-11-29T18:56:53.2605708Z dependencies = [
+2026-11-29T18:56:53.2605951Z  "sha2",
+2026-11-29T18:56:53.2606231Z ]
+2026-11-29T18:56:53.2606391Z 
+2026-11-29T18:56:53.2606505Z [[package]]
+2026-11-29T18:56:53.2607101Z name = "block-buffer"
+2026-11-29T18:56:53.2607403Z version = "0.10.4"
+2026-11-29T18:56:53.2607778Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2608263Z checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
+2026-11-29T18:56:53.2608623Z dependencies = [
+2026-11-29T18:56:53.2608858Z  "generic-array",
+2026-11-29T18:56:53.2609333Z + python -c 'import hashlib,pathlib; print("LOCK_SHA256="+hashlib.sha256(pathlib.Path("Cargo.lock").read_bytes()).hexdigest())'
+2026-11-29T18:56:53.2609744Z ]
+2026-11-29T18:56:53.2609894Z 
+2026-11-29T18:56:53.2609974Z [[package]]
+2026-11-29T18:56:53.2610404Z name = "cfg-if"
+2026-11-29T18:56:53.2610647Z version = "1.0.5"
+2026-11-29T18:56:53.2610936Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2611325Z checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+2026-11-29T18:56:53.2611601Z 
+2026-11-29T18:56:53.2611680Z [[package]]
+2026-11-29T18:56:53.2611910Z name = "cpufeatures"
+2026-11-29T18:56:53.2612142Z version = "0.2.17"
+2026-11-29T18:56:53.2612430Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2612826Z checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
+2026-11-29T18:56:53.2613196Z dependencies = [
+2026-11-29T18:56:53.2613559Z  "libc",
+2026-11-29T18:56:53.2613850Z ]
+2026-11-29T18:56:53.2614011Z 
+2026-11-29T18:56:53.2614095Z [[package]]
+2026-11-29T18:56:53.2614305Z name = "crypto-common"
+2026-11-29T18:56:53.2614546Z version = "0.1.7"
+2026-11-29T18:56:53.2614845Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2615291Z checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
+2026-11-29T18:56:53.2615642Z dependencies = [
+2026-11-29T18:56:53.2615859Z  "generic-array",
+2026-11-29T18:56:53.2616078Z  "typenum",
+2026-11-29T18:56:53.2616296Z ]
+2026-11-29T18:56:53.2616387Z 
+2026-11-29T18:56:53.2616481Z [[package]]
+2026-11-29T18:56:53.2616702Z name = "digest"
+2026-11-29T18:56:53.2616914Z version = "0.10.7"
+2026-11-29T18:56:53.2617191Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2617617Z checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
+2026-11-29T18:56:53.2617993Z dependencies = [
+2026-11-29T18:56:53.2618232Z  "block-buffer",
+2026-11-29T18:56:53.2618444Z  "crypto-common",
+2026-11-29T18:56:53.2618646Z ]
+2026-11-29T18:56:53.2618765Z 
+2026-11-29T18:56:53.2618869Z [[package]]
+2026-11-29T18:56:53.2619079Z name = "generic-array"
+2026-11-29T18:56:53.2619352Z version = "0.14.7"
+2026-11-29T18:56:53.2619631Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2620001Z checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
+2026-11-29T18:56:53.2620562Z dependencies = [
+2026-11-29T18:56:53.2620777Z  "typenum",
+2026-11-29T18:56:53.2620991Z  "version_check",
+2026-11-29T18:56:53.2621190Z ]
+2026-11-29T18:56:53.2621281Z 
+2026-11-29T18:56:53.2621374Z [[package]]
+2026-11-29T18:56:53.2621611Z name = "libc"
+2026-11-29T18:56:53.2621815Z version = "0.2.191"
+2026-11-29T18:56:53.2622091Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2622481Z checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+2026-11-29T18:56:53.2622728Z 
+2026-11-29T18:56:53.2622807Z [[package]]
+2026-11-29T18:56:53.2623062Z name = "sha2"
+2026-11-29T18:56:53.2623267Z version = "0.10.9"
+2026-11-29T18:56:53.2623538Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2623932Z checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
+2026-11-29T18:56:53.2624258Z dependencies = [
+2026-11-29T18:56:53.2624493Z  "cfg-if",
+2026-11-29T18:56:53.2624694Z  "cpufeatures",
+2026-11-29T18:56:53.2624885Z  "digest",
+2026-11-29T18:56:53.2625102Z ]
+2026-11-29T18:56:53.2625222Z 
+2026-11-29T18:56:53.2625328Z [[package]]
+2026-11-29T18:56:53.2625556Z name = "typenum"
+2026-11-29T18:56:53.2625761Z version = "1.20.1"
+2026-11-29T18:56:53.2626114Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2626526Z checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+2026-11-29T18:56:53.2626782Z 
+2026-11-29T18:56:53.2626879Z [[package]]
+2026-11-29T18:56:53.2627084Z name = "version_check"
+2026-11-29T18:56:53.2627314Z version = "0.9.5"
+2026-11-29T18:56:53.2627587Z source = "registry+https://github.com/rust-lang/crates.io-index"
+2026-11-29T18:56:53.2628013Z checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+2026-11-29T18:56:53.2786552Z LOCK_SHA256=92a240195bd8d0abc5b19c1f74bcb2ad981b6f853f7e3a2282e82f6d5fe0ef68
+2026-11-29T18:56:53.2848633Z ##[group]Run set -euxo pipefail
+2026-11-29T18:56:53.2848990Z [36;1mset -euxo pipefail[0m
+2026-11-29T18:56:53.2849391Z [36;1mcat ada/alchemical-078/receipt-equivalence.rs >> "$RUNNER_TEMP/alchemical/src/receipt.rs"[0m
+2026-11-29T18:56:53.2849831Z [36;1mcd "$RUNNER_TEMP/alchemical"[0m
+2026-11-29T18:56:53.2850536Z [36;1mRECEIPT_EXPORT="$RUNNER_TEMP/successor.bin" cargo +1.85.1 test --locked --offline --lib receipt::receipt_equivalence::export_chain -- --nocapture[0m
+2026-11-29T18:56:53.2851120Z [36;1mcmp "$RUNNER_TEMP/ancestral.bin" "$RUNNER_TEMP/successor.bin"[0m
+2026-11-29T18:56:53.2851659Z [36;1mecho "dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e  $RUNNER_TEMP/ancestral.bin" | sha256sum -c -[0m
+2026-11-29T18:56:53.2852303Z [36;1mecho "dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e  $RUNNER_TEMP/successor.bin" | sha256sum -c -[0m
+2026-11-29T18:56:53.2852841Z [36;1msha256sum "$RUNNER_TEMP/"{ancestral,successor}.bin[0m
+2026-11-29T18:56:53.2853237Z [36;1mecho 'RECEIPT_EQUIVALENCE=1082; AUTHORITY=HOLD'[0m
+2026-11-29T18:56:53.2875878Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:53.2876244Z ##[endgroup]
+2026-11-29T18:56:53.2913165Z + cat ada/alchemical-078/receipt-equivalence.rs
+2026-11-29T18:56:53.2920983Z + cd /home/runner/work/_temp/alchemical
+2026-11-29T18:56:53.2921391Z + RECEIPT_EXPORT=/home/runner/work/_temp/successor.bin
+2026-11-29T18:56:53.2921907Z + cargo +1.85.1 test --locked --offline --lib receipt::receipt_equivalence::export_chain -- --nocapture
+2026-11-29T18:56:53.3242504Z    Compiling version_check v0.9.5
+2026-11-29T18:56:53.3243077Z    Compiling typenum v1.20.1
+2026-11-29T18:56:53.3243416Z    Compiling cfg-if v1.0.5
+2026-11-29T18:56:53.3243813Z    Compiling cpufeatures v0.2.17
+2026-11-29T18:56:53.4393477Z    Compiling generic-array v0.14.7
+2026-11-29T18:56:53.8974093Z    Compiling block-buffer v0.10.4
+2026-11-29T18:56:53.8974563Z    Compiling crypto-common v0.1.7
+2026-11-29T18:56:53.9341196Z    Compiling digest v0.10.7
+2026-11-29T18:56:53.9939174Z    Compiling sha2 v0.10.9
+2026-11-29T18:56:54.1519002Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-29T18:56:54.1720423Z warning: unused imports: `Command`, `Stdio`, and `io::Write`
+2026-11-29T18:56:54.1720966Z  --> src/receipt.rs:3:11
+2026-11-29T18:56:54.1721322Z   |
+2026-11-29T18:56:54.1721581Z 3 | use std::{io::Write,process::{Command,Stdio}};
+2026-11-29T18:56:54.1721896Z   |           ^^^^^^^^^           ^^^^^^^ ^^^^^
+2026-11-29T18:56:54.1722146Z   |
+2026-11-29T18:56:54.1722365Z   = note: `#[warn(unused_imports)]` on by default
+2026-11-29T18:56:54.1722582Z 
+2026-11-29T18:56:54.6146386Z warning: `alchemical` (lib test) generated 1 warning (run `cargo fix --lib -p alchemical --tests` to apply 1 suggestion)
+2026-11-29T18:56:54.6147072Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.31s
+2026-11-29T18:56:54.6151836Z      Running unittests src/lib.rs (target/debug/deps/alchemical-aec0fb8bb795382c)
+2026-11-29T18:56:54.6161739Z 
+2026-11-29T18:56:54.6162094Z running 1 test
+2026-11-29T18:56:54.6334975Z RECEIPT_EXPORT_ROWS=1082
+2026-11-29T18:56:54.6336021Z test receipt::receipt_equivalence::export_chain ... ok
+2026-11-29T18:56:54.6336502Z 
+2026-11-29T18:56:54.6336770Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.02s
+2026-11-29T18:56:54.6337258Z 
+2026-11-29T18:56:54.6344546Z + cmp /home/runner/work/_temp/ancestral.bin /home/runner/work/_temp/successor.bin
+2026-11-29T18:56:54.6357173Z + echo 'dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e  /home/runner/work/_temp/ancestral.bin'
+2026-11-29T18:56:54.6357931Z + sha256sum -c -
+2026-11-29T18:56:54.6369355Z /home/runner/work/_temp/ancestral.bin: OK
+2026-11-29T18:56:54.6372697Z + echo 'dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e  /home/runner/work/_temp/successor.bin'
+2026-11-29T18:56:54.6373279Z + sha256sum -c -
+2026-11-29T18:56:54.6383006Z /home/runner/work/_temp/successor.bin: OK
+2026-11-29T18:56:54.6384617Z + sha256sum /home/runner/work/_temp/ancestral.bin /home/runner/work/_temp/successor.bin
+2026-11-29T18:56:54.6394313Z dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e  /home/runner/work/_temp/ancestral.bin
+2026-11-29T18:56:54.6395060Z dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e  /home/runner/work/_temp/successor.bin
+2026-11-29T18:56:54.6396262Z + echo 'RECEIPT_EQUIVALENCE=1082; AUTHORITY=HOLD'
+2026-11-29T18:56:54.6396610Z RECEIPT_EQUIVALENCE=1082; AUTHORITY=HOLD
+2026-11-29T18:56:54.6426467Z ##[group]Run set -euxo pipefail
+2026-11-29T18:56:54.6426794Z [36;1mset -euxo pipefail[0m
+2026-11-29T18:56:54.6427184Z [36;1mcargo +1.85.1 test --locked --offline --lib -- --skip receipt::receipt_equivalence::export_chain[0m
+2026-11-29T18:56:54.6427716Z [36;1mcargo +1.85.1 test --locked --offline --test differential -- --nocapture 2>&1 | tee debug.log[0m
+2026-11-29T18:56:54.6428114Z [36;1mgrep -F 'DIFFERENTIAL_ROWS=3909' debug.log[0m
+2026-11-29T18:56:54.6428523Z [36;1mcargo +1.85.1 test --locked --offline --release --lib -- --skip receipt::receipt_equivalence::export_chain[0m
+2026-11-29T18:56:54.6429069Z [36;1mcargo +1.85.1 test --locked --offline --release --test differential -- --nocapture 2>&1 | tee release.log[0m
+2026-11-29T18:56:54.6429506Z [36;1mgrep -F 'DIFFERENTIAL_ROWS=3909' release.log[0m
+2026-11-29T18:56:54.6430159Z [36;1mRECEIPT_EXPORT="$RUNNER_TEMP/successor-release.bin" cargo +1.85.1 test --locked --offline --release --lib receipt::receipt_equivalence::export_chain -- --nocapture[0m
+2026-11-29T18:56:54.6430936Z [36;1mcmp "$RUNNER_TEMP/ancestral.bin" "$RUNNER_TEMP/successor-release.bin"[0m
+2026-11-29T18:56:54.6431406Z [36;1mecho 'SUCCESSOR_PARITY=7818; RELEASE_RECEIPT_EQUIVALENCE=1082; AUTHORITY=HOLD'[0m
+2026-11-29T18:56:54.6455119Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T18:56:54.6455434Z ##[endgroup]
+2026-11-29T18:56:54.6490068Z + cargo +1.85.1 test --locked --offline --lib -- --skip receipt::receipt_equivalence::export_chain
+2026-11-29T18:56:54.6618919Z warning: unused imports: `Command`, `Stdio`, and `io::Write`
+2026-11-29T18:56:54.6619292Z  --> src/receipt.rs:3:11
+2026-11-29T18:56:54.6619515Z   |
+2026-11-29T18:56:54.6619736Z 3 | use std::{io::Write,process::{Command,Stdio}};
+2026-11-29T18:56:54.6620041Z   |           ^^^^^^^^^           ^^^^^^^ ^^^^^
+2026-11-29T18:56:54.6620468Z   |
+2026-11-29T18:56:54.6620731Z   = note: `#[warn(unused_imports)]` on by default
+2026-11-29T18:56:54.6620895Z 
+2026-11-29T18:56:54.6621197Z warning: `alchemical` (lib test) generated 1 warning (run `cargo fix --lib -p alchemical --tests` to apply 1 suggestion)
+2026-11-29T18:56:54.6621712Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+2026-11-29T18:56:54.6622145Z      Running unittests src/lib.rs (target/debug/deps/alchemical-aec0fb8bb795382c)
+2026-11-29T18:56:54.6628994Z 
+2026-11-29T18:56:54.6629089Z running 12 tests
+2026-11-29T18:56:54.6634551Z test clock::tests::overflow ... ok
+2026-11-29T18:56:54.6635037Z test clock::tests::continuity ... ok
+2026-11-29T18:56:54.6635356Z test banks::tests::masks ... ok
+2026-11-29T18:56:54.6635718Z test grammar::tests::addresses ... ok
+2026-11-29T18:56:54.6636416Z test grammar::tests::canonical ... ok
+2026-11-29T18:56:54.6649697Z test receipt::tests::chain ... ok
+2026-11-29T18:56:54.6650908Z test banks::tests::byte_positions ... ok
+2026-11-29T18:56:54.6651494Z test grammar::tests::isolation ... ok
+2026-11-29T18:56:54.6651941Z test tests::faults ... ok
+2026-11-29T18:56:54.6683394Z test tests::roundtrip ... ok
+2026-11-29T18:56:54.6735972Z test recovery::tests::bounded ... ok
+2026-11-29T18:56:54.6878969Z test receipt::sha256_successor_tests::standard_vectors ... ok
+2026-11-29T18:56:54.6879258Z 
+2026-11-29T18:56:54.6879533Z test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+2026-11-29T18:56:54.6879951Z 
+2026-11-29T18:56:54.6889480Z + cargo +1.85.1 test --locked --offline --test differential -- --nocapture
+2026-11-29T18:56:54.6889920Z + tee debug.log
+2026-11-29T18:56:54.7016791Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-29T18:56:54.7187727Z warning: unused imports: `Command`, `Stdio`, and `io::Write`
+2026-11-29T18:56:54.7188176Z  --> src/receipt.rs:3:11
+2026-11-29T18:56:54.7188559Z   |
+2026-11-29T18:56:54.7188895Z 3 | use std::{io::Write,process::{Command,Stdio}};
+2026-11-29T18:56:54.7189286Z   |           ^^^^^^^^^           ^^^^^^^ ^^^^^
+2026-11-29T18:56:54.7189657Z   |
+2026-11-29T18:56:54.7190183Z   = note: `#[warn(unused_imports)]` on by default
+2026-11-29T18:56:54.7190629Z 
+2026-11-29T18:56:55.0777880Z warning: `alchemical` (lib) generated 1 warning (run `cargo fix --lib -p alchemical` to apply 1 suggestion)
+2026-11-29T18:56:55.3232363Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+2026-11-29T18:56:55.3237610Z      Running tests/differential.rs (target/debug/deps/differential-dce2ff3db90c89f1)
+2026-11-29T18:56:55.3246531Z 
+2026-11-29T18:56:55.3247157Z running 1 test
+2026-11-29T18:56:55.3445802Z DIFFERENTIAL_ROWS=3909
+2026-11-29T18:56:55.3446170Z test differential ... ok
+2026-11-29T18:56:55.3446438Z 
+2026-11-29T18:56:55.3446699Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+2026-11-29T18:56:55.3446951Z 
+2026-11-29T18:56:55.3456540Z + grep -F DIFFERENTIAL_ROWS=3909 debug.log
+2026-11-29T18:56:55.3466147Z DIFFERENTIAL_ROWS=3909
+2026-11-29T18:56:55.3466908Z + cargo +1.85.1 test --locked --offline --release --lib -- --skip receipt::receipt_equivalence::export_chain
+2026-11-29T18:56:55.3599799Z    Compiling version_check v0.9.5
+2026-11-29T18:56:55.3600191Z    Compiling typenum v1.20.1
+2026-11-29T18:56:55.3601996Z    Compiling cfg-if v1.0.5
+2026-11-29T18:56:55.3605632Z    Compiling cpufeatures v0.2.17
+2026-11-29T18:56:55.4659202Z    Compiling generic-array v0.14.7
+2026-11-29T18:56:55.9589094Z    Compiling crypto-common v0.1.7
+2026-11-29T18:56:55.9590030Z    Compiling block-buffer v0.10.4
+2026-11-29T18:56:55.9989348Z    Compiling digest v0.10.7
+2026-11-29T18:56:56.0725376Z    Compiling sha2 v0.10.9
+2026-11-29T18:56:56.5810444Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-29T18:56:56.6006079Z warning: unused imports: `Command`, `Stdio`, and `io::Write`
+2026-11-29T18:56:56.6006629Z  --> src/receipt.rs:3:11
+2026-11-29T18:56:56.6007119Z   |
+2026-11-29T18:56:56.6007510Z 3 | use std::{io::Write,process::{Command,Stdio}};
+2026-11-29T18:56:56.6007904Z   |           ^^^^^^^^^           ^^^^^^^ ^^^^^
+2026-11-29T18:56:56.6008259Z   |
+2026-11-29T18:56:56.6008556Z   = note: `#[warn(unused_imports)]` on by default
+2026-11-29T18:56:56.6008783Z 
+2026-11-29T18:56:57.0332443Z warning: `alchemical` (lib test) generated 1 warning (run `cargo fix --lib -p alchemical --tests` to apply 1 suggestion)
+2026-11-29T18:56:57.0333325Z     Finished `release` profile [optimized] target(s) in 1.68s
+2026-11-29T18:56:57.0337734Z      Running unittests src/lib.rs (target/release/deps/alchemical-85b0b82e4779e085)
+2026-11-29T18:56:57.0346617Z 
+2026-11-29T18:56:57.0346932Z running 12 tests
+2026-11-29T18:56:57.0349392Z test clock::tests::continuity ... ok
+2026-11-29T18:56:57.0349900Z test clock::tests::overflow ... ok
+2026-11-29T18:56:57.0350485Z test banks::tests::byte_positions ... ok
+2026-11-29T18:56:57.0350837Z test grammar::tests::addresses ... ok
+2026-11-29T18:56:57.0351522Z test banks::tests::masks ... ok
+2026-11-29T18:56:57.0351821Z test grammar::tests::canonical ... ok
+2026-11-29T18:56:57.0352163Z test grammar::tests::isolation ... ok
+2026-11-29T18:56:57.0352489Z test receipt::tests::chain ... ok
+2026-11-29T18:56:57.0360971Z test recovery::tests::bounded ... ok
+2026-11-29T18:56:57.0361502Z test receipt::sha256_successor_tests::standard_vectors ... ok
+2026-11-29T18:56:57.0361956Z test tests::faults ... ok
+2026-11-29T18:56:57.0362259Z test tests::roundtrip ... ok
+2026-11-29T18:56:57.0362481Z 
+2026-11-29T18:56:57.0362723Z test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+2026-11-29T18:56:57.0363079Z 
+2026-11-29T18:56:57.0373599Z + cargo +1.85.1 test --locked --offline --release --test differential -- --nocapture
+2026-11-29T18:56:57.0374120Z + tee release.log
+2026-11-29T18:56:57.0509682Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-29T18:56:57.0671688Z warning: unused imports: `Command`, `Stdio`, and `io::Write`
+2026-11-29T18:56:57.0672270Z  --> src/receipt.rs:3:11
+2026-11-29T18:56:57.0672526Z   |
+2026-11-29T18:56:57.0672888Z 3 | use std::{io::Write,process::{Command,Stdio}};
+2026-11-29T18:56:57.0673421Z   |           ^^^^^^^^^           ^^^^^^^ ^^^^^
+2026-11-29T18:56:57.0673753Z   |
+2026-11-29T18:56:57.0674059Z   = note: `#[warn(unused_imports)]` on by default
+2026-11-29T18:56:57.0674331Z 
+2026-11-29T18:56:57.4074607Z warning: `alchemical` (lib) generated 1 warning (run `cargo fix --lib -p alchemical` to apply 1 suggestion)
+2026-11-29T18:56:57.6785381Z     Finished `release` profile [optimized] target(s) in 0.63s
+2026-11-29T18:56:57.6789857Z      Running tests/differential.rs (target/release/deps/differential-7d9c6addc140bc5c)
+2026-11-29T18:56:57.6799825Z 
+2026-11-29T18:56:57.6800654Z running 1 test
+2026-11-29T18:56:57.6817375Z DIFFERENTIAL_ROWS=3909
+2026-11-29T18:56:57.6817720Z test differential ... ok
+2026-11-29T18:56:57.6817925Z 
+2026-11-29T18:56:57.6818336Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+2026-11-29T18:56:57.6818728Z 
+2026-11-29T18:56:57.6827953Z + grep -F DIFFERENTIAL_ROWS=3909 release.log
+2026-11-29T18:56:57.6836628Z DIFFERENTIAL_ROWS=3909
+2026-11-29T18:56:57.6838013Z + RECEIPT_EXPORT=/home/runner/work/_temp/successor-release.bin
+2026-11-29T18:56:57.6838694Z + cargo +1.85.1 test --locked --offline --release --lib receipt::receipt_equivalence::export_chain -- --nocapture
+2026-11-29T18:56:57.6972457Z warning: unused imports: `Command`, `Stdio`, and `io::Write`
+2026-11-29T18:56:57.6972991Z  --> src/receipt.rs:3:11
+2026-11-29T18:56:57.6973296Z   |
+2026-11-29T18:56:57.6973652Z 3 | use std::{io::Write,process::{Command,Stdio}};
+2026-11-29T18:56:57.6974039Z   |           ^^^^^^^^^           ^^^^^^^ ^^^^^
+2026-11-29T18:56:57.6974400Z   |
+2026-11-29T18:56:57.6974745Z   = note: `#[warn(unused_imports)]` on by default
+2026-11-29T18:56:57.6975023Z 
+2026-11-29T18:56:57.6975387Z warning: `alchemical` (lib test) generated 1 warning (run `cargo fix --lib -p alchemical --tests` to apply 1 suggestion)
+2026-11-29T18:56:57.6976032Z     Finished `release` profile [optimized] target(s) in 0.00s
+2026-11-29T18:56:57.6976507Z      Running unittests src/lib.rs (target/release/deps/alchemical-85b0b82e4779e085)
+2026-11-29T18:56:57.6982591Z 
+2026-11-29T18:56:57.6983147Z running 1 test
+2026-11-29T18:56:57.7001314Z RECEIPT_EXPORT_ROWS=1082
+2026-11-29T18:56:57.7001941Z test receipt::receipt_equivalence::export_chain ... ok
+2026-11-29T18:56:57.7002339Z 
+2026-11-29T18:56:57.7002699Z test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+2026-11-29T18:56:57.7003119Z 
+2026-11-29T18:56:57.7009784Z + cmp /home/runner/work/_temp/ancestral.bin /home/runner/work/_temp/successor-release.bin
+2026-11-29T18:56:57.7017988Z + echo 'SUCCESSOR_PARITY=7818; RELEASE_RECEIPT_EQUIVALENCE=1082; AUTHORITY=HOLD'
+2026-11-29T18:56:57.7018408Z SUCCESSOR_PARITY=7818; RELEASE_RECEIPT_EQUIVALENCE=1082; AUTHORITY=HOLD
+2026-11-29T18:56:57.7109844Z Post job cleanup.
+2026-11-29T18:56:57.7751257Z [command]/usr/bin/git version
+2026-11-29T18:56:57.7785312Z git version 2.56.1
+2026-11-29T18:56:57.7815463Z Temporarily overriding HOME='/home/runner/work/_temp/134ea66f-5e37-4b2b-87ee-9be703860866' before making global git config changes
+2026-11-29T18:56:57.7816087Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T18:56:57.7820419Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T18:56:57.7852632Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T18:56:57.7876889Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T18:56:57.8036887Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T18:56:57.8066111Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T18:56:57.8376009Z Cleaning up orphan processes
+2026-11-29T18:56:57.8677409Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

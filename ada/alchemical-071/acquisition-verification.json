@@ -1,0 +1,31 @@
+{
+  "version": "ALCHEMICAL-071",
+  "run_id": 46269868775,
+  "artifact_id": 15313512109,
+  "archive_bytes": 267112,
+  "archive_sha256": "d4605244db87fbd6c03fa7704873c13a6f188a07ab7aa79e08ddd7d739c5c50b",
+  "archive_crc": "PASS",
+  "manifest": "8/8",
+  "file_count": 9,
+  "build_identity": "80aeff327ad62593a547b6c0e63c7b5d41ca8759",
+  "workflow_head": "9c30a06b88eb0aed69d1089ac0e31164e2ff0db6",
+  "native": {
+    "bytes": 404464,
+    "sha256": "43cd0a31968c0b9f2bda1b055b3572fec93cb7d6c4cbf0befe8e9b3c0a670c3d",
+    "historical_match": true,
+    "header": "ELF"
+  },
+  "wasm": {
+    "bytes": 21638,
+    "sha256": "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f",
+    "historical_match": true,
+    "header": "WASM v1"
+  },
+  "replay": {
+    "rows": 1082,
+    "bytes": 227299,
+    "sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122"
+  },
+  "scope": "Downloaded rebuild ZIP inspected outside compilation runner; original historical bytes unavailable; no independent administrative custody",
+  "authority": "HOLD"
+}

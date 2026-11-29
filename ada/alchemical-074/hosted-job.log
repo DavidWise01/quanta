@@ -1,0 +1,266 @@
+﻿2026-11-29T15:14:16.1070544Z Current runner version: '2.338.2'
+2026-11-29T15:14:16.1106573Z ##[group]Runner Image Provisioner
+2026-11-29T15:14:16.1108001Z Hosted Compute Agent
+2026-11-29T15:14:16.1109039Z Version: 20261111.635
+2026-11-29T15:14:16.1110296Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T15:14:16.1111771Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T15:14:16.1112950Z Worker ID: {ff17bbbd-c141-49b2-a2a2-ae1800dce721}
+2026-11-29T15:14:16.1114242Z Region: eastus
+2026-11-29T15:14:16.1115205Z Cloud: Azure
+2026-11-29T15:14:16.1116098Z ##[endgroup]
+2026-11-29T15:14:16.1119125Z ##[group]Operating System
+2026-11-29T15:14:16.1120488Z Ubuntu
+2026-11-29T15:14:16.1121449Z 24.04.5
+2026-11-29T15:14:16.1122340Z LTS
+2026-11-29T15:14:16.1123332Z ##[endgroup]
+2026-11-29T15:14:16.1124324Z ##[group]Runner Image
+2026-11-29T15:14:16.1125326Z Image: ubuntu-24.04
+2026-11-29T15:14:16.1126407Z Version: 20261122.23.1
+2026-11-29T15:14:16.1128455Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T15:14:16.1131635Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T15:14:16.1133366Z ##[endgroup]
+2026-11-29T15:14:16.1135345Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T15:14:16.1138438Z Contents: read
+2026-11-29T15:14:16.1139875Z Metadata: read
+2026-11-29T15:14:16.1140845Z ##[endgroup]
+2026-11-29T15:14:16.1144322Z Secret source: Actions
+2026-11-29T15:14:16.1145909Z Cache mode: write
+2026-11-29T15:14:16.1147551Z Prepare workflow directory
+2026-11-29T15:14:16.1641996Z Prepare all required actions
+2026-11-29T15:14:16.1714072Z Getting action download info
+2026-11-29T15:14:16.3593706Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-29T15:14:16.6275227Z Complete job name: wasm
+2026-11-29T15:14:16.7335331Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-29T15:14:16.7336413Z with:
+2026-11-29T15:14:16.7336893Z   persist-credentials: false
+2026-11-29T15:14:16.7337427Z   repository: DavidWise01/quanta
+2026-11-29T15:14:16.7341161Z   token: ***
+2026-11-29T15:14:16.7341600Z   ssh-strict: true
+2026-11-29T15:14:16.7342043Z   ssh-user: git
+2026-11-29T15:14:16.7342456Z   clean: true
+2026-11-29T15:14:16.7342893Z   sparse-checkout-cone-mode: true
+2026-11-29T15:14:16.7343409Z   fetch-depth: 1
+2026-11-29T15:14:16.7343832Z   fetch-tags: false
+2026-11-29T15:14:16.7344269Z   show-progress: true
+2026-11-29T15:14:16.7344706Z   lfs: false
+2026-11-29T15:14:16.7345116Z   submodules: false
+2026-11-29T15:14:16.7345557Z   set-safe-directory: true
+2026-11-29T15:14:16.7346375Z ##[endgroup]
+2026-11-29T15:14:16.9998722Z Syncing repository: DavidWise01/quanta
+2026-11-29T15:14:17.0002229Z ##[group]Getting Git version info
+2026-11-29T15:14:17.0003827Z Working directory is '/home/runner/work/quanta/quanta'
+2026-11-29T15:14:17.0006036Z [command]/usr/bin/git version
+2026-11-29T15:14:17.0084295Z git version 2.56.1
+2026-11-29T15:14:17.0108622Z ##[endgroup]
+2026-11-29T15:14:17.0129556Z Temporarily overriding HOME='/home/runner/work/_temp/948eef08-16c1-4f81-adc9-4310d595bc08' before making global git config changes
+2026-11-29T15:14:17.0132393Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T15:14:17.0135935Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T15:14:17.0193051Z Deleting the contents of '/home/runner/work/quanta/quanta'
+2026-11-29T15:14:17.0197662Z ##[group]Initializing the repository
+2026-11-29T15:14:17.0204474Z [command]/usr/bin/git init /home/runner/work/quanta/quanta
+2026-11-29T15:14:17.0361559Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T15:14:17.0363584Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T15:14:17.0365480Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T15:14:17.0366959Z hint: call:
+2026-11-29T15:14:17.0368120Z hint:
+2026-11-29T15:14:17.0369098Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T15:14:17.0370482Z hint:
+2026-11-29T15:14:17.0371599Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T15:14:17.0373333Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T15:14:17.0374672Z hint:
+2026-11-29T15:14:17.0375468Z hint: 	git branch -m <name>
+2026-11-29T15:14:17.0376361Z hint:
+2026-11-29T15:14:17.0377680Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T15:14:17.0380138Z Initialized empty Git repository in /home/runner/work/quanta/quanta/.git/
+2026-11-29T15:14:17.0383427Z [command]/usr/bin/git remote add origin https://github.com/DavidWise01/quanta
+2026-11-29T15:14:17.0542022Z ##[endgroup]
+2026-11-29T15:14:17.0543388Z ##[group]Disabling automatic garbage collection
+2026-11-29T15:14:17.0544235Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T15:14:17.0580820Z ##[endgroup]
+2026-11-29T15:14:17.0582426Z ##[group]Setting up auth
+2026-11-29T15:14:17.0603780Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T15:14:17.0702306Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T15:14:17.2626339Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T15:14:17.2671176Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T15:14:17.2929030Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T15:14:17.2984227Z ##[endgroup]
+2026-11-29T15:14:17.2985897Z ##[group]Fetching the repository
+2026-11-29T15:14:17.2999726Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +979755554de8db8d95478dd721b634cdb5b34358:refs/remotes/pull/3/merge
+2026-11-29T15:14:17.7240884Z From https://github.com/DavidWise01/quanta
+2026-11-29T15:14:17.7243859Z  * [new ref]         979755554de8db8d95478dd721b634cdb5b34358 -> pull/3/merge
+2026-11-29T15:14:17.7255480Z ##[endgroup]
+2026-11-29T15:14:17.7269972Z ##[group]Determining the checkout info
+2026-11-29T15:14:17.7271961Z ##[endgroup]
+2026-11-29T15:14:17.7273227Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T15:14:17.7334364Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T15:14:17.7381116Z ##[group]Checking out the ref
+2026-11-29T15:14:17.7387088Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3/merge
+2026-11-29T15:14:17.9001493Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-11-29T15:14:17.9002899Z 
+2026-11-29T15:14:17.9004039Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T15:14:17.9006785Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T15:14:17.9009717Z state without impacting any branches by switching back to a branch.
+2026-11-29T15:14:17.9011361Z 
+2026-11-29T15:14:17.9012436Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T15:14:17.9014979Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T15:14:17.9016425Z 
+2026-11-29T15:14:17.9017029Z   git switch -c <new-branch-name>
+2026-11-29T15:14:17.9018067Z 
+2026-11-29T15:14:17.9018848Z Or undo this operation with:
+2026-11-29T15:14:17.9019962Z 
+2026-11-29T15:14:17.9020458Z   git switch -
+2026-11-29T15:14:17.9021122Z 
+2026-11-29T15:14:17.9022124Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T15:14:17.9024238Z 
+2026-11-29T15:14:17.9026604Z HEAD is now at 9797555 Merge 3e2c6870fcd582b24fbee72531d972d5174f7262 into 897ddc7a00a55c50fd84963cc0d433a108bdb716
+2026-11-29T15:14:17.9032516Z ##[endgroup]
+2026-11-29T15:14:17.9106264Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T15:14:17.9146598Z 979755554de8db8d95478dd721b634cdb5b34358
+2026-11-29T15:14:17.9161483Z ##[group]Removing auth
+2026-11-29T15:14:17.9166455Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T15:14:17.9220298Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T15:14:17.9493930Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T15:14:17.9532616Z http.https://github.com/.extraheader
+2026-11-29T15:14:17.9544549Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T15:14:17.9591012Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T15:14:17.9853429Z ##[endgroup]
+2026-11-29T15:14:18.0135142Z ##[group]Run set -euxo pipefail
+2026-11-29T15:14:18.0136545Z [36;1mset -euxo pipefail[0m
+2026-11-29T15:14:18.0138342Z [36;1mbase64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"[0m
+2026-11-29T15:14:18.0141923Z [36;1mecho "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -[0m
+2026-11-29T15:14:18.0146108Z [36;1mecho "5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs" | sha256sum -c -[0m
+2026-11-29T15:14:18.0150319Z [36;1mecho "2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs" | sha256sum -c -[0m
+2026-11-29T15:14:18.0153014Z [36;1mmkdir "$RUNNER_TEMP/alchemical"[0m
+2026-11-29T15:14:18.0154766Z [36;1mtar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"[0m
+2026-11-29T15:14:18.0204778Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T15:14:18.0206596Z ##[endgroup]
+2026-11-29T15:14:18.0305319Z + base64 -d ada/alchemical-052/kernel.b64
+2026-11-29T15:14:18.0328464Z + echo '8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  /home/runner/work/_temp/kernel.tar.gz'
+2026-11-29T15:14:18.0331775Z + sha256sum -c -
+2026-11-29T15:14:18.0346765Z /home/runner/work/_temp/kernel.tar.gz: OK
+2026-11-29T15:14:18.0353192Z + echo '5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs'
+2026-11-29T15:14:18.0355972Z + sha256sum -c -
+2026-11-29T15:14:18.0365807Z ada/alchemical-054/browser.mjs: OK
+2026-11-29T15:14:18.0373131Z + echo '2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs'
+2026-11-29T15:14:18.0376849Z + sha256sum -c -
+2026-11-29T15:14:18.0385653Z ada/alchemical-054/probe.mjs: OK
+2026-11-29T15:14:18.0387782Z + mkdir /home/runner/work/_temp/alchemical
+2026-11-29T15:14:18.0403257Z + tar -xzf /home/runner/work/_temp/kernel.tar.gz -C /home/runner/work/_temp/alchemical
+2026-11-29T15:14:18.0612229Z ##[group]Run rustup toolchain install 1.85.1 --profile minimal
+2026-11-29T15:14:18.0614127Z [36;1mrustup toolchain install 1.85.1 --profile minimal[0m
+2026-11-29T15:14:18.0616002Z [36;1mrustup target add --toolchain 1.85.1 wasm32-unknown-unknown[0m
+2026-11-29T15:14:18.0617642Z [36;1mrustc +1.85.1 -vV[0m
+2026-11-29T15:14:18.0618700Z [36;1mnode --version[0m
+2026-11-29T15:14:18.0665601Z shell: /usr/bin/bash -e {0}
+2026-11-29T15:14:18.0666668Z ##[endgroup]
+2026-11-29T15:14:18.6048450Z info: syncing channel updates for 1.85.1-x86_64-unknown-linux-gnu
+2026-11-29T15:14:18.8506791Z info: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T15:14:18.8507372Z info: downloading 3 components
+2026-11-29T15:14:26.0732386Z 
+2026-11-29T15:14:26.0809459Z   1.85.1-x86_64-unknown-linux-gnu installed - rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T15:14:26.0811004Z 
+2026-11-29T15:14:26.1544018Z info: downloading component rust-std
+2026-11-29T15:14:27.7303642Z rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T15:14:27.7304262Z binary: rustc
+2026-11-29T15:14:27.7304770Z commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+2026-11-29T15:14:27.7305245Z commit-date: 2025-03-15
+2026-11-29T15:14:27.7305748Z host: x86_64-unknown-linux-gnu
+2026-11-29T15:14:27.7306251Z release: 1.85.1
+2026-11-29T15:14:27.7306670Z LLVM version: 19.1.7
+2026-11-29T15:14:28.5541423Z v22.23.5
+2026-11-29T15:14:28.5757643Z ##[group]Run cargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib
+2026-11-29T15:14:28.5758327Z [36;1mcargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib[0m
+2026-11-29T15:14:28.5802708Z shell: /usr/bin/bash -e {0}
+2026-11-29T15:14:28.5803025Z ##[endgroup]
+2026-11-29T15:14:28.6402385Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-29T15:14:28.8485697Z     Finished `release` profile [optimized] target(s) in 0.25s
+2026-11-29T15:14:28.8537522Z ##[group]Run set -euxo pipefail
+2026-11-29T15:14:28.8537859Z [36;1mset -euxo pipefail[0m
+2026-11-29T15:14:28.8538296Z [36;1mbinary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"[0m
+2026-11-29T15:14:28.8538763Z [36;1msha256sum "$binary"[0m
+2026-11-29T15:14:28.8539157Z [36;1mnode ada/alchemical-054/probe.mjs "$binary" | tee "$RUNNER_TEMP/wasm-result.json"[0m
+2026-11-29T15:14:28.8540586Z [36;1mpython3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' "$RUNNER_TEMP/wasm-result.json"[0m
+2026-11-29T15:14:28.8584877Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T15:14:28.8585225Z ##[endgroup]
+2026-11-29T15:14:28.8647791Z + binary=/home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:28.8649412Z + sha256sum /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:28.8663841Z a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:28.8669746Z + node ada/alchemical-054/probe.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:28.8680213Z + tee /home/runner/work/_temp/wasm-result.json
+2026-11-29T15:14:30.2260370Z {"checks":19894,"imports":[],"exports":[{"name":"memory","kind":"memory"},{"name":"alc_abi","kind":"function"},{"name":"alc_authority","kind":"function"},{"name":"alc_sample","kind":"function"},{"name":"alc_chip","kind":"function"},{"name":"__data_end","kind":"global"},{"name":"__heap_base","kind":"global"}],"authority":"HOLD"}
+2026-11-29T15:14:30.3954022Z + python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' /home/runner/work/_temp/wasm-result.json
+2026-11-29T15:14:30.4215813Z ##[group]Run set -euxo pipefail
+2026-11-29T15:14:30.4216147Z [36;1mset -euxo pipefail[0m
+2026-11-29T15:14:30.4216613Z [36;1mtest "$(git hash-object ada/alchemical-055/replay.mjs)" = 781d41073b8f2fc7f92b8b6990c229566e93722a[0m
+2026-11-29T15:14:30.4217124Z [36;1mmkdir "$RUNNER_TEMP/replay"[0m
+2026-11-29T15:14:30.4217579Z [36;1mcp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs "$RUNNER_TEMP/replay/"[0m
+2026-11-29T15:14:30.4259154Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T15:14:30.4259750Z ##[endgroup]
+2026-11-29T15:14:30.4319899Z ++ git hash-object ada/alchemical-055/replay.mjs
+2026-11-29T15:14:30.4336132Z + test 781d41073b8f2fc7f92b8b6990c229566e93722a = 781d41073b8f2fc7f92b8b6990c229566e93722a
+2026-11-29T15:14:30.4336984Z + mkdir /home/runner/work/_temp/replay
+2026-11-29T15:14:30.4351013Z + cp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs /home/runner/work/_temp/replay/
+2026-11-29T15:14:30.4397882Z ##[group]Run set -euxo pipefail
+2026-11-29T15:14:30.4398365Z [36;1mset -euxo pipefail[0m
+2026-11-29T15:14:30.4398814Z [36;1mbinary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"[0m
+2026-11-29T15:14:30.4399685Z [36;1mnode replay.mjs "$binary" | tee result.json[0m
+2026-11-29T15:14:30.4400256Z [36;1mecho "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl" | sha256sum -c -[0m
+2026-11-29T15:14:30.4401410Z [36;1mpython3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'[0m
+2026-11-29T15:14:30.4438980Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T15:14:30.4439546Z ##[endgroup]
+2026-11-29T15:14:30.4495143Z + binary=/home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:30.4497817Z + node replay.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:30.4499000Z + tee result.json
+2026-11-29T15:14:30.5647640Z {
+2026-11-29T15:14:30.5648011Z   "rows": 1082,
+2026-11-29T15:14:30.5648344Z   "fields": 56,
+2026-11-29T15:14:30.5648929Z   "js_sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122",
+2026-11-29T15:14:30.5649808Z   "wasm": "PASS",
+2026-11-29T15:14:30.5650144Z   "authority": "HOLD",
+2026-11-29T15:14:30.5650743Z   "wasm_sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122",
+2026-11-29T15:14:30.5651809Z   "binary_sha256": "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f"
+2026-11-29T15:14:30.5652598Z }
+2026-11-29T15:14:30.5711068Z + echo '68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl'
+2026-11-29T15:14:30.5712198Z + sha256sum -c -
+2026-11-29T15:14:30.5727812Z replay.jsonl: OK
+2026-11-29T15:14:30.5731435Z + python3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'
+2026-11-29T15:14:30.6047172Z ##[group]Run set -euxo pipefail
+2026-11-29T15:14:30.6047511Z [36;1mset -euxo pipefail[0m
+2026-11-29T15:14:30.6047985Z [36;1mtest "$(git hash-object ada/alchemical-074/memory.mjs)" = 1ef21e5af7e6cad59a09e03aa7dfb385b8423053[0m
+2026-11-29T15:14:30.6048694Z [36;1mbinary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"[0m
+2026-11-29T15:14:30.6049556Z [36;1mnode ada/alchemical-074/memory.mjs "$binary" | tee "$RUNNER_TEMP/memory.json"[0m
+2026-11-29T15:14:30.6050027Z [36;1mpython3 - "$RUNNER_TEMP/memory.json" <<'PY'[0m
+2026-11-29T15:14:30.6050331Z [36;1mimport json,sys[0m
+2026-11-29T15:14:30.6050571Z [36;1mr=json.load(open(sys.argv[1]))[0m
+2026-11-29T15:14:30.6050905Z [36;1massert r['iterations']==256 and r['calls']==11888640[0m
+2026-11-29T15:14:30.6051345Z [36;1massert r['initial_bytes']==r['final_bytes'] and r['initial_bytes']>0[0m
+2026-11-29T15:14:30.6051843Z [36;1massert r['initial_bytes']%65536==0 and r['output_bytes']==185760[0m
+2026-11-29T15:14:30.6052411Z [36;1massert len(r['samples'])==9 and all(s['linear_bytes']==r['initial_bytes'] for s in r['samples'])[0m
+2026-11-29T15:14:30.6052874Z [36;1massert r['authority']=='HOLD'[0m
+2026-11-29T15:14:30.6053262Z [36;1mprint('MEMORY_PARITY=11888640; GROWTH_BYTES=0; AUTHORITY=HOLD')[0m
+2026-11-29T15:14:30.6053620Z [36;1mPY[0m
+2026-11-29T15:14:30.6053842Z [36;1msha256sum "$RUNNER_TEMP/memory.json"[0m
+2026-11-29T15:14:30.6095759Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T15:14:30.6096105Z ##[endgroup]
+2026-11-29T15:14:30.6157885Z ++ git hash-object ada/alchemical-074/memory.mjs
+2026-11-29T15:14:30.6173979Z + test 1ef21e5af7e6cad59a09e03aa7dfb385b8423053 = 1ef21e5af7e6cad59a09e03aa7dfb385b8423053
+2026-11-29T15:14:30.6174822Z + binary=/home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:30.6178576Z + node ada/alchemical-074/memory.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T15:14:30.6179974Z + tee /home/runner/work/_temp/memory.json
+2026-11-29T15:14:31.0260750Z {"iterations":256,"calls":11888640,"initial_bytes":1114112,"final_bytes":1114112,"output_bytes":185760,"samples":[{"iteration":1,"linear_bytes":1114112,"rss":58839040,"heap_used":4854864},{"iteration":33,"linear_bytes":1114112,"rss":64737280,"heap_used":4901344},{"iteration":65,"linear_bytes":1114112,"rss":70922240,"heap_used":4951432},{"iteration":97,"linear_bytes":1114112,"rss":77783040,"heap_used":4973200},{"iteration":129,"linear_bytes":1114112,"rss":83812352,"heap_used":4995016},{"iteration":161,"linear_bytes":1114112,"rss":89710592,"heap_used":5016720},{"iteration":193,"linear_bytes":1114112,"rss":64024576,"heap_used":4928560},{"iteration":225,"linear_bytes":1114112,"rss":70053888,"heap_used":4950168},{"iteration":256,"linear_bytes":1114112,"rss":75821056,"heap_used":4971120}],"authority":"HOLD"}
+2026-11-29T15:14:31.0322931Z + python3 - /home/runner/work/_temp/memory.json
+2026-11-29T15:14:31.0519981Z MEMORY_PARITY=11888640; GROWTH_BYTES=0; AUTHORITY=HOLD
+2026-11-29T15:14:31.0555160Z + sha256sum /home/runner/work/_temp/memory.json
+2026-11-29T15:14:31.0571243Z 2d3d8982f4df5d4dcd6802b5c9e27fa2a16eff46f07e11a85d1ea9e585900cbb  /home/runner/work/_temp/memory.json
+2026-11-29T15:14:31.0710197Z Post job cleanup.
+2026-11-29T15:14:31.1630046Z [command]/usr/bin/git version
+2026-11-29T15:14:31.1686547Z git version 2.56.1
+2026-11-29T15:14:31.1728176Z Temporarily overriding HOME='/home/runner/work/_temp/0a54ae14-a29d-4e1b-b318-b5757df7cd97' before making global git config changes
+2026-11-29T15:14:31.1730311Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T15:14:31.1735180Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T15:14:31.1781461Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T15:14:31.1820280Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T15:14:31.2156686Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T15:14:31.2208646Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T15:14:31.2653630Z Cleaning up orphan processes
+2026-11-29T15:14:31.3144687Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

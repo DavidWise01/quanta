@@ -1,0 +1,512 @@
+﻿2026-11-29T19:42:28.6052716Z Current runner version: '2.338.2'
+2026-11-29T19:42:28.6069793Z ##[group]Runner Image Provisioner
+2026-11-29T19:42:28.6070458Z Hosted Compute Agent
+2026-11-29T19:42:28.6070868Z Version: 20261111.635
+2026-11-29T19:42:28.6071358Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T19:42:28.6071914Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T19:42:28.6072378Z Worker ID: {67710ecc-7ea9-42a2-81ff-8a759add084b}
+2026-11-29T19:42:28.6072904Z Region: us-west-2
+2026-11-29T19:42:28.6073286Z Cloud: AWS
+2026-11-29T19:42:28.6073653Z ##[endgroup]
+2026-11-29T19:42:28.6074760Z ##[group]Operating System
+2026-11-29T19:42:28.6075173Z Ubuntu
+2026-11-29T19:42:28.6075558Z 24.04.5
+2026-11-29T19:42:28.6076214Z LTS
+2026-11-29T19:42:28.6076608Z ##[endgroup]
+2026-11-29T19:42:28.6076993Z ##[group]Runner Image
+2026-11-29T19:42:28.6077402Z Image: ubuntu-24.04
+2026-11-29T19:42:28.6077802Z Version: 20261122.23.1
+2026-11-29T19:42:28.6078686Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T19:42:28.6079795Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T19:42:28.6080464Z ##[endgroup]
+2026-11-29T19:42:28.6081258Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T19:42:28.6082856Z Contents: read
+2026-11-29T19:42:28.6083268Z Metadata: read
+2026-11-29T19:42:28.6083677Z ##[endgroup]
+2026-11-29T19:42:28.6085147Z Secret source: Actions
+2026-11-29T19:42:28.6086031Z Cache mode: write
+2026-11-29T19:42:28.6086525Z Prepare workflow directory
+2026-11-29T19:42:28.6315943Z Prepare all required actions
+2026-11-29T19:42:28.6351812Z Getting action download info
+2026-11-29T19:42:28.9504346Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-29T19:42:30.4843317Z Complete job name: chromium
+2026-11-29T19:42:30.5580225Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-29T19:42:30.5581756Z with:
+2026-11-29T19:42:30.5582534Z   persist-credentials: false
+2026-11-29T19:42:30.5583449Z   repository: DavidWise01/quanta
+2026-11-29T19:42:30.5590770Z   token: ***
+2026-11-29T19:42:30.5591582Z   ssh-strict: true
+2026-11-29T19:42:30.5592392Z   ssh-user: git
+2026-11-29T19:42:30.5593143Z   clean: true
+2026-11-29T19:42:30.5593945Z   sparse-checkout-cone-mode: true
+2026-11-29T19:42:30.5594889Z   fetch-depth: 1
+2026-11-29T19:42:30.5595800Z   fetch-tags: false
+2026-11-29T19:42:30.5596618Z   show-progress: true
+2026-11-29T19:42:30.5597412Z   lfs: false
+2026-11-29T19:42:30.5598142Z   submodules: false
+2026-11-29T19:42:30.5598969Z   set-safe-directory: true
+2026-11-29T19:42:30.5600069Z ##[endgroup]
+2026-11-29T19:42:33.0061971Z Syncing repository: DavidWise01/quanta
+2026-11-29T19:42:33.0063528Z ##[group]Getting Git version info
+2026-11-29T19:42:33.0064078Z Working directory is '/home/runner/work/quanta/quanta'
+2026-11-29T19:42:33.0064701Z [command]/usr/bin/git version
+2026-11-29T19:42:33.2907987Z git version 2.56.1
+2026-11-29T19:42:33.2922271Z ##[endgroup]
+2026-11-29T19:42:33.2933620Z Temporarily overriding HOME='/home/runner/work/_temp/b0da2ed7-0e78-441c-98a3-733e3d7b03f1' before making global git config changes
+2026-11-29T19:42:33.2934407Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T19:42:33.2937618Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T19:42:33.2986328Z Deleting the contents of '/home/runner/work/quanta/quanta'
+2026-11-29T19:42:33.2989099Z ##[group]Initializing the repository
+2026-11-29T19:42:33.2992021Z [command]/usr/bin/git init /home/runner/work/quanta/quanta
+2026-11-29T19:42:33.3531366Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T19:42:33.3532036Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T19:42:33.3532664Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T19:42:33.3533105Z hint: call:
+2026-11-29T19:42:33.3533709Z hint:
+2026-11-29T19:42:33.3534126Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T19:42:33.3534468Z hint:
+2026-11-29T19:42:33.3534814Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T19:42:33.3535315Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T19:42:33.3535949Z hint:
+2026-11-29T19:42:33.3536427Z hint: 	git branch -m <name>
+2026-11-29T19:42:33.3536810Z hint:
+2026-11-29T19:42:33.3537270Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T19:42:33.3538894Z Initialized empty Git repository in /home/runner/work/quanta/quanta/.git/
+2026-11-29T19:42:33.3545711Z [command]/usr/bin/git remote add origin https://github.com/DavidWise01/quanta
+2026-11-29T19:42:33.3591976Z ##[endgroup]
+2026-11-29T19:42:33.3592584Z ##[group]Disabling automatic garbage collection
+2026-11-29T19:42:33.3594111Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T19:42:33.3616617Z ##[endgroup]
+2026-11-29T19:42:33.3617105Z ##[group]Setting up auth
+2026-11-29T19:42:33.3621783Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T19:42:33.3648548Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T19:42:33.8277075Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T19:42:33.8302964Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T19:42:33.8452669Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T19:42:33.8479398Z ##[endgroup]
+2026-11-29T19:42:33.8480263Z ##[group]Fetching the repository
+2026-11-29T19:42:33.8494632Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d0472f21f6f0629938c599555f5aec16b4fd9a66:refs/remotes/pull/3/merge
+2026-11-29T19:42:34.5519279Z From https://github.com/DavidWise01/quanta
+2026-11-29T19:42:34.5519910Z  * [new ref]         d0472f21f6f0629938c599555f5aec16b4fd9a66 -> pull/3/merge
+2026-11-29T19:42:34.5523554Z ##[endgroup]
+2026-11-29T19:42:34.5524350Z ##[group]Determining the checkout info
+2026-11-29T19:42:34.5526179Z ##[endgroup]
+2026-11-29T19:42:34.5530972Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T19:42:34.5593421Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T19:42:34.5614014Z ##[group]Checking out the ref
+2026-11-29T19:42:34.5617696Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3/merge
+2026-11-29T19:42:34.6586445Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-11-29T19:42:34.6586777Z 
+2026-11-29T19:42:34.6587048Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T19:42:34.6587783Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T19:42:34.6588337Z state without impacting any branches by switching back to a branch.
+2026-11-29T19:42:34.6588699Z 
+2026-11-29T19:42:34.6588909Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T19:42:34.6589532Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T19:42:34.6589822Z 
+2026-11-29T19:42:34.6589999Z   git switch -c <new-branch-name>
+2026-11-29T19:42:34.6590211Z 
+2026-11-29T19:42:34.6590390Z Or undo this operation with:
+2026-11-29T19:42:34.6590588Z 
+2026-11-29T19:42:34.6590729Z   git switch -
+2026-11-29T19:42:34.6590991Z 
+2026-11-29T19:42:34.6591245Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T19:42:34.6591652Z 
+2026-11-29T19:42:34.6592017Z HEAD is now at d0472f2 Merge b7bdb6b623cef71d9a6086109afdd86ac6f663d5 into 2cc0c1bc9a426018ba1f1c1e9478ca2bd33e15ba
+2026-11-29T19:42:34.6600444Z ##[endgroup]
+2026-11-29T19:42:34.6643732Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T19:42:34.6664755Z d0472f21f6f0629938c599555f5aec16b4fd9a66
+2026-11-29T19:42:34.6671927Z ##[group]Removing auth
+2026-11-29T19:42:34.6674347Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T19:42:34.6696224Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T19:42:34.6850525Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T19:42:34.6872769Z http.https://github.com/.extraheader
+2026-11-29T19:42:34.6878031Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T19:42:34.6899958Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T19:42:34.7042411Z ##[endgroup]
+2026-11-29T19:42:34.7202574Z ##[group]Run set -euxo pipefail
+2026-11-29T19:42:34.7202941Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:42:34.7203217Z [36;1mmkdir "$RUNNER_TEMP/chamber"[0m
+2026-11-29T19:42:34.7203721Z [36;1mgit fetch --no-tags origin 2cc0c1bc9a426018ba1f1c1e9478ca2bd33e15ba 0095c0153fbdfc474cb1a5da9f66c5f3821d4686[0m
+2026-11-29T19:42:34.7204363Z [36;1mgit show 2cc0c1bc9a426018ba1f1c1e9478ca2bd33e15ba:ada/alchemical-083/index.html > "$RUNNER_TEMP/chamber/index.html"[0m
+2026-11-29T19:42:34.7204991Z [36;1mgit show 0095c0153fbdfc474cb1a5da9f66c5f3821d4686:ada/alchemical-080/kernel.b64 > "$RUNNER_TEMP/chamber/kernel.b64"[0m
+2026-11-29T19:42:34.7205863Z [36;1mtest "$(git hash-object "$RUNNER_TEMP/chamber/index.html")" = d4a66f88b51a2f8cc1981a1b135b5c45602763f1[0m
+2026-11-29T19:42:34.7206400Z [36;1mtest "$(git hash-object "$RUNNER_TEMP/chamber/kernel.b64")" = 94fc923b24bc6afde469cd932919331aa009a0a3[0m
+2026-11-29T19:42:34.7207039Z [36;1mbase64 -d "$RUNNER_TEMP/chamber/kernel.b64" > "$RUNNER_TEMP/chamber/alchemical.wasm"[0m
+2026-11-29T19:42:34.7207612Z [36;1mecho "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  $RUNNER_TEMP/chamber/alchemical.wasm" | sha256sum -c -[0m
+2026-11-29T19:42:35.3065021Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:42:35.3065529Z ##[endgroup]
+2026-11-29T19:42:35.3131021Z + mkdir /home/runner/work/_temp/chamber
+2026-11-29T19:42:35.3140219Z + git fetch --no-tags origin 2cc0c1bc9a426018ba1f1c1e9478ca2bd33e15ba 0095c0153fbdfc474cb1a5da9f66c5f3821d4686
+2026-11-29T19:42:36.2022277Z From https://github.com/DavidWise01/quanta
+2026-11-29T19:42:36.2022771Z  * branch            2cc0c1bc9a426018ba1f1c1e9478ca2bd33e15ba -> FETCH_HEAD
+2026-11-29T19:42:36.2023263Z  * branch            0095c0153fbdfc474cb1a5da9f66c5f3821d4686 -> FETCH_HEAD
+2026-11-29T19:42:36.2025320Z + git show 2cc0c1bc9a426018ba1f1c1e9478ca2bd33e15ba:ada/alchemical-083/index.html
+2026-11-29T19:42:36.2048663Z + git show 0095c0153fbdfc474cb1a5da9f66c5f3821d4686:ada/alchemical-080/kernel.b64
+2026-11-29T19:42:36.2069666Z ++ git hash-object /home/runner/work/_temp/chamber/index.html
+2026-11-29T19:42:36.2079370Z + test d4a66f88b51a2f8cc1981a1b135b5c45602763f1 = d4a66f88b51a2f8cc1981a1b135b5c45602763f1
+2026-11-29T19:42:36.2080939Z ++ git hash-object /home/runner/work/_temp/chamber/kernel.b64
+2026-11-29T19:42:36.2092119Z + test 94fc923b24bc6afde469cd932919331aa009a0a3 = 94fc923b24bc6afde469cd932919331aa009a0a3
+2026-11-29T19:42:36.2092676Z + base64 -d /home/runner/work/_temp/chamber/kernel.b64
+2026-11-29T19:42:36.2116466Z + echo 'a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  /home/runner/work/_temp/chamber/alchemical.wasm'
+2026-11-29T19:42:36.2117103Z + sha256sum -c -
+2026-11-29T19:42:36.2472444Z /home/runner/work/_temp/chamber/alchemical.wasm: OK
+2026-11-29T19:42:36.2508062Z ##[group]Run python3 -m venv "$RUNNER_TEMP/browser-venv"
+2026-11-29T19:42:36.2508509Z [36;1mpython3 -m venv "$RUNNER_TEMP/browser-venv"[0m
+2026-11-29T19:42:36.2508884Z [36;1m"$RUNNER_TEMP/browser-venv/bin/pip" install playwright==1.51.0[0m
+2026-11-29T19:42:36.2509315Z [36;1m"$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps chromium[0m
+2026-11-29T19:42:36.2532642Z shell: /usr/bin/bash -e {0}
+2026-11-29T19:42:36.2532947Z ##[endgroup]
+2026-11-29T19:42:39.9750092Z Collecting playwright==1.51.0
+2026-11-29T19:42:40.0165455Z   Downloading playwright-1.51.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+2026-11-29T19:42:40.0400885Z Collecting pyee<13,>=12 (from playwright==1.51.0)
+2026-11-29T19:42:40.0477673Z   Downloading pyee-12.1.1-py3-none-any.whl.metadata (2.9 kB)
+2026-11-29T19:42:40.1759071Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.51.0)
+2026-11-29T19:42:40.1838140Z   Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-11-29T19:42:40.2157327Z Collecting typing-extensions (from pyee<13,>=12->playwright==1.51.0)
+2026-11-29T19:42:40.2235378Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-29T19:42:40.2367806Z Downloading playwright-1.51.0-py3-none-manylinux1_x86_64.whl (45.2 MB)
+2026-11-29T19:42:40.9725149Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.2/45.2 MB 84.4 MB/s eta 0:00:00
+2026-11-29T19:42:40.9810942Z Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+2026-11-29T19:42:40.9858113Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 205.0 MB/s eta 0:00:00
+2026-11-29T19:42:40.9942268Z Downloading pyee-12.1.1-py3-none-any.whl (15 kB)
+2026-11-29T19:42:41.0041716Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-29T19:42:41.0065991Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 26.3 MB/s eta 0:00:00
+2026-11-29T19:42:41.0600751Z Installing collected packages: typing-extensions, greenlet, pyee, playwright
+2026-11-29T19:42:41.7461570Z Successfully installed greenlet-3.5.6 playwright-1.51.0 pyee-12.1.1 typing-extensions-4.16.0
+2026-11-29T19:42:41.9988254Z Installing dependencies...
+2026-11-29T19:42:42.0047124Z Switching to root user to install dependencies...
+2026-11-29T19:42:42.1397122Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-11-29T19:42:42.1561684Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-11-29T19:42:42.1583183Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-11-29T19:42:42.1992910Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-11-29T19:42:42.2007725Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-11-29T19:42:42.3148793Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-11-29T19:42:42.3407121Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1501 kB]
+2026-11-29T19:42:42.3637217Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [321 kB]
+2026-11-29T19:42:42.3687386Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1716 kB]
+2026-11-29T19:42:42.3828649Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1968 kB]
+2026-11-29T19:42:42.3986779Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [448 kB]
+2026-11-29T19:42:42.4179574Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1239 kB]
+2026-11-29T19:42:42.4253022Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [243 kB]
+2026-11-29T19:42:42.4297686Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1233 kB]
+2026-11-29T19:42:42.4438502Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [249 kB]
+2026-11-29T19:42:42.4481722Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1861 kB]
+2026-11-29T19:42:42.4612585Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [429 kB]
+2026-11-29T19:42:42.5092135Z Get:18 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-11-29T19:42:42.6025350Z Get:19 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-11-29T19:42:54.5383158Z Fetched 13.3 MB in 1s (11.3 MB/s)
+2026-11-29T19:42:55.5539426Z Reading package lists...
+2026-11-29T19:42:55.5777999Z Reading package lists...
+2026-11-29T19:42:55.7718764Z Building dependency tree...
+2026-11-29T19:42:55.7723505Z Reading state information...
+2026-11-29T19:42:55.9113245Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-11-29T19:42:55.9114412Z libatk-bridge2.0-0t64 set to manually installed.
+2026-11-29T19:42:55.9115334Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-11-29T19:42:55.9116169Z libatk1.0-0t64 set to manually installed.
+2026-11-29T19:42:55.9116714Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-11-29T19:42:55.9117254Z libatspi2.0-0t64 set to manually installed.
+2026-11-29T19:42:55.9117676Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-11-29T19:42:55.9118278Z libcairo2 set to manually installed.
+2026-11-29T19:42:55.9118722Z libcups2t64 is already the newest version (2.4.7-1.2ubuntu7.14).
+2026-11-29T19:42:55.9119273Z libcups2t64 set to manually installed.
+2026-11-29T19:42:55.9119740Z libdbus-1-3 is already the newest version (1.14.10-4ubuntu4.1).
+2026-11-29T19:42:55.9120214Z libdbus-1-3 set to manually installed.
+2026-11-29T19:42:55.9120825Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-11-29T19:42:55.9121318Z libdrm2 set to manually installed.
+2026-11-29T19:42:55.9121892Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-11-29T19:42:55.9122420Z libgbm1 set to manually installed.
+2026-11-29T19:42:55.9122886Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-11-29T19:42:55.9123538Z libglib2.0-0t64 set to manually installed.
+2026-11-29T19:42:55.9124013Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-11-29T19:42:55.9124449Z libnspr4 set to manually installed.
+2026-11-29T19:42:55.9125028Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-11-29T19:42:55.9125475Z libnss3 set to manually installed.
+2026-11-29T19:42:55.9126410Z libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-11-29T19:42:55.9126897Z libpango-1.0-0 set to manually installed.
+2026-11-29T19:42:55.9127281Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-11-29T19:42:55.9127723Z libx11-6 set to manually installed.
+2026-11-29T19:42:55.9128060Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-11-29T19:42:55.9128453Z libxcb1 set to manually installed.
+2026-11-29T19:42:55.9128810Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-11-29T19:42:55.9129142Z libxcomposite1 set to manually installed.
+2026-11-29T19:42:55.9129526Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-11-29T19:42:55.9129865Z libxdamage1 set to manually installed.
+2026-11-29T19:42:55.9130311Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-11-29T19:42:55.9130617Z libxext6 set to manually installed.
+2026-11-29T19:42:55.9130911Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-11-29T19:42:55.9131221Z libxfixes3 set to manually installed.
+2026-11-29T19:42:55.9131516Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-11-29T19:42:55.9131824Z libxkbcommon0 set to manually installed.
+2026-11-29T19:42:55.9132177Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-11-29T19:42:55.9132489Z libxrandr2 set to manually installed.
+2026-11-29T19:42:55.9133218Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-11-29T19:42:55.9133821Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-11-29T19:42:55.9134234Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-11-29T19:42:55.9134589Z libfontconfig1 set to manually installed.
+2026-11-29T19:42:55.9134919Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-11-29T19:42:55.9135255Z libfreetype6 set to manually installed.
+2026-11-29T19:42:55.9135815Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-11-29T19:42:55.9136179Z fonts-liberation set to manually installed.
+2026-11-29T19:42:55.9136528Z The following additional packages will be installed:
+2026-11-29T19:42:55.9136932Z   libasound2-data xfonts-encodings xfonts-utils
+2026-11-29T19:42:55.9137207Z Suggested packages:
+2026-11-29T19:42:55.9137463Z   alsa-utils libasound2-plugins
+2026-11-29T19:42:55.9137708Z Recommended packages:
+2026-11-29T19:42:55.9138033Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-11-29T19:42:56.0018737Z The following NEW packages will be installed:
+2026-11-29T19:42:56.0020982Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-11-29T19:42:56.0025058Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-11-29T19:42:56.0025464Z   xfonts-utils
+2026-11-29T19:42:56.0027314Z The following packages will be upgraded:
+2026-11-29T19:42:56.0032478Z   libasound2-data libasound2t64
+2026-11-29T19:42:56.0182709Z 2 upgraded, 9 newly installed, 0 to remove and 40 not upgraded.
+2026-11-29T19:42:56.0183126Z Need to get 21.5 MB of archives.
+2026-11-29T19:42:56.0183451Z After this operation, 79.6 MB of additional disk space will be used.
+2026-11-29T19:42:56.0183805Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-11-29T19:42:56.0987538Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-11-29T19:42:56.5334372Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-11-29T19:42:57.1844303Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-11-29T19:42:57.2684781Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-11-29T19:42:57.7481126Z Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-11-29T19:42:58.4961619Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.5 [400 kB]
+2026-11-29T19:42:58.6579778Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.5 [21.6 kB]
+2026-11-29T19:42:58.7351622Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-11-29T19:42:58.8984980Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-11-29T19:42:58.9866270Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-11-29T19:42:59.1418641Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-11-29T19:43:00.2300641Z Fetched 21.5 MB in 3s (6721 kB/s)
+2026-11-29T19:43:00.3288428Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-11-29T19:43:00.5724931Z (Reading database ... 
+2026-11-29T19:43:00.5725364Z (Reading database ... 5%
+2026-11-29T19:43:00.5725861Z (Reading database ... 10%
+2026-11-29T19:43:00.5726143Z (Reading database ... 15%
+2026-11-29T19:43:00.5726394Z (Reading database ... 20%
+2026-11-29T19:43:00.5726609Z (Reading database ... 25%
+2026-11-29T19:43:00.5726862Z (Reading database ... 30%
+2026-11-29T19:43:00.5727085Z (Reading database ... 35%
+2026-11-29T19:43:00.5727492Z (Reading database ... 40%
+2026-11-29T19:43:00.5727745Z (Reading database ... 45%
+2026-11-29T19:43:00.5728045Z (Reading database ... 50%
+2026-11-29T19:43:00.6418365Z (Reading database ... 55%
+2026-11-29T19:43:01.0883970Z (Reading database ... 60%
+2026-11-29T19:43:01.1750230Z (Reading database ... 65%
+2026-11-29T19:43:01.2494606Z (Reading database ... 70%
+2026-11-29T19:43:01.3540833Z (Reading database ... 75%
+2026-11-29T19:43:01.9625409Z (Reading database ... 80%
+2026-11-29T19:43:02.7809366Z (Reading database ... 85%
+2026-11-29T19:43:03.8353998Z (Reading database ... 90%
+2026-11-29T19:43:04.9975268Z (Reading database ... 95%
+2026-11-29T19:43:04.9975981Z (Reading database ... 100%
+2026-11-29T19:43:04.9976310Z (Reading database ... 216824 files and directories currently installed.)
+2026-11-29T19:43:05.0020430Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-11-29T19:43:05.0086765Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-11-29T19:43:05.2030290Z Selecting previously unselected package fonts-freefont-ttf.
+2026-11-29T19:43:05.2131406Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-11-29T19:43:05.2135202Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-11-29T19:43:05.2798180Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-11-29T19:43:05.2898949Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-11-29T19:43:05.2902260Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-11-29T19:43:05.3049225Z Selecting previously unselected package fonts-unifont.
+2026-11-29T19:43:05.3147688Z Preparing to unpack .../03-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-11-29T19:43:05.3151671Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-11-29T19:43:05.4027420Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-11-29T19:43:05.4126399Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-11-29T19:43:05.4198936Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-11-29T19:43:05.8234199Z Preparing to unpack .../05-libasound2t64_1.2.11-1ubuntu0.5_amd64.deb ...
+2026-11-29T19:43:05.8257272Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.5) over (1.2.11-1ubuntu0.3) ...
+2026-11-29T19:43:05.8566835Z Preparing to unpack .../06-libasound2-data_1.2.11-1ubuntu0.5_all.deb ...
+2026-11-29T19:43:05.8577868Z Unpacking libasound2-data (1.2.11-1ubuntu0.5) over (1.2.11-1ubuntu0.3) ...
+2026-11-29T19:43:05.8787283Z Selecting previously unselected package xfonts-encodings.
+2026-11-29T19:43:05.8876885Z Preparing to unpack .../07-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-11-29T19:43:05.8880653Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-11-29T19:43:05.9043442Z Selecting previously unselected package xfonts-utils.
+2026-11-29T19:43:05.9132153Z Preparing to unpack .../08-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-11-29T19:43:05.9136598Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-11-29T19:43:06.0018107Z Selecting previously unselected package xfonts-cyrillic.
+2026-11-29T19:43:06.0108280Z Preparing to unpack .../09-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-11-29T19:43:06.0111612Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-11-29T19:43:06.0296537Z Selecting previously unselected package xfonts-scalable.
+2026-11-29T19:43:06.0386190Z Preparing to unpack .../10-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-11-29T19:43:06.0389808Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-11-29T19:43:06.0640188Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-11-29T19:43:06.0717988Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-11-29T19:43:06.0728785Z Setting up libasound2-data (1.2.11-1ubuntu0.5) ...
+2026-11-29T19:43:06.0739111Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.5) ...
+2026-11-29T19:43:06.0750833Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-11-29T19:43:06.0760722Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-11-29T19:43:06.0772004Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-11-29T19:43:06.0813082Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-11-29T19:43:06.0821443Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-11-29T19:43:06.0831337Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-11-29T19:43:06.0857102Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-11-29T19:43:06.1091614Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-11-29T19:43:06.1278116Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-11-29T19:43:10.4916003Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-11-29T19:43:10.5230394Z Not building database; man-db/auto-update is not 'true'.
+2026-11-29T19:43:10.5241614Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-11-29T19:43:11.6253499Z 
+2026-11-29T19:43:11.6254195Z Running kernel seems to be up-to-date.
+2026-11-29T19:43:11.6254694Z 
+2026-11-29T19:43:11.6254831Z No services need to be restarted.
+2026-11-29T19:43:11.6254969Z 
+2026-11-29T19:43:11.6255252Z No containers need to be restarted.
+2026-11-29T19:43:11.6255412Z 
+2026-11-29T19:43:11.6255548Z No user sessions are running outdated binaries.
+2026-11-29T19:43:11.6255987Z 
+2026-11-29T19:43:11.6256163Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-11-29T19:43:12.3984287Z Downloading Chromium 134.0.6998.35 (playwright build v1161) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1161/chromium-linux.zip
+2026-11-29T19:43:12.5672637Z |                                                                                |   0% of 164.9 MiB
+2026-11-29T19:43:12.7817417Z |■■■■■■■■                                                                        |  10% of 164.9 MiB
+2026-11-29T19:43:12.9120805Z |■■■■■■■■■■■■■■■■                                                                |  20% of 164.9 MiB
+2026-11-29T19:43:13.1291027Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 164.9 MiB
+2026-11-29T19:43:13.2319097Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 164.9 MiB
+2026-11-29T19:43:13.3742853Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 164.9 MiB
+2026-11-29T19:43:13.5720677Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 164.9 MiB
+2026-11-29T19:43:13.6819423Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 164.9 MiB
+2026-11-29T19:43:14.0662229Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 164.9 MiB
+2026-11-29T19:43:14.2470492Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 164.9 MiB
+2026-11-29T19:43:14.4496449Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 164.9 MiB
+2026-11-29T19:43:16.8910707Z Chromium 134.0.6998.35 (playwright build v1161) downloaded to /home/runner/.cache/ms-playwright/chromium-1161
+2026-11-29T19:43:16.8912636Z Downloading FFMPEG playwright build v1011 from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+2026-11-29T19:43:17.0713521Z |                                                                                |   0% of 2.3 MiB
+2026-11-29T19:43:17.0844271Z |■■■■■■■■                                                                        |  10% of 2.3 MiB
+2026-11-29T19:43:17.0918138Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+2026-11-29T19:43:17.0977528Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+2026-11-29T19:43:17.0996466Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+2026-11-29T19:43:17.1019168Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+2026-11-29T19:43:17.1064918Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+2026-11-29T19:43:17.1075510Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+2026-11-29T19:43:17.1084688Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+2026-11-29T19:43:17.1094844Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+2026-11-29T19:43:17.1100413Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+2026-11-29T19:43:17.1480615Z FFMPEG playwright build v1011 downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+2026-11-29T19:43:17.1482351Z Downloading Chromium Headless Shell 134.0.6998.35 (playwright build v1161) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1161/chromium-headless-shell-linux.zip
+2026-11-29T19:43:17.3139096Z |                                                                                |   0% of 100.9 MiB
+2026-11-29T19:43:17.4058794Z |■■■■■■■■                                                                        |  10% of 100.9 MiB
+2026-11-29T19:43:17.4902806Z |■■■■■■■■■■■■■■■■                                                                |  20% of 100.9 MiB
+2026-11-29T19:43:17.5890234Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 100.9 MiB
+2026-11-29T19:43:17.6823271Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 100.9 MiB
+2026-11-29T19:43:17.7729356Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 100.9 MiB
+2026-11-29T19:43:17.8482595Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 100.9 MiB
+2026-11-29T19:43:17.9231755Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 100.9 MiB
+2026-11-29T19:43:17.9977193Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 100.9 MiB
+2026-11-29T19:43:18.0701676Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 100.9 MiB
+2026-11-29T19:43:18.1679703Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 100.9 MiB
+2026-11-29T19:43:19.5529545Z Chromium Headless Shell 134.0.6998.35 (playwright build v1161) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1161
+2026-11-29T19:43:19.6039062Z ##[group]Run set -euxo pipefail
+2026-11-29T19:43:19.6039467Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:43:19.6039757Z [36;1m"$RUNNER_TEMP/browser-venv/bin/python" - <<'PY'[0m
+2026-11-29T19:43:19.6040182Z [36;1mimport os,pathlib,threading,http.server,time,json,socket,base64[0m
+2026-11-29T19:43:19.6040573Z [36;1mfrom playwright.sync_api import sync_playwright[0m
+2026-11-29T19:43:19.6040914Z [36;1mroot=pathlib.Path(os.environ['RUNNER_TEMP'])/'chamber'[0m
+2026-11-29T19:43:19.6041243Z [36;1mencoded=(root/'kernel.b64').read_bytes()[0m
+2026-11-29T19:43:19.6041550Z [36;1mhtml=(root/'index.html').read_bytes()[0m
+2026-11-29T19:43:19.6041910Z [36;1mmutated=bytearray(base64.b64decode(encoded)); mutated[100]^=1[0m
+2026-11-29T19:43:19.6042264Z [36;1mcorrupted=base64.b64encode(mutated)[0m
+2026-11-29T19:43:19.6042583Z [36;1mclass Handler(http.server.BaseHTTPRequestHandler):[0m
+2026-11-29T19:43:19.6042892Z [36;1m    protocol_version='HTTP/1.0'[0m
+2026-11-29T19:43:19.6043250Z [36;1m    def do_GET(self):[0m
+2026-11-29T19:43:19.6043528Z [36;1m        if self.path=='/ada/alchemical-083/':[0m
+2026-11-29T19:43:19.6044093Z [36;1m            self.send_response(200);self.send_header('Content-Type','text/html');self.send_header('Content-Length',str(len(html)));self.end_headers();self.wfile.write(html);return[0m
+2026-11-29T19:43:19.6044685Z [36;1m        if self.path!='/ada/alchemical-080/kernel.b64':[0m
+2026-11-29T19:43:19.6045007Z [36;1m            self.send_error(404);return[0m
+2026-11-29T19:43:19.6045272Z [36;1m        self.server.requests+=1[0m
+2026-11-29T19:43:19.6045564Z [36;1m        mode=self.server.mode[0m
+2026-11-29T19:43:19.6046005Z [36;1m        try:[0m
+2026-11-29T19:43:19.6046236Z [36;1m            if mode=='redirect':[0m
+2026-11-29T19:43:19.6046676Z [36;1m                self.send_response(302);self.send_header('Location','/ada/alchemical-080/kernel.b64');self.end_headers();return[0m
+2026-11-29T19:43:19.6047123Z [36;1m            if mode=='missing': self.send_error(404);return[0m
+2026-11-29T19:43:19.6047447Z [36;1m            if mode=='headers': time.sleep(6)[0m
+2026-11-29T19:43:19.6047733Z [36;1m            if mode=='slow-valid': time.sleep(.8)[0m
+2026-11-29T19:43:19.6048218Z [36;1m            body={'oversized':encoded+b'X','utf8':b'\xff'+encoded[1:],'stale':corrupted,'truncated':encoded[:100]}.get(mode,encoded)[0m
+2026-11-29T19:43:19.6048888Z [36;1m            self.send_response(200);self.send_header('Content-Type','text/plain');self.send_header('Content-Length',str(len(body)));self.end_headers()[0m
+2026-11-29T19:43:19.6049376Z [36;1m            if mode in ('stream','interrupt'):[0m
+2026-11-29T19:43:19.6049713Z [36;1m                self.wfile.write(body[:100]);self.wfile.flush()[0m
+2026-11-29T19:43:19.6050020Z [36;1m                if mode=='interrupt':[0m
+2026-11-29T19:43:19.6050336Z [36;1m                    self.connection.shutdown(socket.SHUT_RDWR);return[0m
+2026-11-29T19:43:19.6050740Z [36;1m                time.sleep(6);self.wfile.write(body[100:]);return[0m
+2026-11-29T19:43:19.6051029Z [36;1m            self.wfile.write(body)[0m
+2026-11-29T19:43:19.6051398Z [36;1m        except (BrokenPipeError,ConnectionResetError,OSError): pass[0m
+2026-11-29T19:43:19.6051794Z [36;1mserver=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)[0m
+2026-11-29T19:43:19.6052140Z [36;1mserver.mode='valid';server.requests=0[0m
+2026-11-29T19:43:19.6052501Z [36;1mthreading.Thread(target=server.serve_forever,daemon=True).start()[0m
+2026-11-29T19:43:19.6052915Z [36;1murl=f'http://127.0.0.1:{server.server_port}/ada/alchemical-083/'[0m
+2026-11-29T19:43:19.6053366Z [36;1mwith sync_playwright() as p:[0m
+2026-11-29T19:43:19.6053627Z [36;1m    browser=p.chromium.launch()[0m
+2026-11-29T19:43:19.6054012Z [36;1m    page=browser.new_page()[0m
+2026-11-29T19:43:19.6054283Z [36;1m    errors=[][0m
+2026-11-29T19:43:19.6054566Z [36;1m    page.on('pageerror',lambda e:errors.append(str(e)))[0m
+2026-11-29T19:43:19.6054878Z [36;1m    def admitted():[0m
+2026-11-29T19:43:19.6055464Z [36;1m        page.wait_for_function("document.querySelector('#status').textContent.includes('Published binary admitted') && !document.querySelector('#run').disabled")[0m
+2026-11-29T19:43:19.6056382Z [36;1m    def observe():[0m
+2026-11-29T19:43:19.6056635Z [36;1m        page.locator('#run').click()[0m
+2026-11-29T19:43:19.6057163Z [36;1m        page.wait_for_function("document.querySelector('#status').textContent.includes('Canonical fingerprint MATCH') && !document.querySelector('#run').disabled")[0m
+2026-11-29T19:43:19.6058108Z [36;1m        assert json.loads(page.locator('#result').inner_text())==dict(calls=46440,digest='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420',linearBytes=1114112,outputBytes=185760,authority='HOLD')[0m
+2026-11-29T19:43:19.6058736Z [36;1m    page.goto(url);admitted();observe()[0m
+2026-11-29T19:43:19.6059545Z [36;1m    faults=[('headers','publication timeout'),('stream','publication timeout'),('interrupt',None),('oversized','publication size limit'),('utf8',None),('redirect',None),('missing','publication unavailable'),('stale','binary fingerprint'),('truncated','invalid publication encoding')][0m
+2026-11-29T19:43:19.6060310Z [36;1m    for mode,reason in faults:[0m
+2026-11-29T19:43:19.6060566Z [36;1m        server.mode=mode[0m
+2026-11-29T19:43:19.6060850Z [36;1m        page.locator('#published').click()[0m
+2026-11-29T19:43:19.6061378Z [36;1m        page.wait_for_function("document.querySelector('#status').textContent.startsWith('Rejected:') && !document.querySelector('#published').disabled",timeout=12000)[0m
+2026-11-29T19:43:19.6062016Z [36;1m        if reason: assert reason in page.locator('#status').inner_text(),mode[0m
+2026-11-29T19:43:19.6062386Z [36;1m        assert page.locator('#run').is_disabled()[0m
+2026-11-29T19:43:19.6062722Z [36;1m        assert page.locator('#result').inner_text()=='No observations yet.'[0m
+2026-11-29T19:43:19.6063146Z [36;1m        server.mode='valid';page.locator('#published').click();admitted();observe()[0m
+2026-11-29T19:43:19.6063500Z [36;1m        print('FAULT_REJECT_RECOVER='+mode)[0m
+2026-11-29T19:43:19.6063803Z [36;1m    server.mode='slow-valid';before=server.requests[0m
+2026-11-29T19:43:19.6064618Z [36;1m    page.evaluate("""()=>{const a=document.querySelector('#published'),b=document.querySelector('#load'),c=document.querySelector('#run');a.onclick();for(let i=0;i<32;i++){a.onclick();b.onclick();c.onclick()}if(!a.disabled||!b.disabled||!c.disabled)throw Error('exclusive gate')}""")[0m
+2026-11-29T19:43:19.6065403Z [36;1m    admitted();assert server.requests-before==1[0m
+2026-11-29T19:43:19.6065840Z [36;1m    observe()[0m
+2026-11-29T19:43:19.6066097Z [36;1m    assert not errors,errors[0m
+2026-11-29T19:43:19.6066539Z [36;1m    print('RESILIENCE_CALLS=510840; FAULT_REJECTIONS=9; OVERLAP_ATTEMPTS=96; RECOVERIES=9; AUTHORITY=HOLD')[0m
+2026-11-29T19:43:19.6066948Z [36;1m    browser.close()[0m
+2026-11-29T19:43:19.6067186Z [36;1mserver.shutdown()[0m
+2026-11-29T19:43:19.6067422Z [36;1mPY[0m
+2026-11-29T19:43:19.6089675Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:43:19.6089997Z ##[endgroup]
+2026-11-29T19:43:19.6124938Z + /home/runner/work/_temp/browser-venv/bin/python -
+2026-11-29T19:43:19.9319925Z 127.0.0.1 - - [29/Nov/2026 19:43:19] "GET /ada/alchemical-083/ HTTP/1.1" 200 -
+2026-11-29T19:43:19.9696809Z 127.0.0.1 - - [29/Nov/2026 19:43:19] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:25.1428032Z 127.0.0.1 - - [29/Nov/2026 19:43:25] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:25.2254051Z 127.0.0.1 - - [29/Nov/2026 19:43:25] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:26.0928062Z 127.0.0.1 - - [29/Nov/2026 19:43:26] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.2754994Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.3586042Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.3927822Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.4749824Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.5079028Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.5750227Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.6080146Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.6750796Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 302 -
+2026-11-29T19:43:30.7078257Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.7912842Z 127.0.0.1 - - [29/Nov/2026 19:43:30] code 404, message Not Found
+2026-11-29T19:43:30.7913497Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 404 -
+2026-11-29T19:43:30.8248787Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.9083290Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:30.9583750Z 127.0.0.1 - - [29/Nov/2026 19:43:30] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:31.0249751Z 127.0.0.1 - - [29/Nov/2026 19:43:31] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:31.0604667Z 127.0.0.1 - - [29/Nov/2026 19:43:31] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:31.9158039Z 127.0.0.1 - - [29/Nov/2026 19:43:31] "GET /ada/alchemical-080/kernel.b64 HTTP/1.1" 200 -
+2026-11-29T19:43:32.1168985Z FAULT_REJECT_RECOVER=headers
+2026-11-29T19:43:32.1169598Z FAULT_REJECT_RECOVER=stream
+2026-11-29T19:43:32.1170198Z FAULT_REJECT_RECOVER=interrupt
+2026-11-29T19:43:32.1170760Z FAULT_REJECT_RECOVER=oversized
+2026-11-29T19:43:32.1171349Z FAULT_REJECT_RECOVER=utf8
+2026-11-29T19:43:32.1171862Z FAULT_REJECT_RECOVER=redirect
+2026-11-29T19:43:32.1172346Z FAULT_REJECT_RECOVER=missing
+2026-11-29T19:43:32.1172869Z FAULT_REJECT_RECOVER=stale
+2026-11-29T19:43:32.1173347Z FAULT_REJECT_RECOVER=truncated
+2026-11-29T19:43:32.1174173Z RESILIENCE_CALLS=510840; FAULT_REJECTIONS=9; OVERLAP_ATTEMPTS=96; RECOVERIES=9; AUTHORITY=HOLD
+2026-11-29T19:43:32.1457845Z Post job cleanup.
+2026-11-29T19:43:32.2121378Z [command]/usr/bin/git version
+2026-11-29T19:43:32.2151847Z git version 2.56.1
+2026-11-29T19:43:32.2182908Z Temporarily overriding HOME='/home/runner/work/_temp/e3ff6173-f2a5-44f0-a243-dbe668e890a0' before making global git config changes
+2026-11-29T19:43:32.2183545Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T19:43:32.2187798Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T19:43:32.2220005Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T19:43:32.2244019Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T19:43:32.2408495Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T19:43:32.2449881Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T19:43:32.2753512Z Cleaning up orphan processes
+2026-11-29T19:43:32.3035869Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

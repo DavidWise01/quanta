@@ -1,0 +1,58 @@
+{
+  "schema": "alchemical-qualification-freeze-v1",
+  "id": "ALCHEMICAL-079",
+  "scope": "portable receipt SHA-256 succession; observed Linux and Windows native qualification; Linux byte-exact ancestral compatibility",
+  "status": "SEALED_SCOPED",
+  "ancestral_capsule": {
+    "path": "ada/alchemical-052/kernel.b64",
+    "sha256_decoded": "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05"
+  },
+  "successor": {
+    "dependency": "sha2 = =0.10.9",
+    "source_commit": "a12054dd03600ba65e37ee9a4cb6182a7a17f919",
+    "source_blob": "bb443876ace7cc02327339108067ddf08a9fa89b",
+    "staging_commit": "30a9ad5d268f1569452420f674c3cc9ced1646b2",
+    "lock_sha256": "92a240195bd8d0abc5b19c1f74bcb2ad981b6f853f7e3a2282e82f6d5fe0ef68"
+  },
+  "receipt_equivalence": {
+    "run": 46297896709,
+    "job": 141455940194,
+    "workflow_commit": "81cfe20dc33730bfa9f0030a6822c8132e68a1df",
+    "evidence_commit": "e2175ea57ed6447519c203663d4773afaaa5bddc",
+    "evidence_blob": "7a1266260a87df762af08e61a6b391e55478b32a",
+    "receipts_per_export": 1082,
+    "exports": 3,
+    "comparisons": 2164,
+    "byte_differences": 0,
+    "export_sha256": "dee895736982605cc3a83d5eb0bbb11fd24b52cbc04668af716ca9ce4761e01e",
+    "platform": "ubuntu-24.04",
+    "ordinary_unit_executions": 24,
+    "differential_evaluations": 7818
+  },
+  "platforms": {
+    "linux": {
+      "status": "PASS",
+      "locked_evidence_commit": "9d9c27837f9e56354d594fe6322559a2b9afbc99"
+    },
+    "windows": {
+      "status": "PASS",
+      "locked_evidence_commit": "bbf3391ae3c4776dc0afba0fc705bdede0a8b42b"
+    },
+    "macos": {
+      "status": "UNVERIFIED",
+      "run": 46297896613
+    }
+  },
+  "open": [
+    "macOS execution",
+    "Windows byte-exact full receipt export comparison",
+    "permanently retained Cargo.lock and dependencies",
+    "independent administrative custody",
+    "live Pages publication",
+    "original acquired archive independent local-byte verification"
+  ],
+  "phase_vii": "OPEN",
+  "authority": "HOLD",
+  "policy": "append-only record; does not grant operational authority",
+  "watermark": ".dlw"
+}

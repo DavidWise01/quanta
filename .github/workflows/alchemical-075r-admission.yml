@@ -1,0 +1,91 @@
+name: Alchemical 075R portable runtime admission
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-075r-admission.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen inputs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          echo "5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs" | sha256sum -c -
+          echo "2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/alchemical"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"
+      - name: Acquire portable compiler target
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup target add --toolchain 1.85.1 wasm32-unknown-unknown
+          rustc +1.85.1 -vV
+          node --version
+      - name: Build frozen kernel
+        working-directory: ${{ runner.temp }}/alchemical
+        run: cargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib
+      - name: Execute portable ABI qualification
+        shell: bash
+        run: |
+          set -euxo pipefail
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          sha256sum "$binary"
+          node ada/alchemical-054/probe.mjs "$binary" | tee "$RUNNER_TEMP/wasm-result.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' "$RUNNER_TEMP/wasm-result.json"
+      - name: Verify replay source and stage dependency
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-055/replay.mjs)" = 781d41073b8f2fc7f92b8b6990c229566e93722a
+          mkdir "$RUNNER_TEMP/replay"
+          cp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs "$RUNNER_TEMP/replay/"
+      - name: Execute exact compiled replay
+        working-directory: ${{ runner.temp }}/replay
+        shell: bash
+        run: |
+          set -euxo pipefail
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          node replay.mjs "$binary" | tee result.json
+          echo "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl" | sha256sum -c -
+          python3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'
+      - name: Sustain compiled numerical workload
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-074/memory.mjs)" = 1ef21e5af7e6cad59a09e03aa7dfb385b8423053
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          node ada/alchemical-074/memory.mjs "$binary" | tee "$RUNNER_TEMP/memory.json"
+          python3 - "$RUNNER_TEMP/memory.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r['iterations']==256 and r['calls']==11888640
+          assert r['initial_bytes']==r['final_bytes'] and r['initial_bytes']>0
+          assert r['initial_bytes']%65536==0 and r['output_bytes']==185760
+          assert len(r['samples'])==9 and all(s['linear_bytes']==r['initial_bytes'] for s in r['samples'])
+          assert r['authority']=='HOLD'
+          print('MEMORY_PARITY=11888640; GROWTH_BYTES=0; AUTHORITY=HOLD')
+          PY
+          sha256sum "$RUNNER_TEMP/memory.json"
+      - name: Execute portable runtime admission
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-075/runtime.mjs)" = c6ed22c7c3e857f448485a9d212c3c87baae4587
+          test "$(git hash-object ada/alchemical-075/admission.mjs)" = d58cc00eecad3e671678fbb309da7bb9d9377e33
+          node ada/alchemical-075/admission.mjs "$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm" | tee "$RUNNER_TEMP/admission.json"
+          python3 - "$RUNNER_TEMP/admission.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          assert r==dict(rejected=260,observations=256,overlaps=256,calls=11888640,immutable=True,authority='HOLD')
+          print('PORTABLE_ADMISSION=PASS; AUTHORITY=HOLD')
+          PY

@@ -1,0 +1,721 @@
+﻿2026-11-29T19:09:34.2206883Z Current runner version: '2.338.2'
+2026-11-29T19:09:34.2237836Z ##[group]Runner Image Provisioner
+2026-11-29T19:09:34.2238746Z Hosted Compute Agent
+2026-11-29T19:09:34.2239460Z Version: 20261111.635
+2026-11-29T19:09:34.2240159Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T19:09:34.2241003Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T19:09:34.2241697Z Worker ID: {39efe893-4405-405e-8813-de4250e7213b}
+2026-11-29T19:09:34.2242392Z Region: eastus2
+2026-11-29T19:09:34.2243394Z Cloud: Azure
+2026-11-29T19:09:34.2244327Z ##[endgroup]
+2026-11-29T19:09:34.2246397Z ##[group]Operating System
+2026-11-29T19:09:34.2247083Z Ubuntu
+2026-11-29T19:09:34.2247635Z 24.04.5
+2026-11-29T19:09:34.2248375Z LTS
+2026-11-29T19:09:34.2248970Z ##[endgroup]
+2026-11-29T19:09:34.2249619Z ##[group]Runner Image
+2026-11-29T19:09:34.2250256Z Image: ubuntu-24.04
+2026-11-29T19:09:34.2250833Z Version: 20261122.23.1
+2026-11-29T19:09:34.2252184Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T19:09:34.2254174Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T19:09:34.2255203Z ##[endgroup]
+2026-11-29T19:09:34.2256290Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T19:09:34.2258600Z Contents: read
+2026-11-29T19:09:34.2259226Z Metadata: read
+2026-11-29T19:09:34.2259877Z ##[endgroup]
+2026-11-29T19:09:34.2261990Z Secret source: Actions
+2026-11-29T19:09:34.2263414Z Cache mode: write
+2026-11-29T19:09:34.2264435Z Prepare workflow directory
+2026-11-29T19:09:34.2605062Z Prepare all required actions
+2026-11-29T19:09:34.2655189Z Getting action download info
+2026-11-29T19:09:34.4761595Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-29T19:09:34.7852165Z Complete job name: wasm
+2026-11-29T19:09:34.8780523Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-29T19:09:34.8781597Z with:
+2026-11-29T19:09:34.8782077Z   persist-credentials: false
+2026-11-29T19:09:34.8782617Z   repository: DavidWise01/quanta
+2026-11-29T19:09:34.8786468Z   token: ***
+2026-11-29T19:09:34.8786909Z   ssh-strict: true
+2026-11-29T19:09:34.8787348Z   ssh-user: git
+2026-11-29T19:09:34.8787778Z   clean: true
+2026-11-29T19:09:34.8788242Z   sparse-checkout-cone-mode: true
+2026-11-29T19:09:34.8788777Z   fetch-depth: 1
+2026-11-29T19:09:34.8789213Z   fetch-tags: false
+2026-11-29T19:09:34.8789662Z   show-progress: true
+2026-11-29T19:09:34.8790114Z   lfs: false
+2026-11-29T19:09:34.8790525Z   submodules: false
+2026-11-29T19:09:34.8790976Z   set-safe-directory: true
+2026-11-29T19:09:34.8791713Z ##[endgroup]
+2026-11-29T19:09:35.6230208Z Syncing repository: DavidWise01/quanta
+2026-11-29T19:09:35.6233984Z ##[group]Getting Git version info
+2026-11-29T19:09:35.6235444Z Working directory is '/home/runner/work/quanta/quanta'
+2026-11-29T19:09:35.6237438Z [command]/usr/bin/git version
+2026-11-29T19:09:35.6498492Z git version 2.56.1
+2026-11-29T19:09:35.6522117Z ##[endgroup]
+2026-11-29T19:09:35.6539286Z Temporarily overriding HOME='/home/runner/work/_temp/05ce8729-a44c-4757-95fd-46216bc42c0e' before making global git config changes
+2026-11-29T19:09:35.6542844Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T19:09:35.6545802Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T19:09:35.6612022Z Deleting the contents of '/home/runner/work/quanta/quanta'
+2026-11-29T19:09:35.6616335Z ##[group]Initializing the repository
+2026-11-29T19:09:35.6621031Z [command]/usr/bin/git init /home/runner/work/quanta/quanta
+2026-11-29T19:09:35.6993602Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T19:09:35.6995917Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T19:09:35.6997861Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T19:09:35.6999264Z hint: call:
+2026-11-29T19:09:35.7000659Z hint:
+2026-11-29T19:09:35.7001512Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T19:09:35.7002561Z hint:
+2026-11-29T19:09:35.7003743Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T19:09:35.7005538Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T19:09:35.7007051Z hint:
+2026-11-29T19:09:35.7007995Z hint: 	git branch -m <name>
+2026-11-29T19:09:35.7009239Z hint:
+2026-11-29T19:09:35.7010976Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T19:09:35.7013928Z Initialized empty Git repository in /home/runner/work/quanta/quanta/.git/
+2026-11-29T19:09:35.7025753Z [command]/usr/bin/git remote add origin https://github.com/DavidWise01/quanta
+2026-11-29T19:09:35.7107301Z ##[endgroup]
+2026-11-29T19:09:35.7108709Z ##[group]Disabling automatic garbage collection
+2026-11-29T19:09:35.7109909Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T19:09:35.7165474Z ##[endgroup]
+2026-11-29T19:09:35.7167634Z ##[group]Setting up auth
+2026-11-29T19:09:35.7174650Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T19:09:35.7228815Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T19:09:35.7712089Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T19:09:35.7758319Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T19:09:35.8011787Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T19:09:35.8063256Z ##[endgroup]
+2026-11-29T19:09:35.8065112Z ##[group]Fetching the repository
+2026-11-29T19:09:35.8080408Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5eb35a2ade3d504f73b32e6e3f7fc9814036eedc:refs/remotes/pull/3/merge
+2026-11-29T19:09:36.2950445Z From https://github.com/DavidWise01/quanta
+2026-11-29T19:09:36.2954007Z  * [new ref]         5eb35a2ade3d504f73b32e6e3f7fc9814036eedc -> pull/3/merge
+2026-11-29T19:09:36.2961326Z ##[endgroup]
+2026-11-29T19:09:36.2964293Z ##[group]Determining the checkout info
+2026-11-29T19:09:36.2967647Z ##[endgroup]
+2026-11-29T19:09:36.2969950Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T19:09:36.3041990Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T19:09:36.3082506Z ##[group]Checking out the ref
+2026-11-29T19:09:36.3087094Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3/merge
+2026-11-29T19:09:36.4720048Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-11-29T19:09:36.4721088Z 
+2026-11-29T19:09:36.4721910Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T19:09:36.4725356Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T19:09:36.4728481Z state without impacting any branches by switching back to a branch.
+2026-11-29T19:09:36.4730319Z 
+2026-11-29T19:09:36.4731454Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T19:09:36.4734515Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T19:09:36.4736188Z 
+2026-11-29T19:09:36.4736897Z   git switch -c <new-branch-name>
+2026-11-29T19:09:36.4738198Z 
+2026-11-29T19:09:36.4738950Z Or undo this operation with:
+2026-11-29T19:09:36.4740190Z 
+2026-11-29T19:09:36.4740682Z   git switch -
+2026-11-29T19:09:36.4741478Z 
+2026-11-29T19:09:36.4742517Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T19:09:36.4744632Z 
+2026-11-29T19:09:36.4746371Z HEAD is now at 5eb35a2 Merge e49c62533d322b410c35ca541167d9c672cba945 into c7ecb497f5261701f9850f34f9479d49a7dfbb8d
+2026-11-29T19:09:36.4752243Z ##[endgroup]
+2026-11-29T19:09:36.4809229Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T19:09:36.4876751Z 5eb35a2ade3d504f73b32e6e3f7fc9814036eedc
+2026-11-29T19:09:36.4888256Z ##[group]Removing auth
+2026-11-29T19:09:36.4891507Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T19:09:36.4932410Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T19:09:36.5193298Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T19:09:36.5236767Z http.https://github.com/.extraheader
+2026-11-29T19:09:36.5248833Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T19:09:36.5293930Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T19:09:36.5534360Z ##[endgroup]
+2026-11-29T19:09:36.5780246Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:36.5781369Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:36.5782517Z [36;1mbase64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"[0m
+2026-11-29T19:09:36.5784268Z [36;1mecho "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -[0m
+2026-11-29T19:09:36.5786096Z [36;1mecho "5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs" | sha256sum -c -[0m
+2026-11-29T19:09:36.5787881Z [36;1mecho "2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs" | sha256sum -c -[0m
+2026-11-29T19:09:36.5789230Z [36;1mmkdir "$RUNNER_TEMP/alchemical"[0m
+2026-11-29T19:09:36.5790295Z [36;1mtar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"[0m
+2026-11-29T19:09:36.5839533Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:36.5840554Z ##[endgroup]
+2026-11-29T19:09:36.5936137Z + base64 -d ada/alchemical-052/kernel.b64
+2026-11-29T19:09:36.5957556Z + echo '8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  /home/runner/work/_temp/kernel.tar.gz'
+2026-11-29T19:09:36.5959480Z + sha256sum -c -
+2026-11-29T19:09:36.5977571Z /home/runner/work/_temp/kernel.tar.gz: OK
+2026-11-29T19:09:36.5982823Z + echo '5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs'
+2026-11-29T19:09:36.5985072Z + sha256sum -c -
+2026-11-29T19:09:36.5995993Z ada/alchemical-054/browser.mjs: OK
+2026-11-29T19:09:36.6078273Z + echo '2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs'
+2026-11-29T19:09:36.6080689Z + sha256sum -c -
+2026-11-29T19:09:36.6082336Z + mkdir /home/runner/work/_temp/alchemical
+2026-11-29T19:09:36.6084305Z + tar -xzf /home/runner/work/_temp/kernel.tar.gz -C /home/runner/work/_temp/alchemical
+2026-11-29T19:09:36.6086155Z ada/alchemical-054/probe.mjs: OK
+2026-11-29T19:09:36.6156466Z ##[group]Run rustup toolchain install 1.85.1 --profile minimal
+2026-11-29T19:09:36.6157627Z [36;1mrustup toolchain install 1.85.1 --profile minimal[0m
+2026-11-29T19:09:36.6158707Z [36;1mrustup target add --toolchain 1.85.1 wasm32-unknown-unknown[0m
+2026-11-29T19:09:36.6159707Z [36;1mrustc +1.85.1 -vV[0m
+2026-11-29T19:09:36.6160519Z [36;1mnode --version[0m
+2026-11-29T19:09:36.6205858Z shell: /usr/bin/bash -e {0}
+2026-11-29T19:09:36.6206706Z ##[endgroup]
+2026-11-29T19:09:36.6895067Z info: syncing channel updates for 1.85.1-x86_64-unknown-linux-gnu
+2026-11-29T19:09:36.8489660Z info: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T19:09:36.8491057Z info: downloading 3 components
+2026-11-29T19:09:44.0303075Z 
+2026-11-29T19:09:44.0379987Z   1.85.1-x86_64-unknown-linux-gnu installed - rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T19:09:44.0381504Z 
+2026-11-29T19:09:44.1132174Z info: downloading component rust-std
+2026-11-29T19:09:45.9386176Z rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T19:09:45.9386755Z binary: rustc
+2026-11-29T19:09:45.9387220Z commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+2026-11-29T19:09:45.9387826Z commit-date: 2025-03-15
+2026-11-29T19:09:45.9388280Z host: x86_64-unknown-linux-gnu
+2026-11-29T19:09:45.9388718Z release: 1.85.1
+2026-11-29T19:09:45.9389108Z LLVM version: 19.1.7
+2026-11-29T19:09:46.0193650Z v22.23.5
+2026-11-29T19:09:46.0287159Z ##[group]Run cargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib
+2026-11-29T19:09:46.0287858Z [36;1mcargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib[0m
+2026-11-29T19:09:46.0331837Z shell: /usr/bin/bash -e {0}
+2026-11-29T19:09:46.0332116Z ##[endgroup]
+2026-11-29T19:09:46.0933461Z    Compiling alchemical v0.9.0 (/home/runner/work/_temp/alchemical)
+2026-11-29T19:09:46.3155897Z     Finished `release` profile [optimized] target(s) in 0.26s
+2026-11-29T19:09:46.3207383Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:46.3207748Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:46.3208203Z [36;1mbinary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"[0m
+2026-11-29T19:09:46.3208689Z [36;1msha256sum "$binary"[0m
+2026-11-29T19:09:46.3209108Z [36;1mnode ada/alchemical-054/probe.mjs "$binary" | tee "$RUNNER_TEMP/wasm-result.json"[0m
+2026-11-29T19:09:46.3209973Z [36;1mpython3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' "$RUNNER_TEMP/wasm-result.json"[0m
+2026-11-29T19:09:46.3253109Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:46.3253547Z ##[endgroup]
+2026-11-29T19:09:46.3317616Z + binary=/home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.3318906Z + sha256sum /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.3333184Z a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.3343304Z + node ada/alchemical-054/probe.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.3344243Z + tee /home/runner/work/_temp/wasm-result.json
+2026-11-29T19:09:46.5205579Z {"checks":19894,"imports":[],"exports":[{"name":"memory","kind":"memory"},{"name":"alc_abi","kind":"function"},{"name":"alc_authority","kind":"function"},{"name":"alc_sample","kind":"function"},{"name":"alc_chip","kind":"function"},{"name":"__data_end","kind":"global"},{"name":"__heap_base","kind":"global"}],"authority":"HOLD"}
+2026-11-29T19:09:46.5376332Z + python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' /home/runner/work/_temp/wasm-result.json
+2026-11-29T19:09:46.5680110Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:46.5680484Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:46.5680974Z [36;1mtest "$(git hash-object ada/alchemical-055/replay.mjs)" = 781d41073b8f2fc7f92b8b6990c229566e93722a[0m
+2026-11-29T19:09:46.5681496Z [36;1mmkdir "$RUNNER_TEMP/replay"[0m
+2026-11-29T19:09:46.5681959Z [36;1mcp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs "$RUNNER_TEMP/replay/"[0m
+2026-11-29T19:09:46.5723517Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:46.5723884Z ##[endgroup]
+2026-11-29T19:09:46.5784347Z ++ git hash-object ada/alchemical-055/replay.mjs
+2026-11-29T19:09:46.5800007Z + test 781d41073b8f2fc7f92b8b6990c229566e93722a = 781d41073b8f2fc7f92b8b6990c229566e93722a
+2026-11-29T19:09:46.5800604Z + mkdir /home/runner/work/_temp/replay
+2026-11-29T19:09:46.5813853Z + cp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs /home/runner/work/_temp/replay/
+2026-11-29T19:09:46.5860695Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:46.5861200Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:46.5861660Z [36;1mbinary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"[0m
+2026-11-29T19:09:46.5862197Z [36;1mnode replay.mjs "$binary" | tee result.json[0m
+2026-11-29T19:09:46.5862785Z [36;1mecho "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl" | sha256sum -c -[0m
+2026-11-29T19:09:46.5864267Z [36;1mpython3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'[0m
+2026-11-29T19:09:46.5901239Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:46.5901604Z ##[endgroup]
+2026-11-29T19:09:46.5956682Z + binary=/home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.5959898Z + node replay.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.5961105Z + tee result.json
+2026-11-29T19:09:46.6942300Z {
+2026-11-29T19:09:46.6942727Z   "rows": 1082,
+2026-11-29T19:09:46.6943233Z   "fields": 56,
+2026-11-29T19:09:46.6943856Z   "js_sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122",
+2026-11-29T19:09:46.6944587Z   "wasm": "PASS",
+2026-11-29T19:09:46.6944933Z   "authority": "HOLD",
+2026-11-29T19:09:46.6945566Z   "wasm_sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122",
+2026-11-29T19:09:46.6946584Z   "binary_sha256": "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f"
+2026-11-29T19:09:46.6947357Z }
+2026-11-29T19:09:46.7006037Z + echo '68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl'
+2026-11-29T19:09:46.7007562Z + sha256sum -c -
+2026-11-29T19:09:46.7023411Z replay.jsonl: OK
+2026-11-29T19:09:46.7026887Z + python3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'
+2026-11-29T19:09:46.7332597Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:46.7333254Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:46.7333779Z [36;1mtest "$(git hash-object ada/alchemical-074/memory.mjs)" = 1ef21e5af7e6cad59a09e03aa7dfb385b8423053[0m
+2026-11-29T19:09:46.7334487Z [36;1mbinary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"[0m
+2026-11-29T19:09:46.7335121Z [36;1mnode ada/alchemical-074/memory.mjs "$binary" | tee "$RUNNER_TEMP/memory.json"[0m
+2026-11-29T19:09:46.7335602Z [36;1mpython3 - "$RUNNER_TEMP/memory.json" <<'PY'[0m
+2026-11-29T19:09:46.7335924Z [36;1mimport json,sys[0m
+2026-11-29T19:09:46.7336297Z [36;1mr=json.load(open(sys.argv[1]))[0m
+2026-11-29T19:09:46.7336737Z [36;1massert r['iterations']==256 and r['calls']==11888640[0m
+2026-11-29T19:09:46.7337184Z [36;1massert r['initial_bytes']==r['final_bytes'] and r['initial_bytes']>0[0m
+2026-11-29T19:09:46.7337720Z [36;1massert r['initial_bytes']%65536==0 and r['output_bytes']==185760[0m
+2026-11-29T19:09:46.7338320Z [36;1massert len(r['samples'])==9 and all(s['linear_bytes']==r['initial_bytes'] for s in r['samples'])[0m
+2026-11-29T19:09:46.7338793Z [36;1massert r['authority']=='HOLD'[0m
+2026-11-29T19:09:46.7339185Z [36;1mprint('MEMORY_PARITY=11888640; GROWTH_BYTES=0; AUTHORITY=HOLD')[0m
+2026-11-29T19:09:46.7339546Z [36;1mPY[0m
+2026-11-29T19:09:46.7339773Z [36;1msha256sum "$RUNNER_TEMP/memory.json"[0m
+2026-11-29T19:09:46.7381169Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:46.7381536Z ##[endgroup]
+2026-11-29T19:09:46.7443070Z ++ git hash-object ada/alchemical-074/memory.mjs
+2026-11-29T19:09:46.7459215Z + test 1ef21e5af7e6cad59a09e03aa7dfb385b8423053 = 1ef21e5af7e6cad59a09e03aa7dfb385b8423053
+2026-11-29T19:09:46.7460605Z + binary=/home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:46.7464097Z + tee /home/runner/work/_temp/memory.json
+2026-11-29T19:09:46.7465220Z + node ada/alchemical-074/memory.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:47.1470035Z {"iterations":256,"calls":11888640,"initial_bytes":1114112,"final_bytes":1114112,"output_bytes":185760,"samples":[{"iteration":1,"linear_bytes":1114112,"rss":58429440,"heap_used":5068528},{"iteration":33,"linear_bytes":1114112,"rss":65126400,"heap_used":5119696},{"iteration":65,"linear_bytes":1114112,"rss":71782400,"heap_used":5168696},{"iteration":97,"linear_bytes":1114112,"rss":77996032,"heap_used":5190464},{"iteration":129,"linear_bytes":1114112,"rss":84025344,"heap_used":5212280},{"iteration":161,"linear_bytes":1114112,"rss":89923584,"heap_used":5233984},{"iteration":193,"linear_bytes":1114112,"rss":64184320,"heap_used":4928504},{"iteration":225,"linear_bytes":1114112,"rss":70082560,"heap_used":4950112},{"iteration":256,"linear_bytes":1114112,"rss":75849728,"heap_used":4971064}],"authority":"HOLD"}
+2026-11-29T19:09:47.1538326Z + python3 - /home/runner/work/_temp/memory.json
+2026-11-29T19:09:47.1780205Z MEMORY_PARITY=11888640; GROWTH_BYTES=0; AUTHORITY=HOLD
+2026-11-29T19:09:47.1814942Z + sha256sum /home/runner/work/_temp/memory.json
+2026-11-29T19:09:47.1831014Z 6f3c906749f8b922c72a65eba1dcc7bab5bcf0f1463b46b58e233586c9ab3c72  /home/runner/work/_temp/memory.json
+2026-11-29T19:09:47.1867888Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:47.1868227Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:47.1868719Z [36;1mtest "$(git hash-object ada/alchemical-075/runtime.mjs)" = c6ed22c7c3e857f448485a9d212c3c87baae4587[0m
+2026-11-29T19:09:47.1869472Z [36;1mtest "$(git hash-object ada/alchemical-075/admission.mjs)" = d58cc00eecad3e671678fbb309da7bb9d9377e33[0m
+2026-11-29T19:09:47.1870420Z [36;1mnode ada/alchemical-075/admission.mjs "$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm" | tee "$RUNNER_TEMP/admission.json"[0m
+2026-11-29T19:09:47.1871197Z [36;1mpython3 - "$RUNNER_TEMP/admission.json" <<'PY'[0m
+2026-11-29T19:09:47.1871536Z [36;1mimport json,sys[0m
+2026-11-29T19:09:47.1871785Z [36;1mr=json.load(open(sys.argv[1]))[0m
+2026-11-29T19:09:47.1872300Z [36;1massert r==dict(rejected=260,observations=256,overlaps=256,calls=11888640,immutable=True,authority='HOLD')[0m
+2026-11-29T19:09:47.1873135Z [36;1mprint('PORTABLE_ADMISSION=PASS; AUTHORITY=HOLD')[0m
+2026-11-29T19:09:47.1873485Z [36;1mPY[0m
+2026-11-29T19:09:47.1914339Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:47.1914697Z ##[endgroup]
+2026-11-29T19:09:47.1992616Z ++ git hash-object ada/alchemical-075/runtime.mjs
+2026-11-29T19:09:47.2008489Z + test c6ed22c7c3e857f448485a9d212c3c87baae4587 = c6ed22c7c3e857f448485a9d212c3c87baae4587
+2026-11-29T19:09:47.2011025Z ++ git hash-object ada/alchemical-075/admission.mjs
+2026-11-29T19:09:47.2025884Z + test d58cc00eecad3e671678fbb309da7bb9d9377e33 = d58cc00eecad3e671678fbb309da7bb9d9377e33
+2026-11-29T19:09:47.2029194Z + node ada/alchemical-075/admission.mjs /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm
+2026-11-29T19:09:47.2030385Z + tee /home/runner/work/_temp/admission.json
+2026-11-29T19:09:47.4682530Z {"rejected":260,"observations":256,"overlaps":256,"calls":11888640,"immutable":true,"authority":"HOLD"}
+2026-11-29T19:09:47.4741676Z + python3 - /home/runner/work/_temp/admission.json
+2026-11-29T19:09:47.4939415Z PORTABLE_ADMISSION=PASS; AUTHORITY=HOLD
+2026-11-29T19:09:47.5008336Z ##[group]Run set -euxo pipefail
+2026-11-29T19:09:47.5008685Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:09:47.5008946Z [36;1mmkdir "$RUNNER_TEMP/chamber"[0m
+2026-11-29T19:09:47.5009345Z [36;1mgit fetch --no-tags origin c1d18d1e5f2f6cbabce4a0d8c9aadd917f652b58[0m
+2026-11-29T19:09:47.5010065Z [36;1mgit show c1d18d1e5f2f6cbabce4a0d8c9aadd917f652b58:ada/alchemical-078/index.html > "$RUNNER_TEMP/chamber/index.html"[0m
+2026-11-29T19:09:47.5010876Z [36;1mtest "$(git hash-object "$RUNNER_TEMP/chamber/index.html")" = 5ccdb939cbbfbddde9b1251be37a5b790110d836[0m
+2026-11-29T19:09:47.5011890Z [36;1mcp "$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm" "$RUNNER_TEMP/chamber/alchemical.wasm"[0m
+2026-11-29T19:09:47.5012827Z [36;1mecho "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  $RUNNER_TEMP/chamber/alchemical.wasm" | sha256sum -c -[0m
+2026-11-29T19:09:47.5054738Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:09:47.5055126Z ##[endgroup]
+2026-11-29T19:09:47.5113376Z + mkdir /home/runner/work/_temp/chamber
+2026-11-29T19:09:47.5127863Z + git fetch --no-tags origin c1d18d1e5f2f6cbabce4a0d8c9aadd917f652b58
+2026-11-29T19:09:48.2049407Z From https://github.com/DavidWise01/quanta
+2026-11-29T19:09:48.2050563Z  * branch            c1d18d1e5f2f6cbabce4a0d8c9aadd917f652b58 -> FETCH_HEAD
+2026-11-29T19:09:48.2057459Z + git show c1d18d1e5f2f6cbabce4a0d8c9aadd917f652b58:ada/alchemical-078/index.html
+2026-11-29T19:09:48.2088779Z ++ git hash-object /home/runner/work/_temp/chamber/index.html
+2026-11-29T19:09:48.2104641Z + test 5ccdb939cbbfbddde9b1251be37a5b790110d836 = 5ccdb939cbbfbddde9b1251be37a5b790110d836
+2026-11-29T19:09:48.2105531Z + cp /home/runner/work/_temp/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm /home/runner/work/_temp/chamber/alchemical.wasm
+2026-11-29T19:09:48.2123568Z + echo 'a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  /home/runner/work/_temp/chamber/alchemical.wasm'
+2026-11-29T19:09:48.2124924Z + sha256sum -c -
+2026-11-29T19:09:48.2137063Z /home/runner/work/_temp/chamber/alchemical.wasm: OK
+2026-11-29T19:09:48.2174313Z ##[group]Run python3 -m venv "$RUNNER_TEMP/browser-venv"
+2026-11-29T19:09:48.2174760Z [36;1mpython3 -m venv "$RUNNER_TEMP/browser-venv"[0m
+2026-11-29T19:09:48.2175193Z [36;1m"$RUNNER_TEMP/browser-venv/bin/pip" install playwright==1.51.0[0m
+2026-11-29T19:09:48.2175767Z [36;1m"$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps chromium[0m
+2026-11-29T19:09:48.2216721Z shell: /usr/bin/bash -e {0}
+2026-11-29T19:09:48.2216979Z ##[endgroup]
+2026-11-29T19:09:51.5996603Z Collecting playwright==1.51.0
+2026-11-29T19:09:51.6646588Z   Downloading playwright-1.51.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+2026-11-29T19:09:51.7014463Z Collecting pyee<13,>=12 (from playwright==1.51.0)
+2026-11-29T19:09:51.7157940Z   Downloading pyee-12.1.1-py3-none-any.whl.metadata (2.9 kB)
+2026-11-29T19:09:51.9510795Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.51.0)
+2026-11-29T19:09:51.9646478Z   Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-11-29T19:09:52.0158127Z Collecting typing-extensions (from pyee<13,>=12->playwright==1.51.0)
+2026-11-29T19:09:52.0287007Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-29T19:09:52.0476282Z Downloading playwright-1.51.0-py3-none-manylinux1_x86_64.whl (45.2 MB)
+2026-11-29T19:09:52.3493222Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.2/45.2 MB 104.1 MB/s eta 0:00:00
+2026-11-29T19:09:52.3627433Z Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+2026-11-29T19:09:52.3694849Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 127.4 MB/s eta 0:00:00
+2026-11-29T19:09:52.3823327Z Downloading pyee-12.1.1-py3-none-any.whl (15 kB)
+2026-11-29T19:09:52.3973145Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-29T19:09:52.4013634Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 15.1 MB/s eta 0:00:00
+2026-11-29T19:09:52.4722750Z Installing collected packages: typing-extensions, greenlet, pyee, playwright
+2026-11-29T19:09:53.2976352Z Successfully installed greenlet-3.5.6 playwright-1.51.0 pyee-12.1.1 typing-extensions-4.16.0
+2026-11-29T19:09:53.6419208Z Installing dependencies...
+2026-11-29T19:09:53.6495192Z Switching to root user to install dependencies...
+2026-11-29T19:09:53.7314319Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-11-29T19:09:53.7647250Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-11-29T19:09:53.7649483Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-11-29T19:09:53.7679636Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-11-29T19:09:53.7703389Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-11-29T19:09:53.7721977Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-11-29T19:09:53.9050229Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [882 kB]
+2026-11-29T19:09:53.9264437Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [804 kB]
+2026-11-29T19:09:53.9584305Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1501 kB]
+2026-11-29T19:09:53.9638075Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [321 kB]
+2026-11-29T19:09:53.9684459Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1716 kB]
+2026-11-29T19:09:53.9736836Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1968 kB]
+2026-11-29T19:09:53.9833853Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [448 kB]
+2026-11-29T19:09:54.0656673Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1239 kB]
+2026-11-29T19:09:54.0717785Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [243 kB]
+2026-11-29T19:09:54.0734219Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1233 kB]
+2026-11-29T19:09:54.0794739Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [249 kB]
+2026-11-29T19:09:54.0805026Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1861 kB]
+2026-11-29T19:09:54.1308806Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [429 kB]
+2026-11-29T19:09:58.6826517Z Fetched 13.3 MB in 1s (10.1 MB/s)
+2026-11-29T19:10:00.0639204Z Reading package lists...
+2026-11-29T19:10:00.0969022Z Reading package lists...
+2026-11-29T19:10:00.3799454Z Building dependency tree...
+2026-11-29T19:10:00.3806844Z Reading state information...
+2026-11-29T19:10:00.5466386Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-11-29T19:10:00.5467042Z libatk-bridge2.0-0t64 set to manually installed.
+2026-11-29T19:10:00.5467547Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-11-29T19:10:00.5468057Z libatk1.0-0t64 set to manually installed.
+2026-11-29T19:10:00.5468527Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-11-29T19:10:00.5469007Z libatspi2.0-0t64 set to manually installed.
+2026-11-29T19:10:00.5469444Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-11-29T19:10:00.5469898Z libcairo2 set to manually installed.
+2026-11-29T19:10:00.5470353Z libcups2t64 is already the newest version (2.4.7-1.2ubuntu7.14).
+2026-11-29T19:10:00.5470817Z libcups2t64 set to manually installed.
+2026-11-29T19:10:00.5471250Z libdbus-1-3 is already the newest version (1.14.10-4ubuntu4.1).
+2026-11-29T19:10:00.5471701Z libdbus-1-3 set to manually installed.
+2026-11-29T19:10:00.5472144Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-11-29T19:10:00.5472781Z libdrm2 set to manually installed.
+2026-11-29T19:10:00.5473719Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-11-29T19:10:00.5474451Z libgbm1 set to manually installed.
+2026-11-29T19:10:00.5475102Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-11-29T19:10:00.5475600Z libglib2.0-0t64 set to manually installed.
+2026-11-29T19:10:00.5476029Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-11-29T19:10:00.5476460Z libnspr4 set to manually installed.
+2026-11-29T19:10:00.5476861Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-11-29T19:10:00.5477794Z libnss3 set to manually installed.
+2026-11-29T19:10:00.5478230Z libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-11-29T19:10:00.5478703Z libpango-1.0-0 set to manually installed.
+2026-11-29T19:10:00.5479141Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-11-29T19:10:00.5479582Z libx11-6 set to manually installed.
+2026-11-29T19:10:00.5479978Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-11-29T19:10:00.5480388Z libxcb1 set to manually installed.
+2026-11-29T19:10:00.5480841Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-11-29T19:10:00.5481484Z libxcomposite1 set to manually installed.
+2026-11-29T19:10:00.5482043Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-11-29T19:10:00.5482486Z libxdamage1 set to manually installed.
+2026-11-29T19:10:00.5483070Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-11-29T19:10:00.5483600Z libxext6 set to manually installed.
+2026-11-29T19:10:00.5484124Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-11-29T19:10:00.5484699Z libxfixes3 set to manually installed.
+2026-11-29T19:10:00.5485250Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-11-29T19:10:00.5485827Z libxkbcommon0 set to manually installed.
+2026-11-29T19:10:00.5486354Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-11-29T19:10:00.5486859Z libxrandr2 set to manually installed.
+2026-11-29T19:10:00.5487190Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-11-29T19:10:00.5487919Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-11-29T19:10:00.5488413Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-11-29T19:10:00.5488776Z libfontconfig1 set to manually installed.
+2026-11-29T19:10:00.5489146Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-11-29T19:10:00.5489673Z libfreetype6 set to manually installed.
+2026-11-29T19:10:00.5490028Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-11-29T19:10:00.5490396Z fonts-liberation set to manually installed.
+2026-11-29T19:10:00.5490729Z The following additional packages will be installed:
+2026-11-29T19:10:00.5491113Z   libasound2-data xfonts-encodings xfonts-utils
+2026-11-29T19:10:00.5491415Z Suggested packages:
+2026-11-29T19:10:00.5491639Z   alsa-utils libasound2-plugins
+2026-11-29T19:10:00.5491895Z Recommended packages:
+2026-11-29T19:10:00.5492238Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-11-29T19:10:00.5732070Z The following NEW packages will be installed:
+2026-11-29T19:10:00.5732722Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-11-29T19:10:00.5741539Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-11-29T19:10:00.5742066Z   xfonts-utils
+2026-11-29T19:10:00.5746451Z The following packages will be upgraded:
+2026-11-29T19:10:00.5752182Z   libasound2-data libasound2t64
+2026-11-29T19:10:00.5947774Z 2 upgraded, 9 newly installed, 0 to remove and 40 not upgraded.
+2026-11-29T19:10:00.5948185Z Need to get 21.5 MB of archives.
+2026-11-29T19:10:00.5948542Z After this operation, 79.6 MB of additional disk space will be used.
+2026-11-29T19:10:00.5948975Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-11-29T19:10:00.6133810Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-11-29T19:10:00.6985825Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-11-29T19:10:00.8045834Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-11-29T19:10:00.8060334Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-11-29T19:10:00.8513853Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-11-29T19:10:00.9607069Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.5 [400 kB]
+2026-11-29T19:10:00.9637900Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.5 [21.6 kB]
+2026-11-29T19:10:00.9646021Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-11-29T19:10:00.9687585Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-11-29T19:10:00.9709693Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-11-29T19:10:00.9739087Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-11-29T19:10:01.2581725Z Fetched 21.5 MB in 0s (54.6 MB/s)
+2026-11-29T19:10:01.2832309Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-11-29T19:10:01.3227548Z (Reading database ... 
+2026-11-29T19:10:01.3228099Z (Reading database ... 5%
+2026-11-29T19:10:01.3228395Z (Reading database ... 10%
+2026-11-29T19:10:01.3228625Z (Reading database ... 15%
+2026-11-29T19:10:01.3228846Z (Reading database ... 20%
+2026-11-29T19:10:01.3229073Z (Reading database ... 25%
+2026-11-29T19:10:01.3229303Z (Reading database ... 30%
+2026-11-29T19:10:01.3229520Z (Reading database ... 35%
+2026-11-29T19:10:01.3229738Z (Reading database ... 40%
+2026-11-29T19:10:01.3230041Z (Reading database ... 45%
+2026-11-29T19:10:01.3230509Z (Reading database ... 50%
+2026-11-29T19:10:01.3290298Z (Reading database ... 55%
+2026-11-29T19:10:01.4556474Z (Reading database ... 60%
+2026-11-29T19:10:01.5298542Z (Reading database ... 65%
+2026-11-29T19:10:01.6473394Z (Reading database ... 70%
+2026-11-29T19:10:01.8477407Z (Reading database ... 75%
+2026-11-29T19:10:01.9924975Z (Reading database ... 80%
+2026-11-29T19:10:02.1493570Z (Reading database ... 85%
+2026-11-29T19:10:02.2941183Z (Reading database ... 90%
+2026-11-29T19:10:02.4569637Z (Reading database ... 95%
+2026-11-29T19:10:02.4570042Z (Reading database ... 100%
+2026-11-29T19:10:02.4570542Z (Reading database ... 217196 files and directories currently installed.)
+2026-11-29T19:10:02.4614707Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-11-29T19:10:02.4745137Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-11-29T19:10:02.7104670Z Selecting previously unselected package fonts-freefont-ttf.
+2026-11-29T19:10:02.7244350Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-11-29T19:10:02.7252216Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-11-29T19:10:02.8133268Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-11-29T19:10:02.8273514Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-11-29T19:10:02.8281336Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-11-29T19:10:02.8521257Z Selecting previously unselected package fonts-unifont.
+2026-11-29T19:10:02.8661229Z Preparing to unpack .../03-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-11-29T19:10:02.8670816Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-11-29T19:10:02.9777831Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-11-29T19:10:02.9916048Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-11-29T19:10:03.0026573Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-11-29T19:10:03.4948181Z Preparing to unpack .../05-libasound2t64_1.2.11-1ubuntu0.5_amd64.deb ...
+2026-11-29T19:10:03.4988769Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.5) over (1.2.11-1ubuntu0.3) ...
+2026-11-29T19:10:03.5492800Z Preparing to unpack .../06-libasound2-data_1.2.11-1ubuntu0.5_all.deb ...
+2026-11-29T19:10:03.5518202Z Unpacking libasound2-data (1.2.11-1ubuntu0.5) over (1.2.11-1ubuntu0.3) ...
+2026-11-29T19:10:03.6071770Z Selecting previously unselected package xfonts-encodings.
+2026-11-29T19:10:03.6212770Z Preparing to unpack .../07-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-11-29T19:10:03.6222807Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-11-29T19:10:03.6569042Z Selecting previously unselected package xfonts-utils.
+2026-11-29T19:10:03.6713398Z Preparing to unpack .../08-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-11-29T19:10:03.6727999Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-11-29T19:10:03.7176895Z Selecting previously unselected package xfonts-cyrillic.
+2026-11-29T19:10:03.7320651Z Preparing to unpack .../09-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-11-29T19:10:03.7331016Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-11-29T19:10:03.7698815Z Selecting previously unselected package xfonts-scalable.
+2026-11-29T19:10:03.7841850Z Preparing to unpack .../10-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-11-29T19:10:03.7851905Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-11-29T19:10:03.8315735Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-11-29T19:10:03.8440880Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-11-29T19:10:03.8464748Z Setting up libasound2-data (1.2.11-1ubuntu0.5) ...
+2026-11-29T19:10:03.8488107Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.5) ...
+2026-11-29T19:10:03.8511648Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-11-29T19:10:03.8534552Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-11-29T19:10:03.8558549Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-11-29T19:10:03.8628665Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-11-29T19:10:03.8650110Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-11-29T19:10:03.8673101Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-11-29T19:10:03.8718355Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-11-29T19:10:03.9078516Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-11-29T19:10:03.9368653Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-11-29T19:10:03.9748171Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-11-29T19:10:03.9771642Z Not building database; man-db/auto-update is not 'true'.
+2026-11-29T19:10:03.9783804Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-11-29T19:10:04.7697208Z 
+2026-11-29T19:10:04.7697822Z Running kernel seems to be up-to-date.
+2026-11-29T19:10:04.7698146Z 
+2026-11-29T19:10:04.7698290Z No services need to be restarted.
+2026-11-29T19:10:04.7698668Z 
+2026-11-29T19:10:04.7700184Z No containers need to be restarted.
+2026-11-29T19:10:04.7700855Z 
+2026-11-29T19:10:04.7701229Z No user sessions are running outdated binaries.
+2026-11-29T19:10:04.7701682Z 
+2026-11-29T19:10:04.7702230Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-11-29T19:10:05.8079096Z Downloading Chromium 134.0.6998.35 (playwright build v1161) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1161/chromium-linux.zip
+2026-11-29T19:10:06.0754344Z |                                                                                |   0% of 164.9 MiB
+2026-11-29T19:10:06.1975172Z |■■■■■■■■                                                                        |  10% of 164.9 MiB
+2026-11-29T19:10:06.2734368Z |■■■■■■■■■■■■■■■■                                                                |  20% of 164.9 MiB
+2026-11-29T19:10:06.3597305Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 164.9 MiB
+2026-11-29T19:10:06.4298743Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 164.9 MiB
+2026-11-29T19:10:06.5166692Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 164.9 MiB
+2026-11-29T19:10:06.5931752Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 164.9 MiB
+2026-11-29T19:10:06.6747178Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 164.9 MiB
+2026-11-29T19:10:06.7307129Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 164.9 MiB
+2026-11-29T19:10:06.7989727Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 164.9 MiB
+2026-11-29T19:10:06.8517580Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 164.9 MiB
+2026-11-29T19:10:09.7814115Z Chromium 134.0.6998.35 (playwright build v1161) downloaded to /home/runner/.cache/ms-playwright/chromium-1161
+2026-11-29T19:10:09.7816677Z Downloading FFMPEG playwright build v1011 from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+2026-11-29T19:10:09.9542660Z |                                                                                |   0% of 2.3 MiB
+2026-11-29T19:10:09.9646956Z |■■■■■■■■                                                                        |  10% of 2.3 MiB
+2026-11-29T19:10:09.9696928Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+2026-11-29T19:10:09.9722651Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+2026-11-29T19:10:09.9746907Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+2026-11-29T19:10:09.9772490Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+2026-11-29T19:10:09.9787251Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+2026-11-29T19:10:09.9808900Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+2026-11-29T19:10:09.9824846Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+2026-11-29T19:10:09.9838382Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+2026-11-29T19:10:09.9851289Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+2026-11-29T19:10:10.0386600Z FFMPEG playwright build v1011 downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+2026-11-29T19:10:10.0388699Z Downloading Chromium Headless Shell 134.0.6998.35 (playwright build v1161) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1161/chromium-headless-shell-linux.zip
+2026-11-29T19:10:10.2006872Z |                                                                                |   0% of 100.9 MiB
+2026-11-29T19:10:10.2892211Z |■■■■■■■■                                                                        |  10% of 100.9 MiB
+2026-11-29T19:10:10.3502304Z |■■■■■■■■■■■■■■■■                                                                |  20% of 100.9 MiB
+2026-11-29T19:10:10.4035866Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 100.9 MiB
+2026-11-29T19:10:10.4515575Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 100.9 MiB
+2026-11-29T19:10:10.4914263Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 100.9 MiB
+2026-11-29T19:10:10.5270715Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 100.9 MiB
+2026-11-29T19:10:10.5651870Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 100.9 MiB
+2026-11-29T19:10:10.5989091Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 100.9 MiB
+2026-11-29T19:10:10.6334007Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 100.9 MiB
+2026-11-29T19:10:10.6639160Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 100.9 MiB
+2026-11-29T19:10:12.3357320Z Chromium Headless Shell 134.0.6998.35 (playwright build v1161) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1161
+2026-11-29T19:10:13.1321203Z ##[group]Run set -euxo pipefail
+2026-11-29T19:10:13.1321578Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:10:13.1321915Z [36;1m"$RUNNER_TEMP/browser-venv/bin/python" - <<'PY'[0m
+2026-11-29T19:10:13.1322336Z [36;1mimport os,pathlib,threading,http.server,functools,json[0m
+2026-11-29T19:10:13.1322758Z [36;1mfrom playwright.sync_api import sync_playwright[0m
+2026-11-29T19:10:13.1323386Z [36;1mroot=pathlib.Path(os.environ['RUNNER_TEMP'])/'chamber'[0m
+2026-11-29T19:10:13.1324100Z [36;1mserver=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))[0m
+2026-11-29T19:10:13.1324847Z [36;1mthreading.Thread(target=server.serve_forever,daemon=True).start()[0m
+2026-11-29T19:10:13.1325248Z [36;1mwith sync_playwright() as p:[0m
+2026-11-29T19:10:13.1325544Z [36;1m    browser=p.chromium.launch()[0m
+2026-11-29T19:10:13.1325840Z [36;1m    page=browser.new_page()[0m
+2026-11-29T19:10:13.1326133Z [36;1m    errors=[][0m
+2026-11-29T19:10:13.1326442Z [36;1m    page.on('pageerror',lambda e:errors.append(str(e)))[0m
+2026-11-29T19:10:13.1326866Z [36;1m    page.goto(f'http://127.0.0.1:{server.server_port}/')[0m
+2026-11-29T19:10:13.1327252Z [36;1m    assert page.locator('#run').is_disabled()[0m
+2026-11-29T19:10:13.1327647Z [36;1m    b=bytearray((root/'alchemical.wasm').read_bytes());b[100]^=1[0m
+2026-11-29T19:10:13.1328239Z [36;1m    page.locator('#file').set_input_files(dict(name='bad.wasm',mimeType='application/wasm',buffer=bytes(b)))[0m
+2026-11-29T19:10:13.1328771Z [36;1m    page.locator('#load').click()[0m
+2026-11-29T19:10:13.1329329Z [36;1m    page.wait_for_function("document.querySelector('#status').textContent.includes('Rejected: binary fingerprint')")[0m
+2026-11-29T19:10:13.1329919Z [36;1m    assert page.locator('#run').is_disabled()[0m
+2026-11-29T19:10:13.1330331Z [36;1m    page.locator('#file').set_input_files(str(root/'alchemical.wasm'))[0m
+2026-11-29T19:10:13.1330725Z [36;1m    page.locator('#load').click()[0m
+2026-11-29T19:10:13.1331239Z [36;1m    page.wait_for_function("document.querySelector('#status').textContent.includes('Binary admitted')")[0m
+2026-11-29T19:10:13.1332005Z [36;1m    for _ in range(16):[0m
+2026-11-29T19:10:13.1332278Z [36;1m        page.locator('#run').click()[0m
+2026-11-29T19:10:13.1333223Z [36;1m        page.wait_for_function("document.querySelector('#status').textContent.includes('Canonical fingerprint MATCH') && !document.querySelector('#run').disabled")[0m
+2026-11-29T19:10:13.1334002Z [36;1m        r=json.loads(page.locator('#result').inner_text())[0m
+2026-11-29T19:10:13.1334770Z [36;1m        assert r==dict(calls=46440,digest='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420',linearBytes=1114112,outputBytes=185760,authority='HOLD')[0m
+2026-11-29T19:10:13.1335475Z [36;1m    assert not errors,errors[0m
+2026-11-29T19:10:13.1335864Z [36;1m    print('BROWSER_PARITY=743040; CORRUPTED_BINARY=REJECT; AUTHORITY=HOLD')[0m
+2026-11-29T19:10:13.1336283Z [36;1m    browser.close()[0m
+2026-11-29T19:10:13.1336526Z [36;1mserver.shutdown()[0m
+2026-11-29T19:10:13.1336751Z [36;1mPY[0m
+2026-11-29T19:10:13.1377966Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:10:13.1378323Z ##[endgroup]
+2026-11-29T19:10:13.1436307Z + /home/runner/work/_temp/browser-venv/bin/python -
+2026-11-29T19:10:13.6508895Z 127.0.0.1 - - [29/Nov/2026 19:10:13] "GET / HTTP/1.1" 200 -
+2026-11-29T19:10:14.6482177Z BROWSER_PARITY=743040; CORRUPTED_BINARY=REJECT; AUTHORITY=HOLD
+2026-11-29T19:10:14.6753735Z ##[group]Run set -euxo pipefail
+2026-11-29T19:10:14.6754274Z [36;1mset -euxo pipefail[0m
+2026-11-29T19:10:14.6754710Z [36;1mpython3 - <<'PY'[0m
+2026-11-29T19:10:14.6755156Z [36;1mimport os,pathlib,hashlib,base64[0m
+2026-11-29T19:10:14.6755882Z [36;1mp=pathlib.Path(os.environ['RUNNER_TEMP'])/'chamber/alchemical.wasm'[0m
+2026-11-29T19:10:14.6756593Z [36;1mb=p.read_bytes()[0m
+2026-11-29T19:10:14.6756993Z [36;1massert len(b)==21638[0m
+2026-11-29T19:10:14.6757914Z [36;1massert hashlib.sha256(b).hexdigest()=='a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f'[0m
+2026-11-29T19:10:14.6758953Z [36;1mencoded=base64.b64encode(b).decode()[0m
+2026-11-29T19:10:14.6759481Z [36;1massert len(encoded)==28852[0m
+2026-11-29T19:10:14.6759975Z [36;1mfor i in range(0,len(encoded),256):[0m
+2026-11-29T19:10:14.6760585Z [36;1m    print(f'WASM_CAPTURE_{i//256:03d}={encoded[i:i+256]}')[0m
+2026-11-29T19:10:14.6761407Z [36;1mprint('WASM_CAPTURE_COMPLETE=21638; AUTHORITY=HOLD')[0m
+2026-11-29T19:10:14.6762006Z [36;1mPY[0m
+2026-11-29T19:10:14.6823334Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T19:10:14.6823949Z ##[endgroup]
+2026-11-29T19:10:14.6894516Z + python3 -
+2026-11-29T19:10:14.7141697Z WASM_CAPTURE_000=AGFzbQEAAAABUAxgAn9/AGADf39/AX9gAn9/AX9gAAF/YAN/f38AYAR/f39/AX9gBX9/f39/AGABfwBgBH9/f38AYAF/AX9gBn9/f39/fwF/YAV/f39/fwF/Az08AwMBAQIEBQAAAAYCBwcAAgEIAAAABwkCBwcAAgQFCQcAAAIAAAACBgAAAgQHAAQIAAQEAAEBCgICCwEBBAUBcAESEgUDAQARBhkDfwFBgIDAAAt/AEHdisAAC38AQeCKwAAL
+2026-11-29T19:10:14.7146912Z WASM_CAPTURE_001=B1cHBm1lbW9yeQIAB2FsY19hYmkAAA1hbGNfYXV0aG9yaXR5AAEKYWxjX3NhbXBsZQACCGFsY19jaGlwAAMKX19kYXRhX2VuZAMBC19faGVhcF9iYXNlAwIJFwEAQQELETcaDBAPCwgJJiMkJQ0iICEOCvOAATwEAEEBCwQAQQALswMBCX8jgICAgABBMGsiAySAgICAAEF/IQQCQAJAIAFBAksNACADQQhqQRBqQQA2AgAgA0IANwMQIAAgAEHo
+2026-11-29T19:10:14.7151933Z WASM_CAPTURE_002=Am4iBUHoAmxrIgBBCGpB//8DcUEMcCIEQRB0IABBBGpB//8DcUEMcCIGQQh0IAAgAEH//wNxQQxuIgdBDGxrIghyQf//A3EiCXJBCHYiCkH/AHEhCyAKQf8BcUEMTw0BIAMgBDoAJyADQSpqIARBgIDAgABqLQAAQQBHOgAAIAMgBzoAJCADIAA7ARwgAyAGOgAmIAMgCDoAJSADIAA7AR4gAyAFrTcDCCADQfABQYh/IABB+ABJGyAAajsBIiAD
+2026-11-29T19:10:14.7157025Z WASM_CAPTURE_003=QfgAQZB+IABB8AFJGyAAajsBICADIAtBgIDAgABqLQAAQQBHQQh0IAlBD3FBgIDAgABqLQAAQQBHcjsBKEF/IQQCQAJAAkACQAJAIAIOBQABAgMEBQsgACEEDAQLIAchBAwDCyADQR5qIAFBAXRqLwEAIQQMAgsgA0ElaiABai0AACEEDAELIANBKGogAWotAAAhBAsgA0EwaiSAgICAACAEDwsgC0EMQZiAwIAAELGAgIAAAAviAQEGfyOAgICA
+2026-11-29T19:10:14.7162298Z WASM_CAPTURE_004=AEEgayEDQYCAgIB4IQQCQCAAQf///wdLDQAgAUH/AUsNACACQQZLDQAgAyAAQf8BcSIEIAFqIABBCHZB/wFxIgUgAEEQdiIGaiIHaiIANgIEIAMgBiABaiAEIAVqayIINgIIIAMgASAGIARqayAFaiIFNgIMIAMgBCAHayABaiIBNgIQIAMgACAIaiAFaiABajYCFCADIAhBAnQgAGogBUEJbGogAUEEdGo2AhwgAyAIQQF0IABqIAVBA2xqIAFB
+2026-11-29T19:10:14.7167697Z WASM_CAPTURE_005=AnRqNgIYIANBBGogAkECdGooAgAhBAsgBAsTAQF/IAAgARCbgICAACECIAIPCw8AIAAgASACEJyAgIAADwsXAQF/IAAgASACIAMQnYCAgAAhBCAEDwsNACAAIAEQqYCAgAAPCyAAIABCq4GDlr/mi54ZNwMIIABCztGxuPuY86BrNwMACyIAIABC7bqtts2F1PXjADcDCCAAQviCmb2V7sbFuX83AwALmAICBH8BfiOAgICAAEEgayIFJICAgIAA
+2026-11-29T19:10:14.7173360Z WASM_CAPTURE_006=AkACQAJAIAEgAmoiAiABTw0AQQAhBgwBC0EAIQYCQCADIARqQX9qQQAgA2txrUEIQQQgBEEBRhsiByAAKAIAIgFBAXQiCCACIAggAksbIgIgByACSxsiB61+IglCIIinRQ0ADAELIAmnIghBgICAgHggA2tLDQBBACECAkAgAUUNACAFIAEgBGw2AhwgBSAAKAIENgIUIAMhAgsgBSACNgIYIAVBCGogAyAIIAVBFGoQkYCAgAAgBSgCCEEBRw0B
+2026-11-29T19:10:14.7179865Z WASM_CAPTURE_007=IAUoAhAhAiAFKAIMIQYLIAYgAkHQgcCAABCugICAAAALIAUoAgwhAyAAIAc2AgAgACADNgIEIAVBIGokgICAgAALEgAgAEHggcCAACABELSAgIAACyABAX8CQCAAKAIAIgFFDQAgACgCBCABQQEQhYCAgAALCy0BAX8CQCAAKAIAIgFBgICAgHhyQYCAgIB4Rg0AIAAoAgQgAUEBEIWAgIAACwsJACAAQQA2AgAL7QIBAn8jgICAgABBEGsiAiSA
+2026-11-29T19:10:14.7186615Z WASM_CAPTURE_008=gICAAAJAAkAgAUGAAUkNACACQQA2AgwCQAJAIAFBgBBJDQACQCABQYCABEkNACACIAFBP3FBgAFyOgAPIAIgAUESdkHwAXI6AAwgAiABQQZ2QT9xQYABcjoADiACIAFBDHZBP3FBgAFyOgANQQQhAQwCCyACIAFBP3FBgAFyOgAOIAIgAUEMdkHgAXI6AAwgAiABQQZ2QT9xQYABcjoADUEDIQEMAQsgAiABQT9xQYABcjoADSACIAFBBnZBwAFy
+2026-11-29T19:10:14.7193617Z WASM_CAPTURE_009=OgAMQQIhAQsCQCAAKAIAIAAoAggiA2sgAU8NACAAIAMgAUEBQQEQioCAgAAgACgCCCEDCyAAKAIEIANqIAJBDGogARC7gICAABogACADIAFqNgIIDAELAkAgACgCCCIDIAAoAgBHDQAgAEH0gMCAABCtgICAAAsgACgCBCADaiABOgAAIAAgA0EBajYCCAsgAkEQaiSAgICAAEEAC08BAX8CQCAAKAIAIAAoAggiA2sgAk8NACAAIAMgAkEBQQEQ
+2026-11-29T19:10:14.7200240Z WASM_CAPTURE_010=ioCAgAAgACgCCCEDCyAAKAIEIANqIAEgAhC7gICAABogACADIAJqNgIIQQALuwEBAX8CQAJAIAJBAEgNAAJAAkACQCADKAIERQ0AAkAgAygCCCIEDQACQCACDQAgASEDDAQLQQAtAP2GwIAAGgwCCyADKAIAIAQgASACEIaAgIAAIQMMAgsCQCACDQAgASEDDAILQQAtAP2GwIAAGgsgAiABEISAgIAAIQMLAkAgA0UNACAAIAI2AgggACADNgIE
+2026-11-29T19:10:14.7207074Z WASM_CAPTURE_011=IABBADYCAA8LIAAgAjYCCCAAIAE2AgQMAQsgAEEANgIECyAAQQE2AgALggMBBH8gACgCDCECAkACQAJAIAFBgAJJDQAgACgCGCEDAkACQAJAIAIgAEcNACAAQRRBECAAKAIUIgIbaigCACIBDQFBACECDAILIAAoAggiASACNgIMIAIgATYCCAwBCyAAQRRqIABBEGogAhshBANAIAQhBSABIgJBFGogAkEQaiACKAIUIgEbIQQgAkEUQRAgARtq
+2026-11-29T19:10:14.7213816Z WASM_CAPTURE_012=KAIAIgENAAsgBUEANgIACyADRQ0CAkAgACgCHEECdEGUh8CAAGoiASgCACAARg0AIANBEEEUIAMoAhAgAEYbaiACNgIAIAJFDQMMAgsgASACNgIAIAINAUEAQQAoArCKwIAAQX4gACgCHHdxNgKwisCAAAwCCwJAIAIgACgCCCIERg0AIAQgAjYCDCACIAQ2AggPC0EAQQAoAqyKwIAAQX4gAUEDdndxNgKsisCAAA8LIAIgAzYCGAJAIAAoAhAi
+2026-11-29T19:10:14.7219826Z WASM_CAPTURE_013=AUUNACACIAE2AhAgASACNgIYCyAAKAIUIgFFDQAgAiABNgIUIAEgAjYCGA8LC6AEAQJ/IAAgAWohAgJAAkAgACgCBCIDQQFxDQAgA0ECcUUNASAAKAIAIgMgAWohAQJAIAAgA2siAEEAKAK8isCAAEcNACACKAIEQQNxQQNHDQFBACABNgK0isCAACACIAIoAgRBfnE2AgQgACABQQFyNgIEIAIgATYCAAwCCyAAIAMQkoCAgAALAkACQAJAAkAg
+2026-11-29T19:10:14.7225886Z WASM_CAPTURE_014=AigCBCIDQQJxDQAgAkEAKALAisCAAEYNAiACQQAoAryKwIAARg0DIAIgA0F4cSIDEJKAgIAAIAAgAyABaiIBQQFyNgIEIAAgAWogATYCACAAQQAoAryKwIAARw0BQQAgATYCtIrAgAAPCyACIANBfnE2AgQgACABQQFyNgIEIAAgAWogATYCAAsCQCABQYACSQ0AIAAgARCUgICAAA8LIAFB+AFxQaSIwIAAaiECAkACQEEAKAKsisCAACIDQQEg
+2026-11-29T19:10:14.7232454Z WASM_CAPTURE_015=AUEDdnQiAXENAEEAIAMgAXI2AqyKwIAAIAIhAQwBCyACKAIIIQELIAIgADYCCCABIAA2AgwgACACNgIMIAAgATYCCA8LQQAgADYCwIrAgABBAEEAKAK4isCAACABaiIBNgK4isCAACAAIAFBAXI2AgQgAEEAKAK8isCAAEcNAUEAQQA2ArSKwIAAQQBBADYCvIrAgAAPC0EAIAA2AryKwIAAQQBBACgCtIrAgAAgAWoiATYCtIrAgAAgACABQQFy
+2026-11-29T19:10:14.7238598Z WASM_CAPTURE_016=NgIEIAAgAWogATYCAA8LC88CAQR/QQAhAgJAIAFBgAJJDQBBHyECIAFB////B0sNACABQQYgAUEIdmciAmt2QQFxIAJBAXRrQT5qIQILIABCADcCECAAIAI2AhwgAkECdEGUh8CAAGohAwJAQQAoArCKwIAAQQEgAnQiBHENACADIAA2AgAgACADNgIYIAAgADYCDCAAIAA2AghBAEEAKAKwisCAACAEcjYCsIrAgAAPCwJAAkACQCADKAIAIgQo
+2026-11-29T19:10:14.7244782Z WASM_CAPTURE_017=AgRBeHEgAUcNACAEIQIMAQsgAUEAQRkgAkEBdmsgAkEfRht0IQMDQCAEIANBHXZBBHFqQRBqIgUoAgAiAkUNAiADQQF0IQMgAiEEIAIoAgRBeHEgAUcNAAsLIAIoAggiAyAANgIMIAIgADYCCCAAQQA2AhggACACNgIMIAAgAzYCCA8LIAUgADYCACAAIAQ2AhggACAANgIMIAAgADYCCAu+BgEFfyAAQXhqIgEgAEF8aigCACICQXhxIgBqIQMC
+2026-11-29T19:10:14.7251388Z WASM_CAPTURE_018=QAJAIAJBAXENACACQQJxRQ0BIAEoAgAiAiAAaiEAAkAgASACayIBQQAoAryKwIAARw0AIAMoAgRBA3FBA0cNAUEAIAA2ArSKwIAAIAMgAygCBEF+cTYCBCABIABBAXI2AgQgAyAANgIADwsgASACEJKAgIAACwJAAkACQAJAAkACQCADKAIEIgJBAnENACADQQAoAsCKwIAARg0CIANBACgCvIrAgABGDQMgAyACQXhxIgIQkoCAgAAgASACIABq
+2026-11-29T19:10:14.7257506Z WASM_CAPTURE_019=IgBBAXI2AgQgASAAaiAANgIAIAFBACgCvIrAgABHDQFBACAANgK0isCAAA8LIAMgAkF+cTYCBCABIABBAXI2AgQgASAAaiAANgIACyAAQYACSQ0CIAEgABCUgICAAEEAIQFBAEEAKALUisCAAEF/aiIANgLUisCAACAADQQCQEEAKAKciMCAACIARQ0AQQAhAQNAIAFBAWohASAAKAIIIgANAAsLQQAgAUH/HyABQf8fSxs2AtSKwIAADwtBACAB
+2026-11-29T19:10:14.7263454Z WASM_CAPTURE_020=NgLAisCAAEEAQQAoAriKwIAAIABqIgA2AriKwIAAIAEgAEEBcjYCBAJAIAFBACgCvIrAgABHDQBBAEEANgK0isCAAEEAQQA2AryKwIAACyAAQQAoAsyKwIAAIgRNDQNBACgCwIrAgAAiAEUNA0EAIQJBACgCuIrAgAAiBUEpSQ0CQZSIwIAAIQEDQAJAIAEoAgAiAyAASw0AIAAgAyABKAIEakkNBAsgASgCCCEBDAALC0EAIAE2AryKwIAAQQBB
+2026-11-29T19:10:14.7270040Z WASM_CAPTURE_021=ACgCtIrAgAAgAGoiADYCtIrAgAAgASAAQQFyNgIEIAEgAGogADYCAA8LIABB+AFxQaSIwIAAaiEDAkACQEEAKAKsisCAACICQQEgAEEDdnQiAHENAEEAIAIgAHI2AqyKwIAAIAMhAAwBCyADKAIIIQALIAMgATYCCCAAIAE2AgwgASADNgIMIAEgADYCCA8LAkBBACgCnIjAgAAiAUUNAEEAIQIDQCACQQFqIQIgASgCCCIBDQALC0EAIAJB/x8g
+2026-11-29T19:10:14.7275858Z WASM_CAPTURE_022=AkH/H0sbNgLUisCAACAFIARNDQBBAEF/NgLMisCAAAsL4CYCCX8BfiOAgICAAEEQayIBJICAgIAAAkACQAJAAkACQAJAAkACQCAAQfUBSQ0AAkAgAEHN/3tJDQBBACEADAgLIABBC2oiAkF4cSEDQQAoArCKwIAAIgRFDQRBHyEFAkAgAEH0//8HSw0AIANBBiACQQh2ZyIAa3ZBAXEgAEEBdGtBPmohBQtBACADayECAkAgBUECdEGUh8CAAGoo
+2026-11-29T19:10:14.7281394Z WASM_CAPTURE_023=AgAiBg0AQQAhAEEAIQcMAgtBACEAIANBAEEZIAVBAXZrIAVBH0YbdCEIQQAhBwNAAkAgBiIGKAIEQXhxIgkgA0kNACAJIANrIgkgAk8NACAJIQIgBiEHIAkNAEEAIQIgBiEHIAYhAAwECyAGKAIUIgkgACAJIAYgCEEddkEEcWpBEGooAgAiBkcbIAAgCRshACAIQQF0IQggBkUNAgwACwsCQEEAKAKsisCAACIGQRAgAEELakH4A3EgAEELSRsi
+2026-11-29T19:10:14.7288036Z WASM_CAPTURE_024=A0EDdiICdiIAQQNxRQ0AAkACQCAAQX9zQQFxIAJqIghBA3QiA0GkiMCAAGoiACADQayIwIAAaigCACICKAIIIgdGDQAgByAANgIMIAAgBzYCCAwBC0EAIAZBfiAId3E2AqyKwIAACyACQQhqIQAgAiADQQNyNgIEIAIgA2oiAyADKAIEQQFyNgIEDAcLIANBACgCtIrAgABNDQMCQAJAAkAgAA0AQQAoArCKwIAAIgBFDQYgAGhBAnRBlIfAgABq
+2026-11-29T19:10:14.7294694Z WASM_CAPTURE_025=KAIAIgcoAgRBeHEgA2shAiAHIQYDQAJAIAcoAhAiAA0AIAcoAhQiAA0AIAYoAhghBQJAAkACQCAGKAIMIgAgBkcNACAGQRRBECAGKAIUIgAbaigCACIHDQFBACEADAILIAYoAggiByAANgIMIAAgBzYCCAwBCyAGQRRqIAZBEGogABshCANAIAghCSAHIgBBFGogAEEQaiAAKAIUIgcbIQggAEEUQRAgBxtqKAIAIgcNAAsgCUEANgIACyAFRQ0E
+2026-11-29T19:10:14.7301300Z WASM_CAPTURE_026=AkAgBigCHEECdEGUh8CAAGoiBygCACAGRg0AIAVBEEEUIAUoAhAgBkYbaiAANgIAIABFDQUMBAsgByAANgIAIAANA0EAQQAoArCKwIAAQX4gBigCHHdxNgKwisCAAAwECyAAKAIEQXhxIANrIgcgAiAHIAJJIgcbIQIgACAGIAcbIQYgACEHDAALCwJAAkAgACACdEECIAJ0IgBBACAAa3JxaCIJQQN0IgJBpIjAgABqIgcgAkGsiMCAAGooAgAi
+2026-11-29T19:10:14.7308004Z WASM_CAPTURE_027=ACgCCCIIRg0AIAggBzYCDCAHIAg2AggMAQtBACAGQX4gCXdxNgKsisCAAAsgACADQQNyNgIEIAAgA2oiCCACIANrIgdBAXI2AgQgACACaiAHNgIAAkBBACgCtIrAgAAiBkUNACAGQXhxQaSIwIAAaiECQQAoAryKwIAAIQMCQAJAQQAoAqyKwIAAIglBASAGQQN2dCIGcQ0AQQAgCSAGcjYCrIrAgAAgAiEGDAELIAIoAgghBgsgAiADNgIIIAYg
+2026-11-29T19:10:14.7314697Z WASM_CAPTURE_028=AzYCDCADIAI2AgwgAyAGNgIICyAAQQhqIQBBACAINgK8isCAAEEAIAc2ArSKwIAADAgLIAAgBTYCGAJAIAYoAhAiB0UNACAAIAc2AhAgByAANgIYCyAGKAIUIgdFDQAgACAHNgIUIAcgADYCGAsCQAJAAkAgAkEQSQ0AIAYgA0EDcjYCBCAGIANqIgMgAkEBcjYCBCADIAJqIAI2AgBBACgCtIrAgAAiCEUNASAIQXhxQaSIwIAAaiEHQQAoAryK
+2026-11-29T19:10:14.7321278Z WASM_CAPTURE_029=wIAAIQACQAJAQQAoAqyKwIAAIglBASAIQQN2dCIIcQ0AQQAgCSAIcjYCrIrAgAAgByEIDAELIAcoAgghCAsgByAANgIIIAggADYCDCAAIAc2AgwgACAINgIIDAELIAYgAiADaiIAQQNyNgIEIAYgAGoiACAAKAIEQQFyNgIEDAELQQAgAzYCvIrAgABBACACNgK0isCAAAsgBkEIaiEADAYLAkAgACAHcg0AQQAhB0ECIAV0IgBBACAAa3IgBHEi
+2026-11-29T19:10:14.7326965Z WASM_CAPTURE_030=AEUNAyAAaEECdEGUh8CAAGooAgAhAAsgAEUNAQsDQCAAIAcgACgCBEF4cSIGIANrIgkgAkkiBRshBCAGIANJIQggCSACIAUbIQkCQCAAKAIQIgYNACAAKAIUIQYLIAcgBCAIGyEHIAIgCSAIGyECIAYhACAGDQALCyAHRQ0AAkBBACgCtIrAgAAiACADSQ0AIAIgACADa08NAQsgBygCGCEFAkACQAJAIAcoAgwiACAHRw0AIAdBFEEQIAcoAhQi
+2026-11-29T19:10:14.7331552Z WASM_CAPTURE_031=ABtqKAIAIgYNAUEAIQAMAgsgBygCCCIGIAA2AgwgACAGNgIIDAELIAdBFGogB0EQaiAAGyEIA0AgCCEJIAYiAEEUaiAAQRBqIAAoAhQiBhshCCAAQRRBECAGG2ooAgAiBg0ACyAJQQA2AgALIAVFDQICQCAHKAIcQQJ0QZSHwIAAaiIGKAIAIAdGDQAgBUEQQRQgBSgCECAHRhtqIAA2AgAgAEUNAwwCCyAGIAA2AgAgAA0BQQBBACgCsIrAgABB
+2026-11-29T19:10:14.7336612Z WASM_CAPTURE_032=fiAHKAIcd3E2ArCKwIAADAILAkACQAJAAkACQAJAQQAoArSKwIAAIgAgA08NAAJAQQAoAriKwIAAIgAgA0sNACABQQRqQdiKwIAAIANBr4AEakGAgHxxEKuAgIAAAkAgASgCBCIGDQBBACEADAoLIAEoAgwhBUEAQQAoAsSKwIAAIAEoAggiCWoiADYCxIrAgABBAEEAKALIisCAACICIAAgAiAASxs2AsiKwIAAAkACQAJAQQAoAsCKwIAAIgJF
+2026-11-29T19:10:14.7340714Z WASM_CAPTURE_033=DQBBlIjAgAAhAANAIAYgACgCACIHIAAoAgQiCGpGDQIgACgCCCIADQAMAwsLAkACQEEAKALQisCAACIARQ0AIAYgAE8NAQtBACAGNgLQisCAAAtBAEH/HzYC1IrAgABBACAFNgKgiMCAAEEAIAk2ApiIwIAAQQAgBjYClIjAgABBAEGkiMCAADYCsIjAgABBAEGsiMCAADYCuIjAgABBAEGkiMCAADYCrIjAgABBAEG0iMCAADYCwIjAgABBAEGs
+2026-11-29T19:10:14.7344142Z WASM_CAPTURE_034=iMCAADYCtIjAgABBAEG8iMCAADYCyIjAgABBAEG0iMCAADYCvIjAgABBAEHEiMCAADYC0IjAgABBAEG8iMCAADYCxIjAgABBAEHMiMCAADYC2IjAgABBAEHEiMCAADYCzIjAgABBAEHUiMCAADYC4IjAgABBAEHMiMCAADYC1IjAgABBAEHciMCAADYC6IjAgABBAEHUiMCAADYC3IjAgABBAEHkiMCAADYC8IjAgABBAEHciMCAADYC5IjAgABB
+2026-11-29T19:10:14.7347098Z WASM_CAPTURE_035=AEHkiMCAADYC7IjAgABBAEHsiMCAADYC+IjAgABBAEHsiMCAADYC9IjAgABBAEH0iMCAADYCgInAgABBAEH0iMCAADYC/IjAgABBAEH8iMCAADYCiInAgABBAEH8iMCAADYChInAgABBAEGEicCAADYCkInAgABBAEGEicCAADYCjInAgABBAEGMicCAADYCmInAgABBAEGMicCAADYClInAgABBAEGUicCAADYCoInAgABBAEGUicCAADYCnInA
+2026-11-29T19:10:14.7350173Z WASM_CAPTURE_036=gABBAEGcicCAADYCqInAgABBAEGcicCAADYCpInAgABBAEGkicCAADYCsInAgABBAEGsicCAADYCuInAgABBAEGkicCAADYCrInAgABBAEG0icCAADYCwInAgABBAEGsicCAADYCtInAgABBAEG8icCAADYCyInAgABBAEG0icCAADYCvInAgABBAEHEicCAADYC0InAgABBAEG8icCAADYCxInAgABBAEHMicCAADYC2InAgABBAEHEicCAADYC
+2026-11-29T19:10:14.7353428Z WASM_CAPTURE_037=zInAgABBAEHUicCAADYC4InAgABBAEHMicCAADYC1InAgABBAEHcicCAADYC6InAgABBAEHUicCAADYC3InAgABBAEHkicCAADYC8InAgABBAEHcicCAADYC5InAgABBAEHsicCAADYC+InAgABBAEHkicCAADYC7InAgABBAEH0icCAADYCgIrAgABBAEHsicCAADYC9InAgABBAEH8icCAADYCiIrAgABBAEH0icCAADYC/InAgABBAEGEisCA
+2026-11-29T19:10:14.7356597Z WASM_CAPTURE_038=ADYCkIrAgABBAEH8icCAADYChIrAgABBAEGMisCAADYCmIrAgABBAEGEisCAADYCjIrAgABBAEGUisCAADYCoIrAgABBAEGMisCAADYClIrAgABBAEGcisCAADYCqIrAgABBAEGUisCAADYCnIrAgABBACAGQQ9qQXhxIgBBeGoiAjYCwIrAgABBAEGcisCAADYCpIrAgABBACAGIABrIAlBWGoiAGpBCGoiBzYCuIrAgAAgAiAHQQFyNgIEIAYg
+2026-11-29T19:10:14.7359810Z WASM_CAPTURE_039=AGpBKDYCBEEAQYCAgAE2AsyKwIAADAgLIAIgBk8NACAHIAJLDQAgACgCDCIHQQFxDQAgB0EBdiAFRg0DC0EAQQAoAtCKwIAAIgAgBiAGIABLGzYC0IrAgAAgBiAJaiEHQZSIwIAAIQACQAJAAkADQCAAKAIAIgggB0YNASAAKAIIIgANAAwCCwsgACgCDCIHQQFxDQAgB0EBdiAFRg0BC0GUiMCAACEAAkADQAJAIAAoAgAiByACSw0AIAIgByAA
+2026-11-29T19:10:14.7363119Z WASM_CAPTURE_040=KAIEaiIHSQ0CCyAAKAIIIQAMAAsLQQAgBkEPakF4cSIAQXhqIgg2AsCKwIAAQQAgBiAAayAJQVhqIgBqQQhqIgQ2AriKwIAAIAggBEEBcjYCBCAGIABqQSg2AgRBAEGAgIABNgLMisCAACACIAdBYGpBeHFBeGoiACAAIAJBEGpJGyIIQRs2AgRBACkClIjAgAAhCiAIQRBqQQApApyIwIAANwIAIAggCjcCCEEAIAU2AqCIwIAAQQAgCTYCmIjA
+2026-11-29T19:10:14.7366319Z WASM_CAPTURE_041=gABBACAGNgKUiMCAAEEAIAhBCGo2ApyIwIAAIAhBHGohAANAIABBBzYCACAAQQRqIgAgB0kNAAsgCCACRg0HIAggCCgCBEF+cTYCBCACIAggAmsiAEEBcjYCBCAIIAA2AgACQCAAQYACSQ0AIAIgABCUgICAAAwICyAAQfgBcUGkiMCAAGohBwJAAkBBACgCrIrAgAAiBkEBIABBA3Z0IgBxDQBBACAGIAByNgKsisCAACAHIQAMAQsgBygCCCEA
+2026-11-29T19:10:14.7369522Z WASM_CAPTURE_042=CyAHIAI2AgggACACNgIMIAIgBzYCDCACIAA2AggMBwsgACAGNgIAIAAgACgCBCAJajYCBCAGQQ9qQXhxQXhqIgcgA0EDcjYCBCAIQQ9qQXhxQXhqIgIgByADaiIAayEDIAJBACgCwIrAgABGDQMgAkEAKAK8isCAAEYNBAJAIAIoAgQiBkEDcUEBRw0AIAIgBkF4cSIGEJKAgIAAIAYgA2ohAyACIAZqIgIoAgQhBgsgAiAGQX5xNgIEIAAgA0EB
+2026-11-29T19:10:14.7372716Z WASM_CAPTURE_043=cjYCBCAAIANqIAM2AgACQCADQYACSQ0AIAAgAxCUgICAAAwGCyADQfgBcUGkiMCAAGohAgJAAkBBACgCrIrAgAAiBkEBIANBA3Z0IgNxDQBBACAGIANyNgKsisCAACACIQMMAQsgAigCCCEDCyACIAA2AgggAyAANgIMIAAgAjYCDCAAIAM2AggMBQtBACAAIANrIgI2AriKwIAAQQBBACgCwIrAgAAiACADaiIHNgLAisCAACAHIAJBAXI2AgQg
+2026-11-29T19:10:14.7375981Z WASM_CAPTURE_044=ACADQQNyNgIEIABBCGohAAwIC0EAKAK8isCAACECAkACQCAAIANrIgdBD0sNAEEAQQA2AryKwIAAQQBBADYCtIrAgAAgAiAAQQNyNgIEIAIgAGoiACAAKAIEQQFyNgIEDAELQQAgBzYCtIrAgABBACACIANqIgY2AryKwIAAIAYgB0EBcjYCBCACIABqIAc2AgAgAiADQQNyNgIECyACQQhqIQAMBwsgACAIIAlqNgIEQQBBACgCwIrAgAAiAEEP
+2026-11-29T19:10:14.7379159Z WASM_CAPTURE_045=akF4cSICQXhqIgc2AsCKwIAAQQAgACACa0EAKAK4isCAACAJaiICakEIaiIGNgK4isCAACAHIAZBAXI2AgQgACACakEoNgIEQQBBgICAATYCzIrAgAAMAwtBACAANgLAisCAAEEAQQAoAriKwIAAIANqIgM2AriKwIAAIAAgA0EBcjYCBAwBC0EAIAA2AryKwIAAQQBBACgCtIrAgAAgA2oiAzYCtIrAgAAgACADQQFyNgIEIAAgA2ogAzYCAAsg
+2026-11-29T19:10:14.7382481Z WASM_CAPTURE_046=B0EIaiEADAMLQQAhAEEAKAK4isCAACICIANNDQJBACACIANrIgI2AriKwIAAQQBBACgCwIrAgAAiACADaiIHNgLAisCAACAHIAJBAXI2AgQgACADQQNyNgIEIABBCGohAAwCCyAAIAU2AhgCQCAHKAIQIgZFDQAgACAGNgIQIAYgADYCGAsgBygCFCIGRQ0AIAAgBjYCFCAGIAA2AhgLAkACQCACQRBJDQAgByADQQNyNgIEIAcgA2oiACACQQFy
+2026-11-29T19:10:14.7385869Z WASM_CAPTURE_047=NgIEIAAgAmogAjYCAAJAIAJBgAJJDQAgACACEJSAgIAADAILIAJB+AFxQaSIwIAAaiEDAkACQEEAKAKsisCAACIGQQEgAkEDdnQiAnENAEEAIAYgAnI2AqyKwIAAIAMhAgwBCyADKAIIIQILIAMgADYCCCACIAA2AgwgACADNgIMIAAgAjYCCAwBCyAHIAIgA2oiAEEDcjYCBCAHIABqIgAgACgCBEEBcjYCBAsgB0EIaiEACyABQRBqJICAgIAA
+2026-11-29T19:10:14.7389066Z WASM_CAPTURE_048=IAAL+wIBBX9BACECAkBBzf97IABBECAAQRBLGyIAayABTQ0AIABBECABQQtqQXhxIAFBC0kbIgNqQQxqEJaAgIAAIgFFDQAgAUF4aiECAkACQCAAQX9qIgQgAXENACACIQAMAQsgAUF8aiIFKAIAIgZBeHEgBCABakEAIABrcUF4aiIBQQAgACABIAJrQRBLG2oiACACayIBayEEAkAgBkEDcUUNACAAIAQgACgCBEEBcXJBAnI2AgQgACAEaiIE
+2026-11-29T19:10:14.7392369Z WASM_CAPTURE_049=IAQoAgRBAXI2AgQgBSABIAUoAgBBAXFyQQJyNgIAIAIgAWoiBCAEKAIEQQFyNgIEIAIgARCTgICAAAwBCyACKAIAIQIgACAENgIEIAAgAiABajYCAAsCQCAAKAIEIgFBA3FFDQAgAUF4cSICIANBEGpNDQAgACADIAFBAXFyQQJyNgIEIAAgA2oiASACIANrIgNBA3I2AgQgACACaiICIAIoAgRBAXI2AgQgASADEJOAgIAACyAAQQhqIQILIAIL
+2026-11-29T19:10:14.7395649Z WASM_CAPTURE_050=CwAgABCZgICAAAALxAEBA38jgICAgABBEGsiASSAgICAACAAKAIAIgIoAgwhAwJAAkACQAJAIAIoAgQOAgABAgsgAw0BQQEhAkEAIQMMAgsgAw0AIAIoAgAiAigCBCEDIAIoAgAhAgwBCyABQYCAgIB4NgIAIAEgADYCDCABQbiEwIAAIAAoAgQgACgCCCIALQAIIAAtAAkQp4CAgAAACyABIAM2AgQgASACNgIAIAFBnITAgAAgACgCBCAAKAII
+2026-11-29T19:10:14.7398830Z WASM_CAPTURE_051=IgAtAAggAC0ACRCngICAAAALgQEBAX8jgICAgABBMGsiAiSAgICAAAJAQQAtAPyGwIAARQ0AIAJBAjYCDCACQcSDwIAANgIIIAJCATcCFCACIAE2AiwgAkGBgICAAK1CIIYgAkEsaq2ENwMgIAIgAkEgajYCECACQQhqQeyDwIAAELOAgIAAAAsgAkEwaiSAgICAAAsfAAJAIAFBCUkNACABIAAQl4CAgAAPCyAAEJaAgIAAC3ABAn8CQAJAIABB
+2026-11-29T19:10:14.7402000Z WASM_CAPTURE_052=fGooAgAiA0F4cSIEQQRBCCADQQNxIgMbIAFqSQ0AAkAgA0UNACAEIAFBJ2pLDQILIAAQlYCAgAAPC0GhgsCAAEEuQdCCwIAAELKAgIAAAAtB4ILAgABBLkGQg8CAABCygICAAAALrgcBBn8CQAJAAkACQAJAIABBfGoiBCgCACIFQXhxIgZBBEEIIAVBA3EiBxsgAWpJDQAgAUEnaiEIAkAgB0UNACAGIAhLDQILAkACQAJAIAJBCUkNACACIAMQ
+2026-11-29T19:10:14.7405139Z WASM_CAPTURE_053=l4CAgAAiAg0BQQAPC0EAIQIgA0HM/3tLDQFBECADQQtqQXhxIANBC0kbIQECQAJAIAcNACABQYACSQ0BIAYgAUEEckkNASAGIAFrQYGACE8NASAADwsgAEF4aiIIIAZqIQcCQAJAAkACQAJAIAYgAU8NACAHQQAoAsCKwIAARg0EIAdBACgCvIrAgABGDQIgBygCBCIFQQJxDQUgBUF4cSIJIAZqIgUgAUkNBSAHIAkQkoCAgAAgBSABayIDQRBJ
+2026-11-29T19:10:14.7408300Z WASM_CAPTURE_054=DQEgBCABIAQoAgBBAXFyQQJyNgIAIAggAWoiASADQQNyNgIEIAggBWoiAiACKAIEQQFyNgIEIAEgAxCTgICAACAADwsgBiABayIDQQ9LDQIgAA8LIAQgBSAEKAIAQQFxckECcjYCACAIIAVqIgEgASgCBEEBcjYCBCAADwtBACgCtIrAgAAgBmoiByABSQ0CAkACQCAHIAFrIgNBD0sNACAEIAVBAXEgB3JBAnI2AgAgCCAHaiIBIAEoAgRBAXI2
+2026-11-29T19:10:14.7411508Z WASM_CAPTURE_055=AgRBACEDQQAhAQwBCyAEIAEgBUEBcXJBAnI2AgAgCCABaiIBIANBAXI2AgQgCCAHaiICIAM2AgAgAiACKAIEQX5xNgIEC0EAIAE2AryKwIAAQQAgAzYCtIrAgAAgAA8LIAQgASAFQQFxckECcjYCACAIIAFqIgEgA0EDcjYCBCAHIAcoAgRBAXI2AgQgASADEJOAgIAAIAAPC0EAKAK4isCAACAGaiIHIAFLDQcLIAMQloCAgAAiAUUNASABIABB
+2026-11-29T19:10:14.7414797Z WASM_CAPTURE_056=fEF4IAQoAgAiAkEDcRsgAkF4cWoiAiADIAIgA0kbELuAgIAAIQEgABCVgICAACABDwsgAiAAIAEgAyABIANJGxC7gICAABogBCgCACIDQXhxIgdBBEEIIANBA3EiAxsgAWpJDQMCQCADRQ0AIAcgCEsNBQsgABCVgICAAAsgAg8LQaGCwIAAQS5B0ILAgAAQsoCAgAAAC0HggsCAAEEuQZCDwIAAELKAgIAAAAtBoYLAgABBLkHQgsCAABCygICA
+2026-11-29T19:10:14.7417694Z WASM_CAPTURE_057=AAALQeCCwIAAQS5BkIPAgAAQsoCAgAAACyAEIAEgBUEBcXJBAnI2AgAgCCABaiIDIAcgAWsiAUEBcjYCBEEAIAE2AriKwIAAQQAgAzYCwIrAgAAgAAteAQJ/QQAhAUEAQQAoApCHwIAAIgJBAWo2ApCHwIAAAkAgAkEASA0AQQEhAUEALQDcisCAAA0AQQAgADoA3IrAgABBAEEAKALYisCAAEEBajYC2IrAgABBAiEBCyABCzgCAX8BfiOAgICA
+2026-11-29T19:10:14.7420375Z WASM_CAPTURE_058=AEEQayIBJICAgIAAIAApAgAhAiABIAA2AgwgASACNwIEIAFBBGoQmICAgAAAC9QCAgN/AX4jgICAgABBwABrIgIkgICAgAACQCABKAIAQYCAgIB4Rw0AIAEoAgwhAyACQRxqQQhqIgRBADYCACACQoCAgIAQNwIcIAJBKGpBCGogAygCACIDQQhqKQIANwMAIAJBKGpBEGogA0EQaikCADcDACACIAMpAgA3AyggAkEcakHggcCAACACQShqELSA
+2026-11-29T19:10:14.7423454Z WASM_CAPTURE_059=gIAAGiACQRBqQQhqIAQoAgAiAzYCACACIAIpAhwiBTcDECABQQhqIAM2AgAgASAFNwIACyABKQIAIQUgAUKAgICAEDcCACACQQhqIgMgAUEIaiIBKAIANgIAIAFBADYCAEEALQD9hsCAABogAiAFNwMAAkBBDEEEEISAgIAAIgENAEEEQQwQsICAgAAACyABIAIpAwA3AgAgAUEIaiADKAIANgIAIABB/IPAgAA2AgQgACABNgIAIAJBwABqJICA
+2026-11-29T19:10:14.7426514Z WASM_CAPTURE_060=gIAAC94BAgN/AX4jgICAgABBMGsiAiSAgICAAAJAIAEoAgBBgICAgHhHDQAgASgCDCEDIAJBDGpBCGoiBEEANgIAIAJCgICAgBA3AgwgAkEYakEIaiADKAIAIgNBCGopAgA3AwAgAkEYakEQaiADQRBqKQIANwMAIAIgAykCADcDGCACQQxqQeCBwIAAIAJBGGoQtICAgAAaIAJBCGogBCgCACIDNgIAIAIgAikCDCIFNwMAIAFBCGogAzYCACAB
+2026-11-29T19:10:14.7429619Z WASM_CAPTURE_061=IAU3AgALIABB/IPAgAA2AgQgACABNgIAIAJBMGokgICAgAALmwEBAX8jgICAgABBIGsiAiSAgICAAAJAAkAgACgCAEGAgICAeEYNACABIAAoAgQgACgCCBC6gICAACEADAELIAJBCGpBCGogACgCDCgCACIAQQhqKQIANwMAIAJBCGpBEGogAEEQaikCADcDACACIAApAgA3AwggASgCHCABKAIgIAJBCGoQtICAgAAhAAsgAkEgaiSAgICAACAA
+2026-11-29T19:10:14.7432510Z WASM_CAPTURE_062=C1gBAn9BAC0A/YbAgAAaIAEoAgQhAiABKAIAIQMCQEEIQQQQhICAgAAiAQ0AQQRBCBCwgICAAAALIAEgAjYCBCABIAM2AgAgAEGMhMCAADYCBCAAIAE2AgALFAAgAEGMhMCAADYCBCAAIAE2AgALDAAgACABKQIANwMACxQAIAEgACgCACAAKAIEELqAgIAAC4cCAQJ/I4CAgIAAQSBrIgUkgICAgAACQAJAQQEQnoCAgABB/wFxIgZBAkYNACAG
+2026-11-29T19:10:14.7435541Z WASM_CAPTURE_063=QQFxRQ0BIAVBCGogACABKAIYEYCAgIAAgICAgAAAC0EAKAKEh8CAACIGQX9MDQBBACAGQQFqNgKEh8CAAAJAQQAoAoiHwIAARQ0AIAUgACABKAIUEYCAgIAAgICAgAAgBSAEOgAdIAUgAzoAHCAFIAI2AhggBSAFKQMANwIQQQAoAoiHwIAAIAVBEGpBACgCjIfAgAAoAhQRgICAgACAgICAAEEAKAKEh8CAAEF/aiEGC0EAIAY2AoSHwIAAQQBB
+2026-11-29T19:10:14.7438305Z WASM_CAPTURE_064=ADoA3IrAgAAgA0UNACAAIAEQqICAgAALAAsOACAAIAEQqoCAgAAaAAsoAQF/IAEgAEEAKAKAh8CAACICQYKAgIAAIAIbEYCAgIAAgICAgAAACwMAAAs5AQF/IAJBEHZAACEDIABBADYCCCAAQQAgAkGAgHxxIANBf0YiAhs2AgQgAEEAIANBEHQgAhs2AgALQwEBfyOAgICAAEEgayIBJICAgIAAIAFBADYCGCABQQE2AgwgAUHohMCAADYCCCAB
+2026-11-29T19:10:14.7441149Z WASM_CAPTURE_065=QgQ3AhAgAUEIaiAAELOAgIAAAAviAQEEfyOAgICAAEEgayICJICAgIAAAkAgACgCACIDQX9HDQBBAEEAIAEQroCAgAAACwJAIANBAXQiBCADQQFqIgUgBCAFSxsiBEEIIARBCEsbIgRBAE4NAEEAQQAgARCugICAAAALQQAhBQJAIANFDQAgAiADNgIcIAIgACgCBDYCFEEBIQULIAIgBTYCGCACQQhqQQEgBCACQRRqEK+AgIAAAkAgAigCCEEB
+2026-11-29T19:10:14.7444229Z WASM_CAPTURE_066=Rw0AIAIoAgwgAigCECABEK6AgIAAAAsgAigCDCEDIAAgBDYCACAAIAM2AgQgAkEgaiSAgICAAAsdAAJAIAANACACEKyAgIAAAAsgACABELCAgIAAAAu7AQEBfwJAAkAgAkEASA0AAkACQAJAIAMoAgRFDQACQCADKAIIIgQNAAJAIAINACABIQMMBAtBAC0A/YbAgAAaDAILIAMoAgAgBCABIAIQhoCAgAAhAwwCCwJAIAINACABIQMMAgtBAC0A
+2026-11-29T19:10:14.7447195Z WASM_CAPTURE_067=/YbAgAAaCyACIAEQhICAgAAhAwsCQCADRQ0AIAAgAjYCCCAAIAM2AgQgAEEANgIADwsgACACNgIIIAAgATYCBAwBCyAAQQA2AgQLIABBATYCAAsNACABIAAQh4CAgAAAC3kCAX8BfiOAgICAAEEwayIDJICAgIAAIAMgATYCBCADIAA2AgAgA0ECNgIMIANBpIXAgAA2AgggA0ICNwIUIANBgYCAgACtQiCGIgQgA62ENwMoIAMgBCADQQRqrYQ3
+2026-11-29T19:10:14.7450240Z WASM_CAPTURE_068=AyAgAyADQSBqNgIQIANBCGogAhCzgICAAAALTQEBfyOAgICAAEEgayIDJICAgIAAIANBADYCECADQQE2AgQgA0IENwIIIAMgATYCHCADIAA2AhggAyADQRhqNgIAIAMgAhCzgICAAAALNgEBfyOAgICAAEEQayICJICAgIAAIAJBATsBDCACIAE2AgggAiAANgIEIAJBBGoQn4CAgAAAC7sFAQp/I4CAgIAAQTBrIgMkgICAgAAgAyABNgIsIAMg
+2026-11-29T19:10:14.7453076Z WASM_CAPTURE_069=ADYCKCADQQM6ACQgA0IgNwIcQQAhBCADQQA2AhQgA0EANgIMAkACQAJAAkACQCACKAIQIgUNACACKAIMIgBFDQEgAigCCCIBIABBA3RqIQYgAEF/akH/////AXFBAWohBCACKAIAIQADQAJAIABBBGooAgAiB0UNACADKAIoIAAoAgAgByADKAIsKAIMEYGAgIAAgICAgAANBAsgASgCACADQQxqIAFBBGooAgARgoCAgACAgICAAA0DIABBCGoh
+2026-11-29T19:10:14.7455752Z WASM_CAPTURE_070=ACABQQhqIgEgBkcNAAwCCwsgAigCFCIBRQ0AIAFBBXQhCCABQX9qQf///z9xQQFqIQQgAigCCCEJIAIoAgAhAEEAIQcDQAJAIABBBGooAgAiAUUNACADKAIoIAAoAgAgASADKAIsKAIMEYGAgIAAgICAgAANAwsgAyAFIAdqIgFBEGooAgA2AhwgAyABQRxqLQAAOgAkIAMgAUEYaigCADYCICABQQxqKAIAIQZBACEKQQAhCwJAAkACQCABQQhq
+2026-11-29T19:10:14.7458755Z WASM_CAPTURE_071=KAIADgMBAAIBCyAGQQN0IQxBACELIAkgDGoiDCgCAA0BIAwoAgQhBgtBASELCyADIAY2AhAgAyALNgIMIAFBBGooAgAhBgJAAkACQCABKAIADgMBAAIBCyAGQQN0IQsgCSALaiILKAIADQEgCygCBCEGC0EBIQoLIAMgBjYCGCADIAo2AhQgCSABQRRqKAIAQQN0aiIBKAIAIANBDGogAUEEaigCABGCgICAAICAgIAADQIgAEEIaiEAIAggB0Eg
+2026-11-29T19:10:14.7461872Z WASM_CAPTURE_072=aiIHRw0ACwsgBCACKAIETw0BIAMoAiggAigCACAEQQN0aiIBKAIAIAEoAgQgAygCLCgCDBGBgICAAICAgIAARQ0BC0EBIQEMAQtBACEBCyADQTBqJICAgIAAIAEL4wIBBn8jgICAgABBEGsiAySAgICAAEEKIQQCQAJAIABBkM4ATw0AIAAhBQwBC0EKIQQDQCADQQZqIARqIgZBfGogACAAQZDOAG4iBUGQzgBsayIHQf//A3FB5ABuIghBAXRB
+2026-11-29T19:10:14.7464742Z WASM_CAPTURE_073=tIXAgABqLwAAOwAAIAZBfmogByAIQeQAbGtB//8DcUEBdEG0hcCAAGovAAA7AAAgBEF8aiEEIABB/8HXL0shBiAFIQAgBg0ACwsCQAJAIAVB4wBLDQAgBSEADAELIANBBmogBEF+aiIEaiAFIAVB//8DcUHkAG4iAEHkAGxrQf//A3FBAXRBtIXAgABqLwAAOwAACwJAAkAgAEEKSQ0AIANBBmogBEF+aiIEaiAAQQF0QbSFwIAAai8AADsAAAwB
+2026-11-29T19:10:14.7467470Z WASM_CAPTURE_074=CyADQQZqIARBf2oiBGogAEEwcjoAAAsgAiABQQFBACADQQZqIARqQQogBGsQtoCAgAAhACADQRBqJICAgIAAIAAL2AYBB38CQAJAIAENACAFQQFqIQYgACgCFCEHQS0hCAwBC0ErQYCAxAAgACgCFCIHQQFxIgEbIQggASAFaiEGCwJAAkAgB0EEcQ0AQQAhAgwBCwJAAkAgA0EQSQ0AIAIgAxC4gICAACEBDAELAkAgAw0AQQAhAQwBCyADQQNx
+2026-11-29T19:10:14.7470325Z WASM_CAPTURE_075=IQkCQAJAIANBBE8NAEEAIQFBACEKDAELIANBDHEhC0EAIQFBACEKA0AgASACIApqIgwsAABBv39KaiAMQQFqLAAAQb9/SmogDEECaiwAAEG/f0pqIAxBA2osAABBv39KaiEBIAsgCkEEaiIKRw0ACwsgCUUNACACIApqIQwDQCABIAwsAABBv39KaiEBIAxBAWohDCAJQX9qIgkNAAsLIAEgBmohBgsCQCAAKAIADQACQCAAKAIcIgEgACgCICIM
+2026-11-29T19:10:14.7475087Z WASM_CAPTURE_076=IAggAiADELmAgIAARQ0AQQEPCyABIAQgBSAMKAIMEYGAgIAAgICAgAAPCwJAAkACQAJAIAAoAgQiASAGSw0AIAAoAhwiASAAKAIgIgwgCCACIAMQuYCAgABFDQFBAQ8LIAdBCHFFDQEgACgCECEJIABBMDYCECAALQAYIQdBASELIABBAToAGCAAKAIcIgwgACgCICIKIAggAiADELmAgIAADQIgASAGa0EBaiEBAkADQCABQX9qIgFFDQEgDEEw
+2026-11-29T19:10:14.7478367Z WASM_CAPTURE_077=IAooAhARgoCAgACAgICAAEUNAAtBAQ8LAkAgDCAEIAUgCigCDBGBgICAAICAgIAARQ0AQQEPCyAAIAc6ABggACAJNgIQQQAPCyABIAQgBSAMKAIMEYGAgIAAgICAgAAhCwwBCyABIAZrIQYCQAJAAkBBASAALQAYIgEgAUEDRhsiAQ4DAgABAgsgBiEBQQAhBgwBCyAGQQF2IQEgBkEBakEBdiEGCyABQQFqIQEgACgCECEJIAAoAiAhDCAAKAIc
+2026-11-29T19:10:14.7481372Z WASM_CAPTURE_078=IQoCQANAIAFBf2oiAUUNASAKIAkgDCgCEBGCgICAAICAgIAARQ0AC0EBDwtBASELIAogDCAIIAIgAxC5gICAAA0AIAogBCAFIAwoAgwRgYCAgACAgICAAA0AQQAhAQNAAkAgBiABRw0AIAYgBkkPCyABQQFqIQEgCiAJIAwoAhARgoCAgACAgICAAEUNAAsgAUF/aiAGSQ8LIAsLEQAgACgCAEEBIAEQtYCAgAAL6QYBCH8CQAJAIAEgAEEDakF8
+2026-11-29T19:10:14.7484256Z WASM_CAPTURE_079=cSICIABrIgNJDQAgASADayIEQQRJDQAgBEEDcSEFQQAhBkEAIQECQCACIABGIgcNAEEAIQECQAJAIAAgAmsiCEF8TQ0AQQAhCQwBC0EAIQkDQCABIAAgCWoiAiwAAEG/f0pqIAJBAWosAABBv39KaiACQQJqLAAAQb9/SmogAkEDaiwAAEG/f0pqIQEgCUEEaiIJDQALCyAHDQAgACAJaiECA0AgASACLAAAQb9/SmohASACQQFqIQIgCEEBaiII
+2026-11-29T19:10:14.7486707Z WASM_CAPTURE_080=DQALCyAAIANqIQACQCAFRQ0AIAAgBEF8cWoiAiwAAEG/f0ohBiAFQQFGDQAgBiACLAABQb9/SmohBiAFQQJGDQAgBiACLAACQb9/SmohBgsgBEECdiEIIAYgAWohAwNAIAAhBCAIRQ0CIAhBwAEgCEHAAUkbIgZBA3EhByAGQQJ0IQVBACECAkAgCEEESQ0AIAQgBUHwB3FqIQlBACECIAQhAQNAIAEoAgwiAEF/c0EHdiAAQQZ2ckGBgoQIcSAB
+2026-11-29T19:10:14.7489060Z WASM_CAPTURE_081=KAIIIgBBf3NBB3YgAEEGdnJBgYKECHEgASgCBCIAQX9zQQd2IABBBnZyQYGChAhxIAEoAgAiAEF/c0EHdiAAQQZ2ckGBgoQIcSACampqaiECIAFBEGoiASAJRw0ACwsgCCAGayEIIAQgBWohACACQQh2Qf+B/AdxIAJB/4H8B3FqQYGABGxBEHYgA2ohAyAHRQ0ACyAEIAZB/AFxQQJ0aiICKAIAIgFBf3NBB3YgAUEGdnJBgYKECHEhAQJAIAdB
+2026-11-29T19:10:14.7491457Z WASM_CAPTURE_082=AUYNACACKAIEIgBBf3NBB3YgAEEGdnJBgYKECHEgAWohASAHQQJGDQAgAigCCCICQX9zQQd2IAJBBnZyQYGChAhxIAFqIQELIAFBCHZB/4EccSABQf+B/AdxakGBgARsQRB2IANqDwsCQCABDQBBAA8LIAFBA3EhCQJAAkAgAUEETw0AQQAhA0EAIQIMAQsgAUF8cSEIQQAhA0EAIQIDQCADIAAgAmoiASwAAEG/f0pqIAFBAWosAABBv39KaiAB
+2026-11-29T19:10:14.7494202Z WASM_CAPTURE_083=QQJqLAAAQb9/SmogAUEDaiwAAEG/f0pqIQMgCCACQQRqIgJHDQALCyAJRQ0AIAAgAmohAQNAIAMgASwAAEG/f0pqIQMgAUEBaiEBIAlBf2oiCQ0ACwsgAwtJAAJAIAJBgIDEAEYNACAAIAIgASgCEBGCgICAAICAgIAARQ0AQQEPCwJAIAMNAEEADwsgACADIAQgASgCDBGBgICAAICAgIAACx4AIAAoAhwgASACIAAoAiAoAgwRgYCAgACAgICA
+2026-11-29T19:10:14.7496744Z WASM_CAPTURE_084=AAulBQEIfwJAAkAgAkEQTw0AIAAhAwwBCwJAIABBACAAa0EDcSIEaiIFIABNDQAgBEF/aiEGIAAhAyABIQcCQCAERQ0AIAQhCCAAIQMgASEHA0AgAyAHLQAAOgAAIAdBAWohByADQQFqIQMgCEF/aiIIDQALCyAGQQdJDQADQCADIActAAA6AAAgA0EBaiAHQQFqLQAAOgAAIANBAmogB0ECai0AADoAACADQQNqIAdBA2otAAA6AAAgA0EEaiAH
+2026-11-29T19:10:14.7499572Z WASM_CAPTURE_085=QQRqLQAAOgAAIANBBWogB0EFai0AADoAACADQQZqIAdBBmotAAA6AAAgA0EHaiAHQQdqLQAAOgAAIAdBCGohByADQQhqIgMgBUcNAAsLIAUgAiAEayIIQXxxIgZqIQMCQAJAIAEgBGoiB0EDcQ0AIAUgA08NASAHIQEDQCAFIAEoAgA2AgAgAUEEaiEBIAVBBGoiBSADSQ0ADAILCyAFIANPDQAgB0EDdCICQRhxIQQgB0F8cSIJQQRqIQFBACAC
+2026-11-29T19:10:14.7502539Z WASM_CAPTURE_086=a0EYcSEKIAkoAgAhAgNAIAUgAiAEdiABKAIAIgIgCnRyNgIAIAFBBGohASAFQQRqIgUgA0kNAAsLIAhBA3EhAiAHIAZqIQELAkAgAyADIAJqIgVPDQAgAkF/aiEIAkAgAkEHcSIHRQ0AA0AgAyABLQAAOgAAIAFBAWohASADQQFqIQMgB0F/aiIHDQALCyAIQQdJDQADQCADIAEtAAA6AAAgA0EBaiABQQFqLQAAOgAAIANBAmogAUECai0AADoA
+2026-11-29T19:10:14.7505480Z WASM_CAPTURE_087=ACADQQNqIAFBA2otAAA6AAAgA0EEaiABQQRqLQAAOgAAIANBBWogAUEFai0AADoAACADQQZqIAFBBmotAAA6AAAgA0EHaiABQQdqLQAAOgAAIAFBCGohASADQQhqIgMgBUcNAAsLIAALC4YHAQBBgIDAAAv8BgEBAQEBAAEAAAAAAHNyYy9jbG9jay5ycwwAEAAMAAAADgAAAF4AAAAvcnVzdGMvNGViMTYxMjUwZTM0MGM4ZjQ4ZjY2ZTJiOTI5
+2026-11-29T19:10:14.7508769Z WASM_CAPTURE_088=ZWY0YTViZWQ3YzE4MS9saWJyYXJ5L2FsbG9jL3NyYy9zdHJpbmcucnMAKAAQAEsAAACNBQAAGwAAAC9ydXN0Yy80ZWIxNjEyNTBlMzQwYzhmNDhmNjZlMmI5MjllZjRhNWJlZDdjMTgxL2xpYnJhcnkvYWxsb2Mvc3JjL3Jhd192ZWMucnOEABAATAAAACgCAAARAAAAAwAAAAwAAAAEAAAABAAAAAUAAAAGAAAAL3J1c3QvZGVwcy9kbG1hbGxv
+2026-11-29T19:10:14.7511864Z WASM_CAPTURE_089=Yy0wLjIuNy9zcmMvZGxtYWxsb2MucnNhc3NlcnRpb24gZmFpbGVkOiBwc2l6ZSA+PSBzaXplICsgbWluX292ZXJoZWFkAPgAEAApAAAAqAQAAAkAAABhc3NlcnRpb24gZmFpbGVkOiBwc2l6ZSA8PSBzaXplICsgbWF4X292ZXJoZWFkAAD4ABAAKQAAAK4EAAANAAAAbWVtb3J5IGFsbG9jYXRpb24gb2YgIGJ5dGVzIGZhaWxlZAAAoAEQABUA
+2026-11-29T19:10:14.7515469Z WASM_CAPTURE_090=AAC1ARAADQAAAGxpYnJhcnkvc3RkL3NyYy9hbGxvYy5yc9QBEAAYAAAAYwEAAAkAAAADAAAADAAAAAQAAAAHAAAAAAAAAAgAAAAEAAAACAAAAAAAAAAIAAAABAAAAAkAAAAKAAAACwAAAAwAAAANAAAAEAAAAAQAAAAOAAAADwAAABAAAAARAAAAY2FwYWNpdHkgb3ZlcmZsb3cAAABUAhAAEQAAAGluZGV4IG91dCBvZiBib3VuZHM6IHRoZSBs
+2026-11-29T19:10:14.7520851Z WASM_CAPTURE_091=ZW4gaXMgIGJ1dCB0aGUgaW5kZXggaXMgAABwAhAAIAAAAJACEAASAAAAMDAwMTAyMDMwNDA1MDYwNzA4MDkxMDExMTIxMzE0MTUxNjE3MTgxOTIwMjEyMjIzMjQyNTI2MjcyODI5MzAzMTMyMzMzNDM1MzYzNzM4Mzk0MDQxNDI0MzQ0NDU0NjQ3NDg0OTUwNTE1MjUzNTQ1NTU2NTc1ODU5NjA2MTYyNjM2NDY1NjY2NzY4Njk3MDcxNzI3Mzc0
+2026-11-29T19:10:14.7524186Z WASM_CAPTURE_092=NzU3Njc3Nzg3OTgwODE4MjgzODQ4NTg2ODc4ODg5OTA5MTkyOTM5NDk1OTY5Nzk4OTkAtx0EbmFtZQAQD2FsY2hlbWljYWwud2FzbQH9HDwAB2FsY19hYmkBDWFsY19hdXRob3JpdHkCCmFsY19zYW1wbGUDCGFsY19jaGlwBAxfX3J1c3RfYWxsb2MFDl9fcnVzdF9kZWFsbG9jBg5fX3J1c3RfcmVhbGxvYwcaX19ydXN0X2FsbG9jX2Vycm9y
+2026-11-29T19:10:14.7527247Z WASM_CAPTURE_093=X2hhbmRsZXIIRV9aTjM2XyRMVCRUJHUyMCRhcyR1MjAkY29yZS4uYW55Li5BbnkkR1QkN3R5cGVfaWQxN2g1N2Q3YTI5MjYwMjAzOTZkRQlFX1pOMzZfJExUJFQkdTIwJGFzJHUyMCRjb3JlLi5hbnkuLkFueSRHVCQ3dHlwZV9pZDE3aGQzZTIxNmMyZTU3Yzk5OGRFClpfWk41YWxsb2M3cmF3X3ZlYzIwUmF3VmVjSW5uZXIkTFQkQSRHVCQ3
+2026-11-29T19:10:14.7530310Z WASM_CAPTURE_094=cmVzZXJ2ZTIxZG9fcmVzZXJ2ZV9hbmRfaGFuZGxlMTdoMzM5NGQ3MzQzMTMzMDljMEULMF9aTjRjb3JlM2ZtdDVXcml0ZTl3cml0ZV9mbXQxN2hlYmNlZWU3ZWViMDM1YjM3RQxMX1pONGNvcmUzcHRyNDJkcm9wX2luX3BsYWNlJExUJGFsbG9jLi5zdHJpbmcuLlN0cmluZyRHVCQxN2hhOGM1OGFhOWFjZGM2OWUwRQ1vX1pONGNvcmUzcHRy
+2026-11-29T19:10:14.7533462Z WASM_CAPTURE_095=Nzdkcm9wX2luX3BsYWNlJExUJHN0ZC4ucGFuaWNraW5nLi5iZWdpbl9wYW5pY19oYW5kbGVyLi5Gb3JtYXRTdHJpbmdQYXlsb2FkJEdUJDE3aDliNjdlMmI4MTYxNjI2MzRFDjdfWk40Y29yZTVwYW5pYzEyUGFuaWNQYXlsb2FkNmFzX3N0cjE3aDNlN2JiZmU5ZTczMjM3MDZFD19fWk41OF8kTFQkYWxsb2MuLnN0cmluZy4uU3RyaW5nJHUy
+2026-11-29T19:10:14.7536516Z WASM_CAPTURE_096=MCRhcyR1MjAkY29yZS4uZm10Li5Xcml0ZSRHVCQxMHdyaXRlX2NoYXIxN2hkZjlkZWJkOTVhY2UwYTBmRRBdX1pONThfJExUJGFsbG9jLi5zdHJpbmcuLlN0cmluZyR1MjAkYXMkdTIwJGNvcmUuLmZtdC4uV3JpdGUkR1QkOXdyaXRlX3N0cjE3aDVkYTVhZWFkNjhhYzE3ZGFFETJfWk41YWxsb2M3cmF3X3ZlYzExZmluaXNoX2dyb3cxN2gz
+2026-11-29T19:10:14.7539633Z WASM_CAPTURE_097=ZDNlODY5MDA2NmE0MWQyRRJKX1pOOGRsbWFsbG9jOGRsbWFsbG9jMTdEbG1hbGxvYyRMVCRBJEdUJDEydW5saW5rX2NodW5rMTdoMWI2NDVhYjdjOTMwMjA5OUUTS19aTjhkbG1hbGxvYzhkbG1hbGxvYzE3RGxtYWxsb2MkTFQkQSRHVCQxM2Rpc3Bvc2VfY2h1bmsxN2gyYzcyMTkwOTBmYWJlMjNiRRRQX1pOOGRsbWFsbG9jOGRsbWFsbG9j
+2026-11-29T19:10:14.7542710Z WASM_CAPTURE_098=MTdEbG1hbGxvYyRMVCRBJEdUJDE4aW5zZXJ0X2xhcmdlX2NodW5rMTdoZmRkMjMxNTY3ZmY5MzRmNEUVQV9aTjhkbG1hbGxvYzhkbG1hbGxvYzE3RGxtYWxsb2MkTFQkQSRHVCQ0ZnJlZTE3aGI5N2QyOGExYWUxMWU1ZjVFFkNfWk44ZGxtYWxsb2M4ZGxtYWxsb2MxN0RsbWFsbG9jJExUJEEkR1QkNm1hbGxvYzE3aGNmMmNmMTkyNmE3ZTBk
+2026-11-29T19:10:14.7545882Z WASM_CAPTURE_099=YWVFF0VfWk44ZGxtYWxsb2M4ZGxtYWxsb2MxN0RsbWFsbG9jJExUJEEkR1QkOG1lbWFsaWduMTdoNGE0ZDVhYTFlY2RjZmYwN0UYRV9aTjNzdGQzc3lzOWJhY2t0cmFjZTI2X19ydXN0X2VuZF9zaG9ydF9iYWNrdHJhY2UxN2hlN2I5MjA4ZWU0NDM4N2Q2RRlYX1pOM3N0ZDlwYW5pY2tpbmcxOWJlZ2luX3BhbmljX2hhbmRsZXIyOF8kdTdi
+2026-11-29T19:10:14.7549098Z WASM_CAPTURE_100=JCR1N2IkY2xvc3VyZSR1N2QkJHU3ZCQxN2g5NmYxYTM1NDExZDkzNDZiRRo7X1pOM3N0ZDVhbGxvYzI0ZGVmYXVsdF9hbGxvY19lcnJvcl9ob29rMTdoM2JmYmI1ZGVhNWZlMjk1MkUbC19fcmRsX2FsbG9jHA1fX3JkbF9kZWFsbG9jHQ1fX3JkbF9yZWFsbG9jHjtfWk4zc3RkOXBhbmlja2luZzExcGFuaWNfY291bnQ4aW5jcmVhc2UxN2hi
+2026-11-29T19:10:14.7552105Z WASM_CAPTURE_101=ODRlOGM1NGQxYjE1M2E2RR8RcnVzdF9iZWdpbl91bndpbmQgiQFfWk4xMDJfJExUJHN0ZC4ucGFuaWNraW5nLi5iZWdpbl9wYW5pY19oYW5kbGVyLi5Gb3JtYXRTdHJpbmdQYXlsb2FkJHUyMCRhcyR1MjAkY29yZS4ucGFuaWMuLlBhbmljUGF5bG9hZCRHVCQ4dGFrZV9ib3gxN2g1ODg2NGVkM2Y5ODhkNTEyRSGEAV9aTjEwMl8kTFQkc3Rk
+2026-11-29T19:10:14.7555259Z WASM_CAPTURE_102=Li5wYW5pY2tpbmcuLmJlZ2luX3BhbmljX2hhbmRsZXIuLkZvcm1hdFN0cmluZ1BheWxvYWQkdTIwJGFzJHUyMCRjb3JlLi5wYW5pYy4uUGFuaWNQYXlsb2FkJEdUJDNnZXQxN2gxOWYzMzMyYWEzODM3NTUzRSJ8X1pOOTVfJExUJHN0ZC4ucGFuaWNraW5nLi5iZWdpbl9wYW5pY19oYW5kbGVyLi5Gb3JtYXRTdHJpbmdQYXlsb2FkJHUyMCRh
+2026-11-29T19:10:14.7558314Z WASM_CAPTURE_103=cyR1MjAkY29yZS4uZm10Li5EaXNwbGF5JEdUJDNmbXQxN2g5NzlkYjVkNDM4NzljNjQ2RSOFAV9aTjk5XyRMVCRzdGQuLnBhbmlja2luZy4uYmVnaW5fcGFuaWNfaGFuZGxlci4uU3RhdGljU3RyUGF5bG9hZCR1MjAkYXMkdTIwJGNvcmUuLnBhbmljLi5QYW5pY1BheWxvYWQkR1QkOHRha2VfYm94MTdoNWQxNjdmNTAwNjllNWUzMkUkgAFf
+2026-11-29T19:10:14.7561508Z WASM_CAPTURE_104=Wk45OV8kTFQkc3RkLi5wYW5pY2tpbmcuLmJlZ2luX3BhbmljX2hhbmRsZXIuLlN0YXRpY1N0clBheWxvYWQkdTIwJGFzJHUyMCRjb3JlLi5wYW5pYy4uUGFuaWNQYXlsb2FkJEdUJDNnZXQxN2hkMTc3OTE3NmU3MmM0YTQyRSWDAV9aTjk5XyRMVCRzdGQuLnBhbmlja2luZy4uYmVnaW5fcGFuaWNfaGFuZGxlci4uU3RhdGljU3RyUGF5bG9h
+2026-11-29T19:10:14.7564702Z WASM_CAPTURE_105=ZCR1MjAkYXMkdTIwJGNvcmUuLnBhbmljLi5QYW5pY1BheWxvYWQkR1QkNmFzX3N0cjE3aGUzYjdmMGNjNzUwYWM4MzlFJnlfWk45Ml8kTFQkc3RkLi5wYW5pY2tpbmcuLmJlZ2luX3BhbmljX2hhbmRsZXIuLlN0YXRpY1N0clBheWxvYWQkdTIwJGFzJHUyMCRjb3JlLi5mbXQuLkRpc3BsYXkkR1QkM2ZtdDE3aDUzM2Y5N2I5MzhjYzI1OWJF
+2026-11-29T19:10:14.7567759Z WASM_CAPTURE_106=JztfWk4zc3RkOXBhbmlja2luZzIwcnVzdF9wYW5pY193aXRoX2hvb2sxN2g5ZWEwMTkxNGI1ZDkyNjU5RSgKcnVzdF9wYW5pYykIX19yZ19vb20qEl9fcnVzdF9zdGFydF9wYW5pYytcX1pONjFfJExUJGRsbWFsbG9jLi5zeXMuLlN5c3RlbSR1MjAkYXMkdTIwJGRsbWFsbG9jLi5BbGxvY2F0b3IkR1QkNWFsbG9jMTdoMmZlYTE3MDM5Y2Nj
+2026-11-29T19:10:14.7570785Z WASM_CAPTURE_107=YzYwMkUsOF9aTjVhbGxvYzdyYXdfdmVjMTdjYXBhY2l0eV9vdmVyZmxvdzE3aGM5OTYzOWFiY2ExMzdjMTFFLUNfWk41YWxsb2M3cmF3X3ZlYzE5UmF3VmVjJExUJFQkQyRBJEdUJDhncm93X29uZTE3aDUzZGI0MDdlN2Y2ZjU1YzRFLjNfWk41YWxsb2M3cmF3X3ZlYzEyaGFuZGxlX2Vycm9yMTdoY2ExYWRmMDQ2NTI3ZTllMkUvMl9aTjVh
+2026-11-29T19:10:14.7573919Z WASM_CAPTURE_108=bGxvYzdyYXdfdmVjMTFmaW5pc2hfZ3JvdzE3aDkzMDU4YjFmZGI4OWFjZGVFMDdfWk41YWxsb2M1YWxsb2MxOGhhbmRsZV9hbGxvY19lcnJvcjE3aDg5NjNmZGJiNmQ3MjY3NzZFMTpfWk40Y29yZTlwYW5pY2tpbmcxOHBhbmljX2JvdW5kc19jaGVjazE3aDVhMzkzNDFmMzk0NTBhZTVFMixfWk40Y29yZTlwYW5pY2tpbmc1cGFuaWMxN2gy
+2026-11-29T19:10:14.7576974Z WASM_CAPTURE_109=MjBlNWE2N2Y1ZTNlMDZmRTMwX1pONGNvcmU5cGFuaWNraW5nOXBhbmljX2ZtdDE3aGI5MWJhZGFjZTZlZTgyODdFNCZfWk40Y29yZTNmbXQ1d3JpdGUxN2hiYzUwMGNhOWEwZjAzMjYyRTVEX1pONGNvcmUzZm10M251bTNpbXAyMV8kTFQkaW1wbCR1MjAkdTMyJEdUJDRfZm10MTdoZTFhMzNjN2FhZDQxMDE0ZUU2OF9aTjRjb3JlM2ZtdDlG
+2026-11-29T19:10:14.7580034Z WASM_CAPTURE_110=b3JtYXR0ZXIxMnBhZF9pbnRlZ3JhbDE3aDNlODAzNjg5ZjY5OTA0ZjNFN2JfWk40Y29yZTNmbXQzbnVtM2ltcDUyXyRMVCRpbXBsJHUyMCRjb3JlLi5mbXQuLkRpc3BsYXkkdTIwJGZvciR1MjAkdTMyJEdUJDNmbXQxN2hkYTE3MDIyOTZlMzA5YThiRTg2X1pONGNvcmUzc3RyNWNvdW50MTRkb19jb3VudF9jaGFyczE3aDUxMzE0YzlmNDAz
+2026-11-29T19:10:14.7583355Z WASM_CAPTURE_111=YmFiODhFOUZfWk40Y29yZTNmbXQ5Rm9ybWF0dGVyMTJwYWRfaW50ZWdyYWwxMndyaXRlX3ByZWZpeDE3aGUyMWRjMjJhNTUzYTk5NTJFOjRfWk40Y29yZTNmbXQ5Rm9ybWF0dGVyOXdyaXRlX3N0cjE3aDkwMTVhYmMyMmEyOTJlM2JFOwZtZW1jcHkHEgEAD19fc3RhY2tfcG9pbnRlcgkKAQAHLnJvZGF0YQBNCXByb2R1Y2VycwIIbGFuZ3Vh
+2026-11-29T19:10:14.7586102Z WASM_CAPTURE_112=Z2UBBFJ1c3QADHByb2Nlc3NlZC1ieQEFcnVzdGMdMS44NS4xICg0ZWIxNjEyNTAgMjAyNS0wMy0xNSkASQ90YXJnZXRfZmVhdHVyZXMEKwptdWx0aXZhbHVlKw9tdXRhYmxlLWdsb2JhbHMrD3JlZmVyZW5jZS10eXBlcysIc2lnbi1leHQ=
+2026-11-29T19:10:14.7587237Z WASM_CAPTURE_COMPLETE=21638; AUTHORITY=HOLD
+2026-11-29T19:10:14.7698098Z Post job cleanup.
+2026-11-29T19:10:14.8688546Z [command]/usr/bin/git version
+2026-11-29T19:10:14.8746529Z git version 2.56.1
+2026-11-29T19:10:14.8797186Z Temporarily overriding HOME='/home/runner/work/_temp/ee060fec-80f0-43ed-9110-f5edcf60cc92' before making global git config changes
+2026-11-29T19:10:14.8800575Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T19:10:14.8804342Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/quanta/quanta
+2026-11-29T19:10:14.8869299Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T19:10:14.8924077Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T19:10:14.9322371Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T19:10:14.9383127Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T19:10:14.9881173Z Cleaning up orphan processes
+2026-11-29T19:10:15.0512515Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

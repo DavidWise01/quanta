@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alchemical 078 · Portable chamber</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d17;color:#efe9ff;font:15px system-ui}main{max-width:980px;margin:auto;padding:24px}h1{font-size:clamp(22px,4vw,38px)}small{color:#c7aaff}.panel{border:1px solid #82719d;border-radius:16px;padding:18px;background:#191524;box-shadow:0 0 24px #ae70ff22}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}canvas{width:100%;height:340px}button,input{font:inherit;margin:8px 0}button{background:#221a32;color:#e9fff8;border:1px solid #54e6cc;border-radius:8px;padding:10px;cursor:pointer}button:disabled{opacity:.4}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#62ead1}#status{color:#ffad70}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style><main><small>..||...| · .dlw · PHASE VIII</small><h1>ALCHEMICAL-080</h1><p>Portable computational chamber · observation only · authority HOLD</p><div class="grid"><section class="panel"><canvas id="c" aria-label="Rotating tesseract projection"></canvas><small>Geometric visualization · not a numerical execution result</small></section><section class="panel"><h2>Binary admission</h2><p>Load the published fingerprint-qualified binary, or select the qualified local WASM as a fallback.</p><input id="file" type="file" accept=".wasm"><br><button id="published">Load published binary</button><button id="load">Verify local binary</button><button id="run" disabled>Observe 46,440 calls</button><p id="status" role="status">Awaiting binary</p><pre id="result">No observations yet.</pre><small>Bounded display: latest immutable observation summary only. No authority promotion.</small></section></div></main>
+<script type="module">
+export const BINARY_SHA256='a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f';
+const OUTPUT_SHA256='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420';
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+export async function loadRuntime(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength!==21638)throw Error('binary size');
+ const owned=bytes.slice();
+ if(await hash(owned)!==BINARY_SHA256)throw Error('binary fingerprint');
+ const mod=await WebAssembly.compile(owned);
+ if(WebAssembly.Module.imports(mod).length)throw Error('imports prohibited');
+ const {exports:e}=await WebAssembly.instantiate(mod);
+ if(e.alc_abi()!==1||e.alc_authority()!==0||e.memory.buffer.byteLength!==1114112)throw Error('ABI boundary');
+ const buffer=new ArrayBuffer(185760),view=new DataView(buffer);
+ let busy=false;
+ return Object.freeze({authority:'HOLD',async observe(){
+ if(busy)throw Error('observation busy');
+ busy=true;
+ try{
+ let at=0;
+ const write=v=>{view.setInt32(at,v,true);at+=4};
+ for(let t=0;t<1080;t++){
+ for(let j=0;j<3;j++)for(let f=0;f<5;f++)write(e.alc_sample(t,j,f));
+ for(let i=0;i<12;i+=3){
+ const w=((t*17+i*53)%256)*65536+((t*17+(i+1)*53)%256)*256+(t*17+(i+2)*53)%256;
+ for(let k=0;k<7;k++)write(e.alc_chip(w,t%256,k));
+ }}
+ if(at!==buffer.byteLength||e.memory.buffer.byteLength!==1114112||e.alc_authority()!==0)throw Error('resource boundary');
+ const digest=await hash(buffer);
+ if(digest!==OUTPUT_SHA256)throw Error('output fingerprint');
+ return Object.freeze({calls:46440,digest,linearBytes:1114112,outputBytes:185760,authority:'HOLD'});
+ }finally{busy=false;}
+ }});
+}
+
+const published=document.querySelector('#published');
+const file=document.querySelector('#file'),load=document.querySelector('#load'),run=document.querySelector('#run'),status=document.querySelector('#status'),result=document.querySelector('#result');
+let instance=null,busy=false;
+published.onclick=async()=>{if(busy)return;busy=true;instance=null;published.disabled=load.disabled=run.disabled=true;result.textContent='No observations yet.';status.textContent='Acquiring published binary';try{const r=await fetch('./kernel.b64',{cache:'no-store'});if(!r.ok)throw Error('publication unavailable');const encoded=(await r.text()).trim();if(encoded.length!==28852||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw Error('invalid publication encoding');const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));if(bytes.length!==21638)throw Error('binary size');instance=await loadRuntime(bytes);status.textContent='Published binary admitted · authority HOLD';}catch(e){status.textContent='Rejected: '+e.message;}finally{busy=false;published.disabled=load.disabled=false;run.disabled=!instance;}};
+load.onclick=async()=>{if(busy)return;busy=true;instance=null;load.disabled=run.disabled=true;result.textContent='No observations yet.';try{if(!file.files[0]||file.files[0].size!==21638)throw Error('binary size');instance=await loadRuntime(new Uint8Array(await file.files[0].arrayBuffer()));status.textContent='Binary admitted · authority HOLD';}catch(e){status.textContent='Rejected: '+e.message;}finally{busy=false;load.disabled=false;run.disabled=!instance;}};
+run.onclick=async()=>{if(busy||!instance)return;busy=true;load.disabled=run.disabled=true;try{const r=await instance.observe();result.textContent=JSON.stringify(r,null,2);status.textContent='Canonical fingerprint MATCH · HOLD';}catch(e){instance=null;result.textContent='No verified observation';status.textContent='Rejected: '+e.message;}finally{busy=false;load.disabled=false;run.disabled=!instance;}};
+const canvas=document.querySelector('#c'),ctx=canvas.getContext('2d'),vertices=Array.from({length:16},(_,i)=>Array.from({length:4},(_,j)=>i>>j&1?1:-1));
+function draw(t){const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);const a=t*.00035,s=Math.min(w,h)*.22;const p=vertices.map(([x,y,z,q])=>{let u=x*Math.cos(a)-q*Math.sin(a),v=x*Math.sin(a)+q*Math.cos(a),f=3/(4-v);return[w/2+s*(u-.5*z)*f,h/2+s*(y+.3*z)*f]});for(let i=0;i<16;i++)for(let j=0;j<4;j++)if(!(i>>j&1)){ctx.strokeStyle=['#ff9455','#ad70ff','#50e9d6','#649dff'][j];ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...p[i]);ctx.lineTo(...p[i|1<<j]);ctx.stroke();}requestAnimationFrame(draw)}requestAnimationFrame(draw);
+published.click();
+</script></html>

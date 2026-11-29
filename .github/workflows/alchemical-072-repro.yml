@@ -1,0 +1,66 @@
+name: Alchemical 072 isolated compilation parity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-072-repro.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [a, b]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile isolated replica
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          root="$RUNNER_TEMP/replica-${{ matrix.replica }}"
+          mkdir -p "$root" "$RUNNER_TEMP/out"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$root"
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup target add --toolchain 1.85.1 wasm32-unknown-unknown
+          cd "$root"
+          cargo +1.85.1 build --offline --release --lib
+          cargo +1.85.1 build --offline --release --lib --target wasm32-unknown-unknown
+          cp target/release/libalchemical.so target/wasm32-unknown-unknown/release/alchemical.wasm "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          rustc +1.85.1 -vV > compiler.txt
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${{ matrix.replica }}" > identity.txt
+          sha256sum libalchemical.so alchemical.wasm compiler.txt identity.txt > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: replica-${{ matrix.replica }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 30
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: replica-*
+          path: replicas
+      - name: Verify and compare actual bytes
+        shell: bash
+        run: |
+          set -euxo pipefail
+          for r in a b; do (cd "replicas/replica-$r" && sha256sum -c SHA256SUMS); done
+          cmp replicas/replica-a/compiler.txt replicas/replica-b/compiler.txt
+          cmp replicas/replica-a/libalchemical.so replicas/replica-b/libalchemical.so
+          cmp replicas/replica-a/alchemical.wasm replicas/replica-b/alchemical.wasm
+          cd replicas/replica-a
+          echo '43cd0a31968c0b9f2bda1b055b3572fec93cb7d6c4cbf0befe8e9b3c0a670c3d  libalchemical.so' | sha256sum -c -
+          echo 'a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  alchemical.wasm' | sha256sum -c -
+          echo 'ISOLATED_BINARY_PARITY=2; AUTHORITY=HOLD'

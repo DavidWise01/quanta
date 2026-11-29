@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sequence": 1082,
+  "history_sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122",
+  "journal_sha256": "4559b455ee864fd4454268a5fa66d9f05839baa502ae0763e9cd7334cbf896ce",
+  "anchor_sha256": "b9c6fb42d92d5c1199cae12ed2c760cf07e90e0d58ec73c77d16db28575e9bf2",
+  "run_id": 46214401643,
+  "job_id": 141195067412,
+  "evidence_commit": "93b16dc60f51de1f9eaf870e423f61264ca80ad7",
+  "custody": "SEPARATE_RUNNER_STORAGE_SAME_ADMINISTRATIVE_DOMAIN",
+  "independent_custody": "UNVERIFIED",
+  "authority": "HOLD"
+}

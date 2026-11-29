@@ -1,0 +1,88 @@
+name: Alchemical 084R isolated worker qualification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-084r-worker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage published source and binary
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/chamber/ada/"{alchemical-080,alchemical-084}
+          git fetch --no-tags origin f5df4db736c817bdc50822648464a09a6af6c243 0095c0153fbdfc474cb1a5da9f66c5f3821d4686
+          git show f5df4db736c817bdc50822648464a09a6af6c243:ada/alchemical-084/index.html > "$RUNNER_TEMP/chamber/ada/alchemical-084/index.html"
+          git show f5df4db736c817bdc50822648464a09a6af6c243:ada/alchemical-084/worker.mjs > "$RUNNER_TEMP/chamber/ada/alchemical-084/worker.mjs"
+          git show 0095c0153fbdfc474cb1a5da9f66c5f3821d4686:ada/alchemical-080/kernel.b64 > "$RUNNER_TEMP/chamber/ada/alchemical-080/kernel.b64"
+          test "$(git hash-object "$RUNNER_TEMP/chamber/ada/alchemical-084/index.html")" = 3ef84e92a13abdd4e2bb456080b54c9323fa77eb
+          test "$(git hash-object "$RUNNER_TEMP/chamber/ada/alchemical-084/worker.mjs")" = 1c78fc0b9038ae025c16d3745a866f5995988b18
+          test "$(git hash-object "$RUNNER_TEMP/chamber/ada/alchemical-080/kernel.b64")" = 94fc923b24bc6afde469cd932919331aa009a0a3
+          base64 -d "$RUNNER_TEMP/chamber/ada/alchemical-080/kernel.b64" > "$RUNNER_TEMP/alchemical.wasm"
+          echo "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  $RUNNER_TEMP/alchemical.wasm" | sha256sum -c -
+      - name: Acquire Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-venv"
+          "$RUNNER_TEMP/browser-venv/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Qualify worker lifecycle and measure frame continuity
+        shell: bash
+        run: |
+          set -euxo pipefail
+          "$RUNNER_TEMP/browser-venv/bin/python" - <<'PY'
+          import os,pathlib,threading,http.server,functools,json
+          from playwright.sync_api import sync_playwright
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'chamber'
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{server.server_port}/ada/alchemical-084/'
+          expected=dict(calls=46440,digest='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420',linearBytes=1114112,outputBytes=185760,authority='HOLD')
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page()
+              page.add_init_script("""(()=>{const Native=window.Worker;window.audit={created:0,terminated:0,active:0,peak:0,frames:[],last:null,mode:'none'};window.Worker=class extends Native{constructor(...a){super(...a);audit.created++;audit.active++;audit.peak=Math.max(audit.peak,audit.active);this.closed=false;}terminate(){if(!this.closed){this.closed=true;audit.terminated++;audit.active--;}return super.terminate();}postMessage(m,t){if(m.op==='observe'&&audit.mode!=='none'){const mode=audit.mode;if(mode==='timeout')return;queueMicrotask(()=>{if(mode==='crash'){this.dispatchEvent(new Event('error'));return;}this.dispatchEvent(new MessageEvent('message',{data:{id:mode==='sequence'?m.id+1:m.id,ok:true,value:{calls:46440,digest:'wrong',linearBytes:1114112,outputBytes:185760,authority:'HOLD'}}}));});return;}return super.postMessage(m,t);}};function tick(t){if(audit.last!==null){audit.frames.push(t-audit.last);if(audit.frames.length>4096)audit.frames.shift();}audit.last=t;requestAnimationFrame(tick);}requestAnimationFrame(tick);})()""")
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              def admitted():
+                  page.wait_for_function("document.querySelector('#status').textContent.includes('Published binary admitted') && !document.querySelector('#run').disabled")
+              def observe():
+                  page.locator('#run').click()
+                  page.wait_for_function("document.querySelector('#status').textContent.includes('Canonical fingerprint MATCH') && !document.querySelector('#run').disabled")
+                  assert json.loads(page.locator('#result').inner_text())==expected
+              page.goto(url);admitted()
+              page.evaluate("audit.frames=[];audit.last=null")
+              for _ in range(128): observe()
+              frames=page.evaluate("audit.frames.slice()")
+              assert len(frames)>0
+              frames.sort()
+              print('FRAME_TIMING='+json.dumps(dict(samples=len(frames),median_ms=frames[len(frames)//2],p95_ms=frames[int((len(frames)-1)*.95)],max_ms=max(frames))))
+              assert page.evaluate('audit.active')==1
+              for mode in ('sequence','digest','crash','timeout'):
+                  page.evaluate('(m)=>audit.mode=m',mode)
+                  page.locator('#run').click()
+                  page.wait_for_function("document.querySelector('#status').textContent.startsWith('Rejected:')",timeout=15000)
+                  assert page.locator('#run').is_disabled()
+                  assert page.evaluate('audit.active')==0
+                  page.evaluate("audit.mode='none'")
+                  page.locator('#published').click();admitted();observe()
+                  print('WORKER_FAULT_RECOVER='+mode)
+              for _ in range(8):
+                  page.locator('#published').click();admitted()
+                  assert page.evaluate('audit.active')==1
+              assert page.evaluate('audit.peak')==1
+              assert page.evaluate('audit.created-audit.terminated')==1
+              assert not errors,errors
+              print('WORKER_LIFECYCLE='+json.dumps(page.evaluate('({created:audit.created,terminated:audit.terminated,active:audit.active,peak:audit.peak})')))
+              print('WORKER_CALLS=6130080; FAULT_RECOVERIES=4; REPLACEMENTS=8; AUTHORITY=HOLD')
+              browser.close()
+          server.shutdown()
+          PY

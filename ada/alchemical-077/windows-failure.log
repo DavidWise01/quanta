@@ -1,0 +1,214 @@
+﻿2026-11-29T17:08:14.1300713Z Current runner version: '2.338.2'
+2026-11-29T17:08:14.1319316Z ##[group]Runner Image Provisioner
+2026-11-29T17:08:14.1319816Z Hosted Compute Agent
+2026-11-29T17:08:14.1320173Z Version: 20261111.635
+2026-11-29T17:08:14.1320533Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T17:08:14.1320952Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T17:08:14.1321372Z Worker ID: {d3e0d9dc-5c72-4411-8d43-53d9ae9c01dc}
+2026-11-29T17:08:14.1321948Z Region: centralus
+2026-11-29T17:08:14.1322374Z Cloud: Azure
+2026-11-29T17:08:14.1322733Z ##[endgroup]
+2026-11-29T17:08:14.1323510Z ##[group]Operating System
+2026-11-29T17:08:14.1323840Z Microsoft Windows Server 2025
+2026-11-29T17:08:14.1324198Z 10.0.26100
+2026-11-29T17:08:14.1324470Z Datacenter
+2026-11-29T17:08:14.1324787Z ##[endgroup]
+2026-11-29T17:08:14.1325076Z ##[group]Runner Image
+2026-11-29T17:08:14.1325384Z Image: windows-2025-vs2026
+2026-11-29T17:08:14.1325729Z Version: 20261123.321.1
+2026-11-29T17:08:14.1326594Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-11-29T17:08:14.1327472Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-11-29T17:08:14.1328008Z ##[endgroup]
+2026-11-29T17:08:14.1328618Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T17:08:14.1329906Z Contents: read
+2026-11-29T17:08:14.1330219Z Metadata: read
+2026-11-29T17:08:14.1330531Z ##[endgroup]
+2026-11-29T17:08:14.1332193Z Secret source: Actions
+2026-11-29T17:08:14.1332705Z Cache mode: write
+2026-11-29T17:08:14.1333173Z Prepare workflow directory
+2026-11-29T17:08:14.1570322Z Prepare all required actions
+2026-11-29T17:08:14.1604183Z Getting action download info
+2026-11-29T17:08:14.3410967Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-11-29T17:08:14.4951592Z Complete job name: parity (windows-2025)
+2026-11-29T17:08:14.5939191Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-11-29T17:08:14.5940057Z with:
+2026-11-29T17:08:14.5940326Z   persist-credentials: false
+2026-11-29T17:08:14.5940607Z   repository: DavidWise01/quanta
+2026-11-29T17:08:14.5942593Z   token: ***
+2026-11-29T17:08:14.5942817Z   ssh-strict: true
+2026-11-29T17:08:14.5943047Z   ssh-user: git
+2026-11-29T17:08:14.5943271Z   clean: true
+2026-11-29T17:08:14.5943503Z   sparse-checkout-cone-mode: true
+2026-11-29T17:08:14.5943775Z   fetch-depth: 1
+2026-11-29T17:08:14.5943995Z   fetch-tags: false
+2026-11-29T17:08:14.5944224Z   show-progress: true
+2026-11-29T17:08:14.5944455Z   lfs: false
+2026-11-29T17:08:14.5944667Z   submodules: false
+2026-11-29T17:08:14.5944901Z   set-safe-directory: true
+2026-11-29T17:08:14.5945292Z ##[endgroup]
+2026-11-29T17:08:14.6910313Z Syncing repository: DavidWise01/quanta
+2026-11-29T17:08:14.6911332Z ##[group]Getting Git version info
+2026-11-29T17:08:14.6911717Z Working directory is 'D:\a\quanta\quanta'
+2026-11-29T17:08:14.7356164Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-29T17:08:14.9758307Z git version 2.56.1.windows.1
+2026-11-29T17:08:14.9879773Z ##[endgroup]
+2026-11-29T17:08:14.9898445Z Temporarily overriding HOME='D:\a\_temp\bd1800c1-4ec8-4c22-ad9c-3b9edcbef9e6' before making global git config changes
+2026-11-29T17:08:14.9904709Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T17:08:14.9934924Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\quanta\quanta
+2026-11-29T17:08:15.0799397Z Deleting the contents of 'D:\a\quanta\quanta'
+2026-11-29T17:08:15.0803302Z ##[group]Initializing the repository
+2026-11-29T17:08:15.0811186Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\quanta\quanta
+2026-11-29T17:08:15.2103571Z Initialized empty Git repository in D:/a/quanta/quanta/.git/
+2026-11-29T17:08:15.2146470Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/DavidWise01/quanta
+2026-11-29T17:08:15.2741192Z ##[endgroup]
+2026-11-29T17:08:15.2741990Z ##[group]Disabling automatic garbage collection
+2026-11-29T17:08:15.2748152Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-29T17:08:15.3217694Z ##[endgroup]
+2026-11-29T17:08:15.3218431Z ##[group]Setting up auth
+2026-11-29T17:08:15.3229013Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T17:08:15.3486353Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-29T17:08:16.4503467Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T17:08:16.4773315Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-29T17:08:16.8424482Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-29T17:08:16.8684101Z ##[endgroup]
+2026-11-29T17:08:16.8684641Z ##[group]Fetching the repository
+2026-11-29T17:08:16.8692680Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0f1e067a75914760c5375e8310650fec5489a7e5:refs/remotes/pull/3/merge
+2026-11-29T17:08:18.0361007Z From https://github.com/DavidWise01/quanta
+2026-11-29T17:08:18.0361755Z  * [new ref]         0f1e067a75914760c5375e8310650fec5489a7e5 -> pull/3/merge
+2026-11-29T17:08:18.0392075Z ##[endgroup]
+2026-11-29T17:08:18.0392452Z ##[group]Determining the checkout info
+2026-11-29T17:08:18.0393336Z ##[endgroup]
+2026-11-29T17:08:18.0402020Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-29T17:08:18.0775543Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-29T17:08:18.1019344Z ##[group]Checking out the ref
+2026-11-29T17:08:18.1025464Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/3/merge
+2026-11-29T17:08:18.4186114Z Note: switching to 'refs/remotes/pull/3/merge'.
+2026-11-29T17:08:18.4186478Z 
+2026-11-29T17:08:18.4186688Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T17:08:18.4187104Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T17:08:18.4187523Z state without impacting any branches by switching back to a branch.
+2026-11-29T17:08:18.4187762Z 
+2026-11-29T17:08:18.4187923Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T17:08:18.4188319Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T17:08:18.4188904Z 
+2026-11-29T17:08:18.4189084Z   git switch -c <new-branch-name>
+2026-11-29T17:08:18.4189269Z 
+2026-11-29T17:08:18.4189362Z Or undo this operation with:
+2026-11-29T17:08:18.4189508Z 
+2026-11-29T17:08:18.4189578Z   git switch -
+2026-11-29T17:08:18.4189722Z 
+2026-11-29T17:08:18.4189912Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T17:08:18.4190179Z 
+2026-11-29T17:08:18.4190486Z HEAD is now at 0f1e067 Merge 1825c4f428247dbd5b979487e2694474e3aad29c into c3fb4c4106b7a15f0c2b01ae03e39d81e65e7e58
+2026-11-29T17:08:18.4280925Z ##[endgroup]
+2026-11-29T17:08:18.4632981Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-29T17:08:18.4875116Z 0f1e067a75914760c5375e8310650fec5489a7e5
+2026-11-29T17:08:18.4905477Z ##[group]Removing auth
+2026-11-29T17:08:18.4911746Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T17:08:18.5206670Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-29T17:08:18.9395642Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T17:08:18.9623102Z http.https://github.com/.extraheader
+2026-11-29T17:08:18.9651077Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-11-29T17:08:18.9900352Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-29T17:08:19.3878925Z ##[endgroup]
+2026-11-29T17:08:19.4141504Z ##[group]Run set -euxo pipefail
+2026-11-29T17:08:19.4141799Z [36;1mset -euxo pipefail[0m
+2026-11-29T17:08:19.4142046Z [36;1mgit -c core.autocrlf=false checkout HEAD -- ada/alchemical-053/vectors.py[0m
+2026-11-29T17:08:19.4142683Z [36;1mpython -c 'import hashlib,pathlib; p=pathlib.Path("ada/alchemical-053/vectors.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert hashlib.sha256(b).hexdigest()=="e9124ad4092736f6c97dea5273ff329126800e1cdb230390682c95cd7a328ef9"; p.write_bytes(b)'[0m
+2026-11-29T17:08:19.4143225Z [36;1mpython ada/alchemical-053/vectors.py[0m
+2026-11-29T17:08:19.4145084Z [36;1mpython -c 'import base64,hashlib,pathlib,tarfile,io,os,shutil; p=pathlib.Path("ada"); b=base64.b64decode((p/"alchemical-052/kernel.b64").read_bytes()); assert hashlib.sha256(b).hexdigest()=="8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05"; root=pathlib.Path(os.environ["RUNNER_TEMP"])/"alchemical"; root.mkdir(); t=tarfile.open(fileobj=io.BytesIO(b),mode="r:gz"); assert all(m.isfile() and (m.name=="Cargo.toml" or (m.name.startswith("src/") and m.name.count("/")==1 and m.name.endswith(".rs"))) for m in t.getmembers()); t.extractall(root); (root/"tests").mkdir(); files={"differential.rs":"fd4129b6786f17ca9a6418414b0eb52589d8f571efa51b81378bd8c3d5a6a62e","vectors.txt":"528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"}; [(lambda data,name,h: (hashlib.sha256(data).hexdigest()==h or (_ for _ in ()).throw(ValueError(name)),(root/"tests"/name).write_bytes(data)))((p/"alchemical-053"/name).read_bytes().replace(b"\r\n",b"\n"),name,h) for name,h in files.items()]'[0m
+2026-11-29T17:08:19.4158013Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:08:19.4158242Z ##[endgroup]
+2026-11-29T17:08:19.5411825Z + git -c core.autocrlf=false checkout HEAD -- ada/alchemical-053/vectors.py
+2026-11-29T17:08:19.6777613Z + python -c 'import hashlib,pathlib; p=pathlib.Path("ada/alchemical-053/vectors.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert hashlib.sha256(b).hexdigest()=="e9124ad4092736f6c97dea5273ff329126800e1cdb230390682c95cd7a328ef9"; p.write_bytes(b)'
+2026-11-29T17:08:20.6730950Z + python ada/alchemical-053/vectors.py
+2026-11-29T17:08:20.7588538Z {
+2026-11-29T17:08:20.7588709Z   "counts": {
+2026-11-29T17:08:20.7588830Z     "A": 1296,
+2026-11-29T17:08:20.7588930Z     "R": 1040,
+2026-11-29T17:08:20.7589024Z     "H": 84,
+2026-11-29T17:08:20.7589120Z     "G": 256,
+2026-11-29T17:08:20.7589213Z     "B": 512,
+2026-11-29T17:08:20.7589451Z     "T": 721
+2026-11-29T17:08:20.7589551Z   },
+2026-11-29T17:08:20.7589650Z   "total": 3909,
+2026-11-29T17:08:20.7589853Z   "sha256": "528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"
+2026-11-29T17:08:20.7590064Z }
+2026-11-29T17:08:20.7643436Z + python -c 'import base64,hashlib,pathlib,tarfile,io,os,shutil; p=pathlib.Path("ada"); b=base64.b64decode((p/"alchemical-052/kernel.b64").read_bytes()); assert hashlib.sha256(b).hexdigest()=="8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05"; root=pathlib.Path(os.environ["RUNNER_TEMP"])/"alchemical"; root.mkdir(); t=tarfile.open(fileobj=io.BytesIO(b),mode="r:gz"); assert all(m.isfile() and (m.name=="Cargo.toml" or (m.name.startswith("src/") and m.name.count("/")==1 and m.name.endswith(".rs"))) for m in t.getmembers()); t.extractall(root); (root/"tests").mkdir(); files={"differential.rs":"fd4129b6786f17ca9a6418414b0eb52589d8f571efa51b81378bd8c3d5a6a62e","vectors.txt":"528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"}; [(lambda data,name,h: (hashlib.sha256(data).hexdigest()==h or (_ for _ in ()).throw(ValueError(name)),(root/"tests"/name).write_bytes(data)))((p/"alchemical-053"/name).read_bytes().replace(b"\r\n",b"\n"),name,h) for name,h in files.items()]'
+2026-11-29T17:08:20.9065554Z <string>:1: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+2026-11-29T17:08:20.9333330Z ##[group]Run rustup toolchain install 1.85.1 --profile minimal
+2026-11-29T17:08:20.9333634Z [36;1mrustup toolchain install 1.85.1 --profile minimal[0m
+2026-11-29T17:08:20.9333813Z [36;1mrustc +1.85.1 -vV[0m
+2026-11-29T17:08:20.9344327Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:08:20.9344544Z ##[endgroup]
+2026-11-29T17:08:21.4578774Z info: syncing channel updates for 1.85.1-x86_64-pc-windows-msvc
+2026-11-29T17:08:21.9721650Z info: latest update on 2025-03-18 for version 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T17:08:21.9826370Z info: downloading 3 components
+2026-11-29T17:08:27.9078312Z 
+2026-11-29T17:08:27.9303933Z   1.85.1-x86_64-pc-windows-msvc installed - rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T17:08:27.9304164Z 
+2026-11-29T17:08:28.3686913Z rustc 1.85.1 (4eb161250 2025-03-15)
+2026-11-29T17:08:28.3687143Z binary: rustc
+2026-11-29T17:08:28.3687292Z commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+2026-11-29T17:08:28.3687568Z commit-date: 2025-03-15
+2026-11-29T17:08:28.3687701Z host: x86_64-pc-windows-msvc
+2026-11-29T17:08:28.3687826Z release: 1.85.1
+2026-11-29T17:08:28.3691087Z LLVM version: 19.1.7
+2026-11-29T17:08:28.4002233Z ##[group]Run set -euxo pipefail
+2026-11-29T17:08:28.4002475Z [36;1mset -euxo pipefail[0m
+2026-11-29T17:08:28.4002626Z [36;1mcargo +1.85.1 test --offline --lib[0m
+2026-11-29T17:08:28.4002872Z [36;1mcargo +1.85.1 test --offline --test differential -- --nocapture 2>&1 | tee debug.log[0m
+2026-11-29T17:08:28.4003122Z [36;1mgrep -F 'DIFFERENTIAL_ROWS=3909' debug.log[0m
+2026-11-29T17:08:28.4003304Z [36;1mcargo +1.85.1 test --offline --release --lib[0m
+2026-11-29T17:08:28.4003574Z [36;1mcargo +1.85.1 test --offline --release --test differential -- --nocapture 2>&1 | tee release.log[0m
+2026-11-29T17:08:28.4004207Z [36;1mgrep -F 'DIFFERENTIAL_ROWS=3909' release.log[0m
+2026-11-29T17:08:28.4004482Z [36;1mecho 'PLATFORM_PARITY=7818; AUTHORITY=HOLD'[0m
+2026-11-29T17:08:28.4014027Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-29T17:08:28.4014250Z ##[endgroup]
+2026-11-29T17:08:28.4249767Z + cargo +1.85.1 test --offline --lib
+2026-11-29T17:08:28.9473812Z    Compiling alchemical v0.9.0 (D:\a\_temp\alchemical)
+2026-11-29T17:08:30.7185475Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 1.85s
+2026-11-29T17:08:30.7192962Z      Running unittests src\lib.rs (target\debug\deps\alchemical-d11cb370ce4e3894.exe)
+2026-11-29T17:08:30.7279146Z 
+2026-11-29T17:08:30.7279390Z running 11 tests
+2026-11-29T17:08:30.7294001Z test clock::tests::continuity ... ok
+2026-11-29T17:08:30.7294308Z test clock::tests::overflow ... ok
+2026-11-29T17:08:30.7294547Z test banks::tests::masks ... ok
+2026-11-29T17:08:30.7294778Z test grammar::tests::addresses ... ok
+2026-11-29T17:08:30.7295028Z test grammar::tests::canonical ... ok
+2026-11-29T17:08:30.7295276Z test banks::tests::byte_positions ... ok
+2026-11-29T17:08:30.7297472Z test tests::faults ... ok
+2026-11-29T17:08:30.7304827Z test grammar::tests::isolation ... ok
+2026-11-29T17:08:30.7323377Z test tests::roundtrip ... ok
+2026-11-29T17:08:30.7341617Z test receipt::tests::chain ... FAILED
+2026-11-29T17:08:30.7399251Z test recovery::tests::bounded ... ok
+2026-11-29T17:08:30.7400038Z 
+2026-11-29T17:08:30.7400100Z failures:
+2026-11-29T17:08:30.7400193Z 
+2026-11-29T17:08:30.7400284Z ---- receipt::tests::chain stdout ----
+2026-11-29T17:08:30.7400449Z 
+2026-11-29T17:08:30.7401420Z thread 'receipt::tests::chain' panicked at src\receipt.rs:40:164:
+2026-11-29T17:08:30.7401765Z called `Option::unwrap()` on a `None` value
+2026-11-29T17:08:30.7402099Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-11-29T17:08:30.7402361Z 
+2026-11-29T17:08:30.7402364Z 
+2026-11-29T17:08:30.7402420Z failures:
+2026-11-29T17:08:30.7402531Z     receipt::tests::chain
+2026-11-29T17:08:30.7402609Z 
+2026-11-29T17:08:30.7402758Z test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+2026-11-29T17:08:30.7402951Z 
+2026-11-29T17:08:30.7410621Z error: test failed, to rerun pass `--lib`
+2026-11-29T17:08:30.7637669Z ##[error]Process completed with exit code 101.
+2026-11-29T17:08:30.7836604Z Post job cleanup.
+2026-11-29T17:08:30.8935817Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-29T17:08:30.9186000Z git version 2.56.1.windows.1
+2026-11-29T17:08:30.9233576Z Temporarily overriding HOME='D:\a\_temp\b0def2e7-e8ac-420e-a0ad-56b8ff28d2b4' before making global git config changes
+2026-11-29T17:08:30.9234381Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T17:08:30.9240949Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\quanta\quanta
+2026-11-29T17:08:30.9535206Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T17:08:30.9844625Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-29T17:08:31.4189572Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T17:08:31.4460573Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-29T17:08:31.8590754Z Cleaning up orphan processes
+2026-11-29T17:08:31.8855894Z Terminate orphan process: pid (2492) (vctip)
+2026-11-29T17:08:31.8921337Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

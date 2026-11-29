@@ -1,0 +1,46 @@
+{
+  "phase": "VI",
+  "version": "ALCHEMICAL-069",
+  "scope": "hosted runtime qualification",
+  "status": "SEALED_SCOPE_LIMITED",
+  "authority": "HOLD",
+  "kernel_sha256": "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05",
+  "replay_sha256": "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122",
+  "runs": [
+    46222815704,
+    46222815701,
+    46222815744,
+    46222815737,
+    46222815685,
+    46222815752,
+    46222815738,
+    46222815831
+  ],
+  "evidence_commits": [
+    "0abc51d01e64b5606b650b039023f451123ddb7f",
+    "e6229ad5b71609e79cfa486f92039b3f4b305d4d",
+    "099246269812c071f2ca4814d381efceb4e15057",
+    "7465274116327aa30150278e1408b1a383286cd8",
+    "adc78c4ccf1e263ffca93893386270bdce85294c",
+    "93b16dc60f51de1f9eaf870e423f61264ca80ad7",
+    "796fbd9d7083c52b3c35354aee03ef3aaf2da5a8",
+    "6709ab0f451338f1d5d3a90cc58f4ec25da03933"
+  ],
+  "benchmark": {
+    "native_median_ns": 22929104,
+    "wasm_median_ns": 1226590,
+    "native_bytes": 404464,
+    "wasm_bytes": 21638,
+    "calls": 2879280,
+    "digest": "2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420",
+    "scope": "Python ctypes versus Node WASM host interface"
+  },
+  "reserved": [
+    "independent administrative custody",
+    "original binary byte acquisition",
+    "power-loss durability",
+    "direct native versus WASM core performance",
+    "live Pages verification"
+  ],
+  "policy": "append-only evidence; no authority promotion"
+}

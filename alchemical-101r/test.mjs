@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {start} from './adapter.mjs';
+const bytes=readFileSync(new URL('../alchemical-088r/vectors.json',import.meta.url));
+assert.equal(createHash('sha256').update(bytes).digest('hex'),'f374158028fe6c85ac06f5fabde065b6ff494beef9fc9c1f8cb0ec6f63cd08bb');
+const copy=()=>Uint8Array.from(bytes).buffer;
+let b=copy();let r=await start(b);assert.equal(b.byteLength,0);assert.equal(r.retired,true);assert.equal(r.status,'ADMITTED_EVIDENCE');
+b=copy();new Uint8Array(b)[0]^=1;r=await start(b);assert.equal(r.status,'REJECTED');assert.equal(r.retired,true);
+const c=new AbortController();b=copy();const pending=start(b,c.signal);c.abort();r=await pending;assert.equal(r.status,'PREEMPTED');assert.equal(r.retired,true);
+console.log('native worker fixtures PASS');

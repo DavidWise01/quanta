@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {chamber} from './chamber.mjs';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+const clone=x=>JSON.parse(JSON.stringify(x));
+function fixture(start){
+ let rows=[],w={sequence:0,hash:'0'.repeat(64)},held=false,t=0;
+ const locks={async request(_n,_o,fn){if(held)return fn(null);held=true;try{return await fn({});}finally{held=false;}}};
+ const journal={read:async()=>clone(rows),append:async(old,r)=>{assert.deepEqual(old,rows);rows.push(clone(r));}};
+ const witness={read:async()=>clone(w),advance:async(old,n)=>{assert.deepEqual(old,w);w=clone(n);}};
+ const c=chamber({locks,journal,witness,start,scheduling:{clock:()=>t},deadlines:{activeMs:100,retireMs:20}});
+ return {c,rows:()=>clone(rows),warm(){for(let i=0;i<13;i++){t+=16;c.observe(t);}},pressure(){t+=40;c.observe(t);}};
+}
+const buf=()=>new ArrayBuffer(197552);
+const f=fixture(async()=>({retired:true,status:'ADMITTED_EVIDENCE'}));
+assert.equal((await f.c.admit(buf())).status,'STALE');
+f.warm();
+assert.equal((await f.c.admit(new ArrayBuffer(1))).status,'SIZE_OR_TYPE');
+assert.equal((await f.c.admit(buf())).status,'ADMITTED_EVIDENCE');
+assert.deepEqual(f.rows().map(r=>r.kind),['RESERVE','RETIRE']);
+const g=fixture(async()=>({retired:false}));g.warm();
+assert.equal((await g.c.admit(buf())).status,'RETIREMENT_UNCONFIRMED');
+assert.equal(g.rows().length,1);
+assert.equal((await g.c.admit(buf())).status,'QUARANTINED');
+let entered,finish;const ready=new Promise(r=>entered=r);
+const h=fixture(async(_b,signal)=>{entered();return new Promise(r=>{finish=()=>r({retired:true,status:'ADMITTED_EVIDENCE'});assert.equal(signal.aborted,false);});});
+h.warm();const p=h.c.admit(buf());await ready;h.pressure();
+assert.equal((await h.c.admit(buf())).status,'BUSY');
+finish();assert.equal((await p).status,'PREEMPTED');
+assert.deepEqual(h.rows().map(r=>r.kind),['RESERVE','RETIRE']);
+console.log('Centennial orchestration fixtures passed; simulated adapters only');

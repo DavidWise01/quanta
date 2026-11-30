@@ -1,0 +1,47 @@
+name: ALCHEMICAL-113R temporal parity
+on:
+  push:
+    paths:
+      - 'alchemical-108r/**'
+      - 'alchemical-109r/**'
+      - 'alchemical-111r/**'
+      - 'alchemical-112r/**'
+      - '.github/workflows/alchemical-113r-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Install fixed Rust toolchain
+        run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Generate independent traces
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-113r
+          node --version > evidence-113r/runtime.txt
+          rustc +1.85.1 --version >> evidence-113r/runtime.txt
+          git rev-parse HEAD >> evidence-113r/runtime.txt
+          node alchemical-112r/trace.mjs evidence-113r/js.trace
+          rustc +1.85.1 --edition=2021 alchemical-112r/trace.rs -o "$RUNNER_TEMP/neon-trace"
+          "$RUNNER_TEMP/neon-trace" > evidence-113r/rust.trace
+          (cd evidence-113r && sha256sum js.trace rust.trace > SHA256SUMS)
+          test "$(wc -l < evidence-113r/js.trace)" -eq 4608
+          test "$(wc -l < evidence-113r/rust.trace)" -eq 4608
+          cmp evidence-113r/js.trace evidence-113r/rust.trace
+          printf 'BYTE_PARITY=PASS\nAUTHORITY=HOLD\n' > evidence-113r/qualification.txt
+      - name: Retain available evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-113r-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence-113r/
+          if-no-files-found: warn
+          retention-days: 90

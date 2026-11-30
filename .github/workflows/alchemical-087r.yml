@@ -1,0 +1,22 @@
+name: ALCHEMICAL-087R qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'alchemical-087r/**'
+      - 'alchemical-086r/**'
+      - '.github/workflows/alchemical-087r.yml'
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node alchemical-086r/reconcile.test.mjs
+      - run: cargo test --manifest-path alchemical-087r/Cargo.toml
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo check --manifest-path alchemical-087r/Cargo.toml --target wasm32-unknown-unknown

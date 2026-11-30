@@ -1,0 +1,23 @@
+{
+  "runtime": "v22.16.0",
+  "alphabet": [
+    "stable",
+    "pressure",
+    "within",
+    "stale",
+    "reverse",
+    "admit",
+    "ack",
+    "fail"
+  ],
+  "depth": 5,
+  "seeds": [
+    0,
+    11,
+    12
+  ],
+  "paths": 98304,
+  "transitions": 491520,
+  "checks": 4423680,
+  "abstractStates": 33
+}

@@ -1,0 +1,17 @@
+name: ALCHEMICAL-156R restart replay
+on:
+  push:
+    paths:
+      - 'alchemical-156r/**'
+      - '.github/workflows/alchemical-156r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 test --manifest-path alchemical-156r/Cargo.toml

@@ -1,0 +1,17 @@
+name: ALCHEMICAL-151R dual crash qualification
+on:
+  push:
+    paths:
+      - 'alchemical-151r/**'
+      - '.github/workflows/alchemical-151r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  crash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 test --manifest-path alchemical-151r/Cargo.toml --test crash -- --nocapture

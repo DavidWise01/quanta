@@ -1,0 +1,10 @@
+[package]
+name = "alchemical-150r"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+alchemical-140r = { path = "../alchemical-140r" }
+alchemical-144r = { path = "../alchemical-144r" }
+alchemical-145r = { path = "../alchemical-145r" }
+alchemical-146r = { path = "../alchemical-146r" }
+alchemical-149r = { path = "../alchemical-149r" }

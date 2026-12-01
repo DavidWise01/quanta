@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {canonical} from './canonical.mjs';
+const h='0'.repeat(64);
+const row=JSON.stringify({seq:1,prev:h,kind:'ISSUE',challenge:h,trust:h,binding:h,digest:h})+'\n';
+assert.equal(canonical(Buffer.from(row)),null);
+assert.equal(canonical(Buffer.alloc(0)),null);
+const bad=[row.replace('"seq":1','"seq":9,"seq":1'),row.replace('"seq":1','"seq":1.0'),row.replace('"seq":1','"seq":1e0'),row.replace('"seq":1','"seq":01'),row.replace('"seq"','"s\\u0065q"'),row.replace('\n','\r\n'),'\ufeff'+row,row.trimEnd(),' '+row,row.replace('{','{"extra":0,'),row.replace('"seq":1','"seq":0'),row.replace('"seq":1','"seq":9007199254740992'),'{"seq":1}\n'];
+for(const b of bad)assert.equal(canonical(Buffer.from(b)),'NONCANONICAL_BYTES',b);
+assert.equal(canonical(Buffer.from([255,10])),'NONCANONICAL_BYTES');
+assert.equal(canonical(Buffer.alloc(16*1024*1024+1)),'SNAPSHOT_INVALID');
+console.log('17 canonical admission assertions; authority HOLD');

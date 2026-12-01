@@ -1,0 +1,22 @@
+name: ALCHEMICAL-163R observer interference
+on:
+  push:
+    paths:
+      - 'alchemical-163r/**'
+      - '.github/workflows/alchemical-163r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 build --release --bins --manifest-path alchemical-163r/Cargo.toml
+      - run: python3 alchemical-163r/bench.py alchemical-163r/target/release/baseline alchemical-163r/target/release/observed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-163r
+          path: benchmark-163r.json

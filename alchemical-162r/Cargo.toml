@@ -1,0 +1,20 @@
+[package]
+name = "alchemical-162r"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+alchemical-140r = { path = "../alchemical-140r" }
+alchemical-144r = { path = "../alchemical-144r" }
+alchemical-153r = { path = "../alchemical-153r" }
+alchemical-154r = { path = "../alchemical-154r" }
+alchemical-155r = { path = "../alchemical-155r" }
+alchemical-156r = { path = "../alchemical-156r" }
+alchemical-157r = { path = "../alchemical-157r" }
+alchemical-158r = { path = "../alchemical-158r" }
+alchemical-159r = { path = "../alchemical-159r" }
+serde_json = "=1.0.140"
+sha2 = "=0.10.8"
+hex = "=0.4.3"
+ed25519-dalek = { version = "=2.1.1", features = ["pkcs8"] }
+
+serde = { version = "=1.0.219", features = ["derive"] }

@@ -1,0 +1,50 @@
+name: ALCHEMICAL-129R canonical admission parity
+on:
+  push:
+    paths:
+      - 'alchemical-12*/**'
+      - '.github/workflows/alchemical-129r-canonical.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - name: Execute canonical qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence-129r
+          git rev-parse HEAD > evidence-129r/runtime.txt
+          node --version >> evidence-129r/runtime.txt
+          rustc +1.85.1 --version >> evidence-129r/runtime.txt
+          node alchemical-128r/test.mjs | tee evidence-129r/js-tests.txt
+          node alchemical-127r/probe.mjs evidence-129r/differential.json | tee evidence-129r/probe.json
+          node alchemical-129r/corpus.mjs evidence-129r/differential.json evidence-129r/strict.json
+          cargo +1.85.1 test --manifest-path alchemical-125r/Cargo.toml --test canonical_128r 2>&1 | tee evidence-129r/rust-admission.txt
+          NEON_STRICT_CORPUS="$PWD/evidence-129r/strict.json" cargo +1.85.1 test --manifest-path alchemical-129r/Cargo.toml --test parity 2>&1 | tee evidence-129r/parity.txt
+          cp alchemical-129r/Cargo.lock evidence-129r/successor.Cargo.lock
+          cp alchemical-125r/Cargo.lock evidence-129r/ancestral.Cargo.lock
+          printf 'CANONICAL_PARITY=PASS\nAUTHORITY=HOLD\n' > evidence-129r/qualification.txt
+      - name: Seal available evidence
+        if: always()
+        shell: bash
+        run: |
+          if [ -d evidence-129r ]; then
+            cd evidence-129r
+            find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alchemical-129r-${{ github.sha }}-${{ github.run_attempt }}
+          path: evidence-129r/
+          if-no-files-found: warn
+          retention-days: 90

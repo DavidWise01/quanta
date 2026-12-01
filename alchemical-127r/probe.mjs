@@ -1,0 +1,30 @@
+// ALCHEMICAL-127R — parser differential observations, synthetic keys only. .dlw
+import {createHash,createPrivateKey,createPublicKey,sign} from 'node:crypto';
+import {writeFileSync} from 'node:fs';
+import {extension} from '../alchemical-124r/extension.mjs';
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const zero='0'.repeat(64),journal='ab'.repeat(32),challenge='11'.repeat(32),trust='cd'.repeat(32),binding='ef'.repeat(32);
+const sk=createPrivateKey({key:Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'),Buffer.alloc(32,7)]),format:'der',type:'pkcs8'});
+const pk=createPublicKey(sk),spki=pk.export({format:'der',type:'spki'}),pem=pk.export({format:'pem',type:'spki'});
+const digest=hash(JSON.stringify([1,zero,'ISSUE',challenge,trust,binding]));
+const row=JSON.stringify({seq:1,prev:zero,kind:'ISSUE',challenge,trust,binding,digest})+'\n';
+const a={journal_id:journal,records:1,head:digest,key_id:hash(spki)};
+a.signature=sign(null,Buffer.from(JSON.stringify(['ALCHEMICAL-123R:v1',journal,1,digest,a.key_id])),sk).toString('hex');
+const cases=[];
+function add(name,bytes,anchor=a){const b=Buffer.from(bytes);const r=extension(b,anchor,pem,journal,1);cases.push({name,snapshot_hex:b.toString('hex'),anchor,minimum:1,js_status:r.status,js_detail:r.status.endsWith('CUSTODY_UNVERIFIED')?r.detail:null});}
+add('canonical',row);
+add('duplicate_seq',row.replace('"seq":1','"seq":9,"seq":1'));
+add('duplicate_kind',row.replace('"kind":"ISSUE"','"kind":"CONSUME","kind":"ISSUE"'));
+add('utf8_bom',Buffer.concat([Buffer.from([239,187,191]),Buffer.from(row)]));
+add('decimal_seq',row.replace('"seq":1','"seq":1.0'));
+add('exponent_seq',row.replace('"seq":1','"seq":1e0'));
+add('leading_zero',row.replace('"seq":1','"seq":01'));
+add('escaped_key',row.replace('"seq"','"s\\u0065q"'));
+add('extra_field',row.replace('{','{"extra":0,'));
+add('crlf',row.replace('\n','\r\n'));
+add('invalid_utf8',Buffer.concat([Buffer.from([255]),Buffer.from(row)]));
+add('zero_signature',row,{...a,signature:'00'.repeat(64)});
+add('noncanonical_scalar',row,{...a,signature:a.signature.slice(0,64)+'ff'.repeat(32)});
+const out=JSON.stringify({synthetic:true,journal,spki_hex:spki.toString('hex'),cases})+'\n';
+writeFileSync(process.argv[2],out,{flag:'wx'});
+console.log(JSON.stringify({cases:cases.length,sha256:hash(out),observations:cases.map(c=>[c.name,c.js_status]),authority:'HOLD'}));

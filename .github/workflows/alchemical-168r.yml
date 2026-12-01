@@ -1,0 +1,15 @@
+name: ALCHEMICAL-168R pinned qualification
+on:
+  push:
+    paths:
+      - 'alchemical-168r/**'
+      - '.github/workflows/alchemical-168r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s alchemical-168r -p 'test_*.py'

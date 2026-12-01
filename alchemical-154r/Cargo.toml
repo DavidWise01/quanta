@@ -1,0 +1,13 @@
+[package]
+name = "alchemical-154r"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+alchemical-153r = { path = "../alchemical-153r" }
+alchemical-140r = { path = "../alchemical-140r" }
+serde_json = "=1.0.140"
+sha2 = "=0.10.8"
+hex = "=0.4.3"
+ed25519-dalek = { version = "=2.1.1", features = ["pkcs8"] }
+[dev-dependencies]
+alchemical-144r = { path = "../alchemical-144r" }

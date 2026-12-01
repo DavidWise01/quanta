@@ -8,3 +8,7 @@ alchemical-144r = { path = "../alchemical-144r" }
 alchemical-145r = { path = "../alchemical-145r" }
 alchemical-146r = { path = "../alchemical-146r" }
 alchemical-149r = { path = "../alchemical-149r" }
+
+[dev-dependencies]
+ed25519-dalek = { version = "=2.1.1", features = ["pkcs8"] }
+hex = "=0.4.3"

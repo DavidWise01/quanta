@@ -1,0 +1,22 @@
+name: ALCHEMICAL-160R native memory benchmark
+on:
+  push:
+    paths:
+      - 'alchemical-160r/**'
+      - '.github/workflows/alchemical-160r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 build --release --manifest-path alchemical-160r/Cargo.toml
+      - run: python3 alchemical-160r/bench.py alchemical-160r/target/release/alchemical-160r
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-160r
+          path: benchmark-160r.json

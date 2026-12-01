@@ -1,0 +1,11 @@
+[package]
+name = "alchemical-136r"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+alchemical-135r = { path = "../alchemical-135r" }
+alchemical-134r = { path = "../alchemical-134r" }
+alchemical-129r = { path = "../alchemical-129r" }
+sha2 = "=0.10.8"
+hex = "=0.4.3"
+serde_json = "=1.0.140"

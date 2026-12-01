@@ -1,0 +1,15 @@
+name: ALCHEMICAL-165R independent reconstruction
+on:
+  push:
+    paths:
+      - 'alchemical-165r/**'
+      - '.github/workflows/alchemical-165r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adversarial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s alchemical-165r -p 'test_*.py'

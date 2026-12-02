@@ -1,0 +1,15 @@
+name: ALCHEMICAL-202R receipt conservation
+on:
+  push:
+    paths:
+      - 'alchemical-202r/**'
+      - '.github/workflows/alchemical-202r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-202r/Cargo.toml -- --test-threads=1

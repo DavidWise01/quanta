@@ -1,0 +1,15 @@
+name: ALCHEMICAL-203R generation ancestry
+on:
+  push:
+    paths:
+      - 'alchemical-203r/**'
+      - '.github/workflows/alchemical-203r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-203r/Cargo.toml -- --test-threads=1

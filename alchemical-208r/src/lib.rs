@@ -1,0 +1,170 @@
+// ALCHEMICAL-208R: cooperative durable generation intent; read-only reconciliation. .dlw
+pub use alchemical_204r::{Head,Envelope,Generation,ReceiptAnchor,observe_receipts,verify_generations,verify_signed_history,generation_genesis,generation_trust,generation_message,verify_link};
+use alchemical_201r::{SealedCorrespondence,WitnessPolicy,Anchor,Custodian,InventoryAnchor,ArchiveAnchor};
+use serde::{Serialize,Deserialize};
+use sha2::{Sha256,Digest};
+use std::{fs::{self,OpenOptions},io::{Read,Write},path::Path,os::unix::fs::{MetadataExt,OpenOptionsExt}};
+pub const INTENT_LIMIT:usize=16384;
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Intent{pub before:Head,pub after:Head,pub receipts_before:ReceiptAnchor,pub receipt:SealedCorrespondence,pub envelope:Envelope}
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+pub enum Class{Reserved,ReceiptOnly,Complete,EnvelopeOnly,Divergent}
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+pub struct Observation{pub intent_pin:String,pub classification:Class,pub receipt:String,pub envelope:String,pub authority:String,pub retry_authorized:bool,pub mutation_authorized:bool}
+fn hash(b:&[u8])->String{hex::encode(Sha256::digest(b))}
+fn wire<T:Serialize>(v:&T)->Result<Vec<u8>,&'static str>{let mut b=serde_json::to_vec(v).map_err(|_|"WIRE")?;b.push(10);Ok(b)}
+pub fn intent_pin(i:&Intent)->String{hash(serde_json::json!(["ALCHEMICAL-205R:intent:v1",i]).to_string().as_bytes())}
+fn validate(i:&Intent,key:[u8;32])->Result<(),&'static str>{
+ if i.receipt.schema!="ALCHEMICAL-200R:v1"||alchemical_201r::seal(&i.receipt.observation)!=i.receipt.seal||i.receipt.observation.authority!="HOLD"||i.receipt.observation.mutation_authorized{return Err("RECEIPT_INVALID")}
+ if i.receipts_before.registry!=i.before.registry||i.receipts_before.count!=i.before.count||i.receipt.observation.markers.registry!=i.before.registry||i.receipt.observation.archive.registry!=i.before.registry{return Err("INTENT_IDENTITY")}
+ let g=Generation{count:i.receipt.observation.count,seal:i.receipt.seal.clone()};
+ if verify_link(&i.before,&i.envelope,&g,key)?!=i.after{return Err("INTENT_SUCCESSOR")}
+ if wire(i)?.len()>INTENT_LIMIT{return Err("INTENT_LIMIT")}Ok(())
+}
+fn capture(path:&Path,limit:usize)->Result<Option<Vec<u8>>,&'static str>{
+ let f=match OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW|libc::O_NONBLOCK).open(path){Ok(f)=>f,Err(e) if e.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(_)=>return Err("READ_HOLD")};
+ let m=f.metadata().map_err(|_|"IDENTITY_HOLD")?;if !m.is_file()||m.nlink()!=1{return Err("IDENTITY_HOLD")}
+ let mut b=Vec::new();(&f).take((limit+1)as u64).read_to_end(&mut b).map_err(|_|"READ_HOLD")?;
+ let n=fs::symlink_metadata(path).map_err(|_|"IDENTITY_HOLD")?;
+ if !n.is_file()||n.nlink()!=1||(m.dev(),m.ino(),m.len(),m.mtime(),m.mtime_nsec(),m.ctime(),m.ctime_nsec())!=(n.dev(),n.ino(),n.len(),n.mtime(),n.mtime_nsec(),n.ctime(),n.ctime_nsec())||n.len()!=b.len()as u64{return Err("UNSTABLE_EVIDENCE")}
+ if b.len()>limit{return Err("EVIDENCE_LIMIT")}Ok(Some(b))
+}
+fn create(root:&Path,name:&str,bytes:&[u8])->Result<(),&'static str>{
+ let dir=OpenOptions::new().read(true).custom_flags(libc::O_DIRECTORY|libc::O_NOFOLLOW).open(root).map_err(|_|"ROOT_HOLD")?;
+ let path=root.join(name);let mut f=OpenOptions::new().write(true).create_new(true).mode(0o600).custom_flags(libc::O_NOFOLLOW).open(&path).map_err(|e|if e.kind()==std::io::ErrorKind::AlreadyExists{"INTENT_REPLAY"}else{"CREATE_HOLD"})?;
+ f.write_all(bytes).map_err(|_|"WRITE_HOLD")?;f.sync_all().map_err(|_|"SYNC_HOLD")?;dir.sync_all().map_err(|_|"SYNC_HOLD")?;
+ if capture(&path,bytes.len())?.as_deref()!=Some(bytes){return Err("READBACK_MISMATCH")}Ok(())
+}
+fn status(v:&Option<Vec<u8>>,expected:&[u8])->String{match v{None=>"MISSING",Some(b) if b==expected=>"EXACT",_=>"UNEXPECTED"}.into()}
+pub fn reconcile(intents:&Path,i:&Intent,pin:&str,key:[u8;32],receipts:&Path,envelopes:&Path)->Result<Observation,&'static str>{
+ validate(i,key)?;if intent_pin(i)!=pin{return Err("INTENT_PIN_MISMATCH")}
+ let ip=intents.join(format!("{:08}.intent.json",i.envelope.sequence));
+ let rp=receipts.join(format!("{}.receipt.json",i.receipt.seal));
+ let ep=envelopes.join(format!("{:08}.generation.json",i.envelope.sequence));
+ let iw=wire(i)?;let rw=wire(&i.receipt)?;let ew=wire(&i.envelope)?;
+ let pass=||->Result<_,&'static str>{Ok((capture(&ip,INTENT_LIMIT)?,capture(&rp,8192)?,capture(&ep,4096)?))};
+ let a=pass()?;if a!=pass()?||a!=pass()?{return Err("UNSTABLE_EVIDENCE")}
+ if a.0.as_deref()!=Some(iw.as_slice()){return Err("INTENT_EVIDENCE_MISMATCH")}
+ let r=status(&a.1,&rw);let e=status(&a.2,&ew);
+ let classification=match(r.as_str(),e.as_str()){("MISSING","MISSING")=>Class::Reserved,("EXACT","MISSING")=>Class::ReceiptOnly,("EXACT","EXACT")=>Class::Complete,("MISSING","EXACT")=>Class::EnvelopeOnly,_=>Class::Divergent};
+ Ok(Observation{intent_pin:pin.into(),classification,receipt:r,envelope:e,authority:"HOLD".into(),retry_authorized:false,mutation_authorized:false})
+}
+// Caller must use the same private stable directories for all cooperating writers.
+fn transact_inner(intents:&Path,i:&Intent,pin:&str,key:[u8;32],receipts:&Path,envelopes:&Path,p:&WitnessPolicy,terminal:&Anchor,custody:&Path,archive:&Path,c:&Custodian,m:&InventoryAnchor,a:&ArchiveAnchor,checkpoint:&mut dyn FnMut(&str))->Result<(ReceiptAnchor,Head),&'static str>{
+ validate(i,key)?;if intent_pin(i)!=pin{return Err("INTENT_PIN_MISMATCH")}
+ alchemical_201r::verify(&i.receipt,&i.receipt.seal,p,terminal,custody,archive,c,m,a)?;
+ verify_signed_history(envelopes,&i.before,key,receipts,&i.receipts_before,p,terminal,custody,archive,c,m,a)?;
+ let dir=OpenOptions::new().read(true).custom_flags(libc::O_DIRECTORY|libc::O_NOFOLLOW).open(intents).map_err(|_|"ROOT_HOLD")?;
+ let lp=intents.join("transaction.lock");let mut lock=OpenOptions::new().write(true).create_new(true).mode(0o600).open(&lp).map_err(|_|"LOCK_HOLD")?;
+ lock.write_all(pin.as_bytes()).map_err(|_|"LOCK_HOLD")?;lock.sync_all().map_err(|_|"SYNC_HOLD")?;dir.sync_all().map_err(|_|"SYNC_HOLD")?;
+ verify_signed_history(envelopes,&i.before,key,receipts,&i.receipts_before,p,terminal,custody,archive,c,m,a)?;
+ create(intents,&format!("{:08}.intent.json",i.envelope.sequence),&wire(i)?)?;
+ checkpoint("INTENT_SYNCED");
+ let ra=alchemical_204r::persist_generation(receipts,&i.receipts_before,&i.receipt,&i.receipt.seal,p,terminal,custody,archive,c,m,a)?;
+ checkpoint("RECEIPT_SYNCED");
+ let head=alchemical_204r::append_signed(envelopes,&i.before,&i.envelope,key,receipts,&ra,p,terminal,custody,archive,c,m,a)?;
+ checkpoint("ENVELOPE_SYNCED");
+ if head!=i.after||reconcile(intents,i,pin,key,receipts,envelopes)?.classification!=Class::Complete{return Err("TRANSACTION_HOLD")}
+ verify_signed_history(envelopes,&head,key,receipts,&ra,p,terminal,custody,archive,c,m,a)?;
+ checkpoint("HISTORY_VERIFIED");
+ let lm=lock.metadata().map_err(|_|"LOCK_HOLD")?;let pm=fs::symlink_metadata(&lp).map_err(|_|"LOCK_HOLD")?;
+ if !pm.is_file()||pm.nlink()!=1||lm.dev()!=pm.dev()||lm.ino()!=pm.ino()||capture(&lp,64)?.as_deref()!=Some(pin.as_bytes()){return Err("LOCK_HOLD")}
+ fs::remove_file(lp).map_err(|_|"RELEASE_HOLD")?;dir.sync_all().map_err(|_|"RELEASE_SYNC_UNCERTAIN")?;
+ Ok((ra,head))
+}
+
+pub fn transact(intents:&Path,i:&Intent,pin:&str,key:[u8;32],receipts:&Path,envelopes:&Path,p:&WitnessPolicy,terminal:&Anchor,custody:&Path,archive:&Path,c:&Custodian,m:&InventoryAnchor,a:&ArchiveAnchor)->Result<(ReceiptAnchor,Head),&'static str>{
+ transact_inner(intents,i,pin,key,receipts,envelopes,p,terminal,custody,archive,c,m,a,&mut |_|{})
+}
+
+#[cfg(test)]
+mod interruption {
+ use super::*;
+ use alchemical_201r::{trust_pin,genesis,custodian_pin,observe_inventory,observe_archive,prepare,message,ROLES,consume_conserved,Acknowledgment,acknowledgment_message,issue,verify_correspondence};
+ use alchemical_187r::{Transition,genesis_anchor,scheduler_trust,epoch_message,encode_transition,observe_epoch_recovery,recovery_seal,WITNESSES};
+ use ed25519_dalek::{Signer,SigningKey};
+ use std::{process::Command,time::{Instant,Duration},os::unix::process::ExitStatusExt,collections::BTreeMap};
+ fn fixture(base:&Path,target:usize)->(Intent,WitnessPolicy,Anchor,Custodian,InventoryAnchor,ArchiveAnchor,[u8;32]){
+  let sk=[11,12,13].map(|x|SigningKey::from_bytes(&[x;32]));let keys=sk.each_ref().map(|k|k.verifying_key().to_bytes());
+ let identity="a".repeat(64);let trust=scheduler_trust(&identity,keys);let g=genesis_anchor(&identity,keys,&trust).unwrap();
+ let mut t=Transition{scheduler:identity.clone(),trust:trust.clone(),previous:g.head.clone(),from:0,to:90,signatures:Default::default()};
+ t.signatures=std::array::from_fn(|j|hex::encode(sk[j].sign(&epoch_message(&t,WITNESSES[j])).to_bytes()));
+ alchemical_187r::restore_scheduler(&identity,keys,&trust,b"",&g).unwrap();
+ let pin=alchemical_187r::intent_pin(&alchemical_187r::plan_epoch(&t).unwrap());
+ let registry="b".repeat(64);let wk=[21,22,23].map(|x|SigningKey::from_bytes(&[x;32]));let wkeys=wk.each_ref().map(|k|k.verifying_key().to_bytes());
+ let p=WitnessPolicy::new(&registry,wkeys,&trust_pin(&registry,wkeys)).unwrap();
+ let signer=SigningKey::from_bytes(&[31;32]);let key=signer.verifying_key().to_bytes();let ct=custodian_pin(key);let c=Custodian::new(key,&ct).unwrap();
+ let root=base.join("evidence");let custody=base.join("custody");let archive=base.join("archive");
+ for d in [&root,&custody,&archive]{fs::create_dir(d).unwrap();}
+ let jp=custody.join("registry.jsonl");fs::write(&jp,b"").unwrap();
+ let receipts=base.join("receipts");fs::create_dir(&receipts).unwrap();let mut ra=observe_receipts(&receipts,&registry).unwrap();
+ let envelopes=base.join("envelopes");fs::create_dir(&envelopes).unwrap();let signer2=SigningKey::from_bytes(&[41;32]);let k2=signer2.verifying_key().to_bytes();let mut gh=generation_genesis(&registry,&generation_trust(k2)).unwrap();
+ let intents=base.join("intents");fs::create_dir(&intents).unwrap();
+ let mut a=genesis(&p).unwrap();let mut m=observe_inventory(&custody,&registry).unwrap();let mut z=observe_archive(&archive,&c,&registry).unwrap();
+ let row=encode_transition(&t).unwrap();let mut publications=Vec::new();
+ for (i,n) in [0,row.len()/2,row.len()].into_iter().take(target).enumerate(){
+ fs::write(root.join("epoch.jsonl"),&row[..n]).unwrap();
+ let receipt=observe_epoch_recovery(&root,&identity,keys,&trust,b"",&g,&t,&pin).unwrap();
+ let original=fs::read(&jp).unwrap();let mut r=prepare(&p,&original,&a,&format!("{:064x}",i+1),&receipt,&recovery_seal(&receipt),&root,&identity,keys,&trust,b"",&g,&t,&pin).unwrap();
+ r.signatures=std::array::from_fn(|j|hex::encode(wk[j].sign(&message(&r,ROLES[j])).to_bytes()));
+ let next=consume_conserved(&p,&a,&r,&custody,&m,&root,&identity,keys,&trust,b"",&g,&t,&pin,&c,&archive,&z,&mut |publication|{publications.push(publication.clone());Ok(Acknowledgment{publication:publication.clone(),trust:ct.clone(),signature:hex::encode(signer.sign(&acknowledgment_message(publication,&ct)).to_bytes())})}).unwrap();
+ (a,m,z)=next;
+ let receipt=issue(&p,&a,&custody,&archive,&c,&m,&z).unwrap();
+ let mut e=Envelope{registry:registry.clone(),trust:gh.trust.clone(),sequence:gh.count+1,previous:gh.head.clone(),receipt:Generation{count:receipt.observation.count,seal:receipt.seal.clone()},signature:String::new()};e.signature=hex::encode(signer2.sign(&generation_message(&e)).to_bytes());
+ let after=verify_link(&gh,&e,&e.receipt,k2).unwrap();let intent=Intent{before:gh.clone(),after,receipts_before:ra.clone(),receipt,envelope:e};let ip=super::intent_pin(&intent);
+ if i+1==target{return (intent,p,a,c,m,z,k2)}
+ (ra,gh)=transact(&intents,&intent,&ip,k2,&receipts,&envelopes,&p,&a,&custody,&archive,&c,&m,&z).unwrap();
+ assert_eq!(super::reconcile(&intents,&intent,&ip,k2,&receipts,&envelopes).unwrap().classification,Class::Complete);
+ assert_eq!(verify_signed_history(&envelopes,&gh,k2,&receipts,&ra,&p,&a,&custody,&archive,&c,&m,&z),Ok(()));
+ assert_eq!(verify_correspondence(&p,&a,&custody,&archive,&c,&m,&z).unwrap().count,i+1);
+ assert!(fs::read(&jp).unwrap().starts_with(&original));
+ }
+
+ unreachable!("target outside fixture range")
+ }
+ fn snapshot(base:&Path)->BTreeMap<String,Vec<u8>>{
+ let mut out=BTreeMap::new();
+ for d in ["custody","archive","receipts","envelopes","intents","evidence"]{
+ for entry in fs::read_dir(base.join(d)).unwrap(){let entry=entry.unwrap();if entry.file_type().unwrap().is_file(){out.insert(format!("{d}/{}",entry.file_name().to_string_lossy()),fs::read(entry.path()).unwrap());}}
+ }out
+ }
+ #[test]fn child(){
+ let Ok(base)=std::env::var("NEON208_ROOT")else{return};let base=Path::new(&base);let stop=std::env::var("NEON208_STOP").unwrap();let target:usize=std::env::var("NEON208_TARGET").unwrap().parse().unwrap();
+ let (i,p,a,c,m,z,key)=fixture(base,target);let pin=super::intent_pin(&i);
+ fs::write(base.join("prepared.json"),serde_json::to_vec(&i).unwrap()).unwrap();
+ fs::write(base.join("prepared"),b"READY").unwrap();
+ let deadline=Instant::now()+Duration::from_secs(60);
+ loop{if fs::read(base.join("permit")).ok().as_deref()==Some(pin.as_bytes()){break}assert!(Instant::now()<deadline,"parent permit timeout");std::thread::sleep(Duration::from_millis(5));}
+ transact_inner(&base.join("intents"),&i,&pin,key,&base.join("receipts"),&base.join("envelopes"),&p,&a,&base.join("custody"),&base.join("archive"),&c,&m,&z,&mut |s|{if s==stop{fs::write(base.join("ready"),s).unwrap();loop{std::thread::park()}}}).unwrap();panic!("checkpoint not reached");
+ }
+ #[test]fn terminate(){
+ let root=std::env::temp_dir().join(format!("neon208-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));fs::create_dir(&root).unwrap();
+ let key=SigningKey::from_bytes(&[41;32]).verifying_key().to_bytes();
+ for target in 1..=3{
+ for (stage,class) in [("INTENT_SYNCED",Class::Reserved),("RECEIPT_SYNCED",Class::ReceiptOnly),("ENVELOPE_SYNCED",Class::Complete),("HISTORY_VERIFIED",Class::Complete)]{
+ let base=root.join(format!("{target}-{stage}"));fs::create_dir(&base).unwrap();
+ let mut child=Command::new(std::env::current_exe().unwrap()).args(["--exact","interruption::child","--nocapture"]).env("NEON208_ROOT",&base).env("NEON208_STOP",stage).env("NEON208_TARGET",target.to_string()).spawn().unwrap();
+ let deadline=Instant::now()+Duration::from_secs(60);
+ loop{if fs::read(base.join("prepared")).ok().as_deref()==Some(b"READY"){break}if child.try_wait().unwrap().is_some(){panic!("child exited before preparation")}if Instant::now()>=deadline{let _=child.kill();let _=child.wait();panic!("preparation timeout")}std::thread::sleep(Duration::from_millis(5));}
+ let prepared=fs::read(base.join("prepared.json")).unwrap();
+ let i:Intent=serde_json::from_slice(&prepared).unwrap();let pin=super::intent_pin(&i);validate(&i,key).unwrap();
+ assert_eq!(i.envelope.sequence,target);assert_eq!(i.receipt.observation.count,target);
+ let prior=snapshot(&base);assert_eq!(snapshot(&base),prior);assert_eq!(snapshot(&base),prior);
+ let parent_commitment=hash(&serde_json::to_vec(&prior).unwrap());
+ fs::write(base.join("permit"),pin.as_bytes()).unwrap();
+ let deadline=Instant::now()+Duration::from_secs(60);
+ loop{if fs::read(base.join("ready")).ok().as_deref()==Some(stage.as_bytes()){break}if child.try_wait().unwrap().is_some(){panic!("child exited before checkpoint")}if Instant::now()>=deadline{let _=child.kill();let _=child.wait();panic!("checkpoint timeout")}std::thread::sleep(Duration::from_millis(5));}
+ child.kill().unwrap();assert_eq!(child.wait().unwrap().signal(),Some(9));
+ assert_eq!(fs::read(base.join("prepared.json")).unwrap(),prepared);
+ assert_eq!(hash(&serde_json::to_vec(&prior).unwrap()),parent_commitment);
+ let after=snapshot(&base);for (name,bytes) in &prior{assert_eq!(after.get(name),Some(bytes),"{name} changed")}
+ let intents=base.join("intents");let receipts=base.join("receipts");let envelopes=base.join("envelopes");
+ let obs=super::reconcile(&intents,&i,&pin,key,&receipts,&envelopes).unwrap();assert_eq!(obs.classification,class);assert!(!obs.retry_authorized);assert!(!obs.mutation_authorized);
+ assert_eq!(fs::read(intents.join("transaction.lock")).unwrap(),pin.as_bytes());
+ assert_eq!(snapshot(&base),after);assert_eq!(super::reconcile(&intents,&i,&pin,key,&receipts,&envelopes).unwrap(),obs);
+ println!("generation {target} checkpoint {stage}: {:?}; {} preexisting artifacts conserved",obs.classification,prior.len());
+ }}
+ fs::remove_dir_all(root).unwrap();
+ }
+}

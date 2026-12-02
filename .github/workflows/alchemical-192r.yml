@@ -1,0 +1,17 @@
+name: ALCHEMICAL-192R interrupted consumption
+on:
+  push:
+    paths:
+      - 'alchemical-192r/**'
+      - '.github/workflows/alchemical-192r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 test --manifest-path alchemical-192r/Cargo.toml -- --nocapture --test-threads=1

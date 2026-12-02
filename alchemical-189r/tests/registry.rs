@@ -1,0 +1,43 @@
+use alchemical_189r::*;
+use alchemical_187r::{Transition,genesis_anchor,scheduler_trust,epoch_message,encode_transition,observe_epoch_recovery,recovery_seal,WITNESSES};
+use ed25519_dalek::{SigningKey,Signer};
+use std::fs;
+#[test]
+fn triadic_detached_registry(){
+ let sk=[11,12,13].map(|x|SigningKey::from_bytes(&[x;32]));
+ let keys=sk.each_ref().map(|k|k.verifying_key().to_bytes());
+ let identity="a".repeat(64);let trust=scheduler_trust(&identity,keys);
+ let g=genesis_anchor(&identity,keys,&trust).unwrap();
+ let mut t=Transition{scheduler:identity.clone(),trust:trust.clone(),previous:g.head.clone(),from:0,to:90,signatures:Default::default()};
+ t.signatures=std::array::from_fn(|j|hex::encode(sk[j].sign(&epoch_message(&t,WITNESSES[j])).to_bytes()));
+ alchemical_187r::restore_scheduler(&identity,keys,&trust,b"",&g).unwrap();
+ let pin=alchemical_187r::intent_pin(&alchemical_187r::plan_epoch(&t).unwrap());
+ let root=std::env::temp_dir().join(format!("neon189-{}",std::process::id()));fs::create_dir(&root).unwrap();
+ let jp=root.join("epoch.jsonl");fs::write(&jp,b"").unwrap();
+ let registry="b".repeat(64);
+ let wk=[21,22,23].map(|x|SigningKey::from_bytes(&[x;32]));let wkeys=wk.each_ref().map(|k|k.verifying_key().to_bytes());let wt=trust_pin(&registry,wkeys);
+ assert!(matches!(WitnessPolicy::new(&registry,[wkeys[0];3],&wt),Err("DUPLICATE_WITNESS")));
+ assert!(matches!(WitnessPolicy::new(&registry,wkeys,&"0".repeat(64)),Err("TRUST_PIN_MISMATCH")));
+ let p=WitnessPolicy::new(&registry,wkeys,&wt).unwrap();let a=genesis(&p).unwrap();
+ let r=observe_epoch_recovery(&root,&identity,keys,&trust,b"",&g,&t,&pin).unwrap();
+ let mut proposal=prepare(&p,b"",&a,&r,&recovery_seal(&r),&root,&identity,keys,&trust,b"",&g,&t,&pin).unwrap();
+ let auth=|bytes:&[u8],anchor:&Anchor,r:&Record|authorize(&p,bytes,anchor,r,&root,&identity,keys,&trust,b"",&g,&t,&pin);
+ assert_eq!(auth(b"",&a,&proposal),Err("SIGNATURE_WIRE"));
+ proposal.signatures=std::array::from_fn(|j|hex::encode(wk[j].sign(&message(&proposal,ROLES[j])).to_bytes()));
+ let mut bad=proposal.clone();bad.signatures.swap(0,1);assert_eq!(auth(b"",&a,&bad),Err("SIGNATURE_INVALID"));
+ let (first,b)=auth(b"",&a,&proposal).unwrap();
+ assert_eq!(replay(&p,&first,&b),Ok(b.clone()));
+ assert_eq!(auth(&first,&b,&proposal),Err("DUPLICATE_OBSERVATION"));
+ assert_eq!(replay(&p,b"",&b),Err("ANCHOR_MISMATCH"));
+ let mut changed:Record=serde_json::from_slice(&first).unwrap();changed.signatures.swap(0,1);changed.head=record_head(&changed);
+ let mut wire=serde_json::to_vec(&changed).unwrap();wire.push(10);
+ assert_eq!(replay(&p,&wire,&Anchor{count:1,head:changed.head}),Err("SIGNATURE_INVALID"));
+ fs::write(&jp,encode_transition(&t).unwrap()).unwrap();
+ assert_eq!(auth(b"",&a,&proposal),Err("OBSERVATION_MISMATCH"));
+ let r2=observe_epoch_recovery(&root,&identity,keys,&trust,b"",&g,&t,&pin).unwrap();
+ let mut successor=prepare(&p,&first,&b,&r2,&recovery_seal(&r2),&root,&identity,keys,&trust,b"",&g,&t,&pin).unwrap();
+ successor.signatures=std::array::from_fn(|j|hex::encode(wk[j].sign(&message(&successor,ROLES[j])).to_bytes()));
+ let (second,c)=auth(&first,&b,&successor).unwrap();let mut all=first.clone();all.extend(second);
+ assert_eq!(replay(&p,&first,&c),Err("ANCHOR_MISMATCH"));
+ fs::remove_dir_all(root).unwrap();assert_eq!(replay(&p,&all,&c),Ok(c));
+}

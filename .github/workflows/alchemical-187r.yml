@@ -1,0 +1,17 @@
+name: ALCHEMICAL-187R external epoch interruption
+on:
+  push:
+    paths:
+      - 'alchemical-187r/**'
+      - '.github/workflows/alchemical-187r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.85.1 --profile minimal
+      - run: cargo +1.85.1 test --manifest-path alchemical-187r/Cargo.toml -- --nocapture --test-threads=1

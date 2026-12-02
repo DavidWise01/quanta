@@ -1,0 +1,31 @@
+use alchemical_198r::*;
+use ed25519_dalek::{SigningKey,Signer};
+use std::fs;
+#[test]fn genesis_and_orphans(){
+ let registry="a".repeat(64);
+ let sk=[21,22,23].map(|x|SigningKey::from_bytes(&[x;32]));
+ let keys=sk.each_ref().map(|k|k.verifying_key().to_bytes());
+ let p=WitnessPolicy::new(&registry,keys,&trust_pin(&registry,keys)).unwrap();
+ let g=genesis(&p).unwrap();
+ let signer=SigningKey::from_bytes(&[31;32]);let key=signer.verifying_key().to_bytes();let trust=custodian_pin(key);let c=Custodian::new(key,&trust).unwrap();
+ let root=std::env::temp_dir().join(format!("neon198-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+ fs::create_dir(&root).unwrap();let custody=root.join("custody");let archive=root.join("archive");fs::create_dir(&custody).unwrap();fs::create_dir(&archive).unwrap();fs::write(custody.join("registry.jsonl"),b"").unwrap();
+ let m=observe_inventory(&custody,&registry).unwrap();let a=observe_archive(&archive,&c,&registry).unwrap();
+ let r=verify_correspondence(&p,&g,&custody,&archive,&c,&m,&a).unwrap();assert_eq!(r.count,0);assert_eq!(r.authority,"HOLD");assert!(!r.mutation_authorized);
+ let publication=Publication{registry:registry.clone(),challenge:"b".repeat(64),registry_before:g.clone(),registry_after:Anchor{count:1,head:"c".repeat(64)},inventory_before:m.clone(),inventory_after:InventoryAnchor{registry:registry.clone(),count:1,head:"d".repeat(64)}};
+ let ack=Acknowledgment{publication:publication.clone(),trust:trust.clone(),signature:hex::encode(signer.sign(&acknowledgment_message(&publication,&trust)).to_bytes())};
+ let mut wire=serde_json::to_vec(&ack).unwrap();wire.push(10);
+ let ap=archive.join(format!("{}.ack.json",publication_slot(&publication).unwrap()));fs::write(&ap,&wire).unwrap();
+ let a1=observe_archive(&archive,&c,&registry).unwrap();
+ assert_eq!(verify_correspondence(&p,&g,&custody,&archive,&c,&m,&a),Err("ARCHIVE_ANCHOR_MISMATCH"));
+ assert_eq!(verify_correspondence(&p,&g,&custody,&archive,&c,&m,&a1),Err("CORRESPONDENCE_COUNT"));
+ assert_eq!(fs::read(&ap).unwrap(),wire);fs::remove_file(&ap).unwrap();
+ let marker=Marker{registry:registry.clone(),nonce:"1".repeat(64),challenge:publication.challenge,before:g.clone(),after:publication.registry_after,row_sha256:"e".repeat(64),authority:"HOLD".into()};
+ let mut mw=serde_json::to_vec(&marker).unwrap();mw.push(10);let mp=custody.join(format!("{}.consumed",marker.nonce));fs::write(&mp,&mw).unwrap();
+ let m1=observe_inventory(&custody,&registry).unwrap();
+ assert_eq!(verify_correspondence(&p,&g,&custody,&archive,&c,&m,&a),Err("INVENTORY_ANCHOR_MISMATCH"));
+ assert_eq!(verify_correspondence(&p,&g,&custody,&archive,&c,&m1,&a),Err("CORRESPONDENCE_COUNT"));
+ assert_eq!(fs::read(&mp).unwrap(),mw);fs::remove_file(mp).unwrap();
+ assert_eq!(verify_correspondence(&p,&g,&custody,&archive,&c,&m,&a),Ok(r));
+ fs::remove_dir_all(root).unwrap();
+}

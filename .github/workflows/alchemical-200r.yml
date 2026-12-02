@@ -1,0 +1,15 @@
+name: ALCHEMICAL-200R sealed correspondence
+on:
+  push:
+    paths:
+      - 'alchemical-200r/**'
+      - '.github/workflows/alchemical-200r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-200r/Cargo.toml -- --test-threads=1

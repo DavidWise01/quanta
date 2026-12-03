@@ -1,0 +1,31 @@
+name: ALCHEMICAL-233R diagnostic proof index
+on:
+  push:
+    paths:
+      - 'alchemical-233r/**'
+      - '.github/workflows/alchemical-233r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15769898446/zip -o "$RUNNER_TEMP/232.zip"
+          echo 'f9ef1254807be5712fefdf15f6055c82534873b1abe83770dbbf63fd43d48e85  '"$RUNNER_TEMP/232.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/232.zip" ledger231.json > "$RUNNER_TEMP/ledger231.json"
+          unzip -p "$RUNNER_TEMP/232.zip" ledger232.json > "$RUNNER_TEMP/ledger232.json"
+          cmp "$RUNNER_TEMP/ledger231.json" "$RUNNER_TEMP/ledger232.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo run --release --manifest-path alchemical-233r/Cargo.toml -- "$RUNNER_TEMP/ledger232.json" "$RUNNER_TEMP/index233.json"
+      - run: python alchemical-233r/verify.py "$RUNNER_TEMP/ledger232.json" "$RUNNER_TEMP/index233.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-233r-diagnostic-index
+          path: ${{ runner.temp }}/index233.json

@@ -1,0 +1,29 @@
+name: ALCHEMICAL-224R native ledger parity
+on:
+  push:
+    paths:
+      - 'alchemical-224r/**'
+      - '.github/workflows/alchemical-224r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for pair in '15722303127 alchemical-219r-frozen-corpus.zip' '15731721231 matrix221.zip' '15730588143 matrix222.zip' '15734481980 ledger223.zip'; do
+            read -r id name <<< "$pair"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$name"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo run --release --manifest-path alchemical-224r/Cargo.toml -- "$RUNNER_TEMP" "$RUNNER_TEMP/ledger224.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-224r-native-ledger
+          path: ${{ runner.temp }}/ledger224.json

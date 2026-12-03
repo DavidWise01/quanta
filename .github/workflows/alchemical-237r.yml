@@ -1,0 +1,42 @@
+name: ALCHEMICAL-237R portable interruption restitution
+on:
+  push:
+    paths:
+      - 'alchemical-237r/**'
+      - '.github/workflows/alchemical-237r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for pair in '15774485520 234 aef485464eab91983130f395791a7e76c22cbf7182ccf4b12a460968f18c75cb' '15780145664 236 f6d000fb39595a7979872894a6c7655eaa7edc78b1fd3cecccfc46e45c0a528e'; do
+            read -r id n pin <<< "$pair"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$n.zip"
+            echo "$pin  $RUNNER_TEMP/$n.zip" | sha256sum -c -
+            mkdir "$RUNNER_TEMP/$n"
+            unzip -q "$RUNNER_TEMP/$n.zip" -d "$RUNNER_TEMP/$n"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          cargo run --release --manifest-path alchemical-237r/Cargo.toml -- "$RUNNER_TEMP/234" "$RUNNER_TEMP/236" > "$RUNNER_TEMP/rust237.txt"
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install cryptography==44.0.3
+          "$RUNNER_TEMP/venv/bin/python" alchemical-237r/verify.py "$RUNNER_TEMP/234" "$RUNNER_TEMP/236" > "$RUNNER_TEMP/python237.txt"
+          cmp "$RUNNER_TEMP/rust237.txt" "$RUNNER_TEMP/python237.txt"
+          test "$(wc -l < "$RUNNER_TEMP/rust237.txt")" -eq 8128
+          sha256sum "$RUNNER_TEMP/rust237.txt"
+          echo 'PASS: 8128 paired classifications; 16256 decisions; HOLD'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-237r-restitution
+          path: |
+            ${{ runner.temp }}/rust237.txt
+            ${{ runner.temp }}/python237.txt

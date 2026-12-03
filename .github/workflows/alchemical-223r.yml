@@ -1,0 +1,30 @@
+name: ALCHEMICAL-223R original report reconciliation
+on:
+  push:
+    paths:
+      - 'alchemical-223r/**'
+      - '.github/workflows/alchemical-223r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for pair in '15722303127 alchemical-219r-frozen-corpus.zip' '15731721231 matrix221.zip' '15730588143 matrix222.zip'; do
+            read -r id name <<< "$pair"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$name"
+          done
+          python alchemical-223r/reconcile.py "$RUNNER_TEMP" "$RUNNER_TEMP/ledger223.json"
+          echo '12b71cac2ffe3bd3b03605e7fe22b6a9d66b9ce5462e36ac9afaceed60741b5f  '"$RUNNER_TEMP/ledger223.json" | sha256sum -c -
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-223r-unified-ledger
+          path: ${{ runner.temp }}/ledger223.json

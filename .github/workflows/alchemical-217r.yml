@@ -1,0 +1,16 @@
+name: ALCHEMICAL-217R portable receipt archive
+on:
+  push:
+    paths:
+      - 'alchemical-217r/**'
+      - '.github/workflows/alchemical-217r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-217r/Cargo.toml -- --nocapture --test-threads=1

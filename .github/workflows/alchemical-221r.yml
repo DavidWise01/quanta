@@ -1,0 +1,31 @@
+name: ALCHEMICAL-221R exhaustive mutation parity
+on:
+  push:
+    paths:
+      - 'alchemical-221r/**'
+      - '.github/workflows/alchemical-221r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl --fail --location --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15722303127/zip -o "$RUNNER_TEMP/219.zip"
+          echo 'ab6c40e2bb6697a2dc7abf3d59467d3b3913fba360dace3f2bd047d225ba1e9b  '"$RUNNER_TEMP/219.zip" | sha256sum -c -
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo build --release --manifest-path alchemical-220r/Cargo.toml
+      - run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install cryptography==44.0.3
+          "$RUNNER_TEMP/venv/bin/python" alchemical-221r/matrix.py "$RUNNER_TEMP/219.zip" alchemical-220r/target/release/alchemical-220r alchemical-219r/verify.py "$RUNNER_TEMP/matrix221.json"
+          sha256sum "$RUNNER_TEMP/matrix221.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-221r-mutation-matrix
+          path: ${{ runner.temp }}/matrix221.json

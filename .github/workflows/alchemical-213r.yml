@@ -1,0 +1,16 @@
+name: ALCHEMICAL-213R signed checkpoints
+on:
+  push:
+    paths:
+      - 'alchemical-213r/**'
+      - '.github/workflows/alchemical-213r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-213r/Cargo.toml -- --nocapture --test-threads=1

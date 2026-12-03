@@ -1,0 +1,25 @@
+name: ALCHEMICAL-220R original corpus parity
+on:
+  push:
+    paths:
+      - 'alchemical-220r/**'
+      - '.github/workflows/alchemical-220r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl --fail --location --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15722303127/zip -o "$RUNNER_TEMP/219.zip"
+          echo 'ab6c40e2bb6697a2dc7abf3d59467d3b3913fba360dace3f2bd047d225ba1e9b  '"$RUNNER_TEMP/219.zip" | sha256sum -c -
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo build --release --manifest-path alchemical-220r/Cargo.toml
+      - run: |
+          python -m pip install cryptography==44.0.3
+          python alchemical-220r/parity.py "$RUNNER_TEMP/219.zip" alchemical-220r/target/release/alchemical-220r alchemical-219r/verify.py

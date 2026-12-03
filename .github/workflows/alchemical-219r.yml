@@ -1,0 +1,30 @@
+name: ALCHEMICAL-219R frozen restitution
+on:
+  push:
+    paths:
+      - 'alchemical-219r/**'
+      - '.github/workflows/alchemical-219r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          NEON219_EXPORT="$RUNNER_TEMP/frozen219" cargo test --manifest-path alchemical-219r/Cargo.toml -- --nocapture --test-threads=1 | tee "$RUNNER_TEMP/219.log"
+      - run: |
+          python -m pip install cryptography==44.0.3
+          pin=$(sed -n 's/^FROZEN_MANIFEST_SHA256=//p' "$RUNNER_TEMP/219.log")
+          test ${#pin} -eq 64
+          python alchemical-219r/verify.py "$RUNNER_TEMP/frozen219" "$pin"
+          printf '%s\n' "$pin" > "$RUNNER_TEMP/219-manifest.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-219r-frozen-corpus
+          path: |
+            ${{ runner.temp }}/frozen219
+            ${{ runner.temp }}/219-manifest.sha256

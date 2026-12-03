@@ -1,0 +1,35 @@
+name: ALCHEMICAL-232R native custody ledger parity
+on:
+  push:
+    paths:
+      - 'alchemical-232r/**'
+      - '.github/workflows/alchemical-232r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for pair in '15745204482 interruption228.zip' '15753838214 matrix230.zip'; do
+            read -r id name <<< "$pair"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$name"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          python alchemical-231r/freeze.py "$RUNNER_TEMP/interruption228.zip" "$RUNNER_TEMP/matrix230.zip" 4ed005065a109223fedbdfb5ec7e3747282b4c0b630361b9a373016d3f5c2f34 "$RUNNER_TEMP/ledger231.json"
+          cargo run --release --manifest-path alchemical-232r/Cargo.toml -- "$RUNNER_TEMP/interruption228.zip" "$RUNNER_TEMP/matrix230.zip" "$RUNNER_TEMP/ledger232.json"
+          cmp "$RUNNER_TEMP/ledger231.json" "$RUNNER_TEMP/ledger232.json"
+          echo '3ac61a55e345b0fb03c9d8cbaeb9c97f37520b5ad8855e80da467ed6117eeab8  '"$RUNNER_TEMP/ledger232.json" | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-232r-native-ledger
+          path: |
+            ${{ runner.temp }}/ledger231.json
+            ${{ runner.temp }}/ledger232.json

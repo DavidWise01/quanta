@@ -1,0 +1,30 @@
+name: ALCHEMICAL-236R interrupted diagnostic custody
+on:
+  push:
+    paths:
+      - 'alchemical-236r/**'
+      - '.github/workflows/alchemical-236r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15774485520/zip -o "$RUNNER_TEMP/234.zip"
+          echo 'aef485464eab91983130f395791a7e76c22cbf7182ccf4b12a460968f18c75cb  '"$RUNNER_TEMP/234.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/frontier"
+          unzip -q "$RUNNER_TEMP/234.zip" -d "$RUNNER_TEMP/frontier"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo run --release --manifest-path alchemical-236r/Cargo.toml -- "$RUNNER_TEMP/frontier" "$RUNNER_TEMP/interrupted236" "$RUNNER_TEMP/report236.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-236r-interruption-evidence
+          path: |
+            ${{ runner.temp }}/report236.json
+            ${{ runner.temp }}/interrupted236

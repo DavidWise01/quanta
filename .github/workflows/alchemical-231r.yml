@@ -1,0 +1,36 @@
+name: ALCHEMICAL-231R conditional custody freeze
+on:
+  workflow_run:
+    workflows: ["ALCHEMICAL-230R portable interruption restitution"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          run=47155481927
+          api=https://api.github.com/repos/DavidWise01/quanta
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$run" > "$RUNNER_TEMP/run.json"
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="f759ecd5aa2a4c5c9b7cc1f583ba9b1623a5badb"' "$RUNNER_TEMP/run.json"
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$run/artifacts" > "$RUNNER_TEMP/artifacts.json"
+          jq -e '[.artifacts[]|select(.name=="alchemical-230r-adversarial-matrix" and .expired==false)]|length==1' "$RUNNER_TEMP/artifacts.json"
+          id=$(jq -r '.artifacts[]|select(.name=="alchemical-230r-adversarial-matrix" and .expired==false)|.id' "$RUNNER_TEMP/artifacts.json")
+          pin=$(jq -r '.artifacts[]|select(.name=="alchemical-230r-adversarial-matrix" and .expired==false)|.digest|sub("^sha256:";"")' "$RUNNER_TEMP/artifacts.json")
+          [[ "$pin" =~ ^[0-9a-f]{64}$ ]]
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/230.zip"
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/15745204482/zip" -o "$RUNNER_TEMP/228.zip"
+          python alchemical-231r/freeze.py "$RUNNER_TEMP/228.zip" "$RUNNER_TEMP/230.zip" "$pin" "$RUNNER_TEMP/ledger231.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-231r-frozen-ledger
+          path: ${{ runner.temp }}/ledger231.json

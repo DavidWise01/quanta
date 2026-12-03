@@ -1,0 +1,16 @@
+name: ALCHEMICAL-216R portable interruption evidence
+on:
+  push:
+    paths:
+      - 'alchemical-216r/**'
+      - '.github/workflows/alchemical-216r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-216r/Cargo.toml -- --nocapture --test-threads=1

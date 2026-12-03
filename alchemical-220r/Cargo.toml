@@ -1,0 +1,9 @@
+[package]
+name="alchemical-220r"
+version="0.1.0"
+edition="2021"
+[dependencies]
+serde_json="=1.0.140"
+sha2="=0.10.8"
+hex="=0.4.3"
+ed25519-dalek="=2.1.1"

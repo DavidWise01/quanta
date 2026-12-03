@@ -1,0 +1,32 @@
+name: ALCHEMICAL-226R persistent Merkle succession
+on:
+  push:
+    paths:
+      - 'alchemical-226r/**'
+      - '.github/workflows/alchemical-226r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for pair in '15734092887 224 f0cd574e0222154495ecf3579464fbc9994440930ea14d55f8f72bbec689b556 ledger224.json' '15737861592 225 acbf6fa4901365e3e222cdc37ded5011543b0af64e662f9be2dd9f32a5752916 index225.json'; do
+            read -r id n pin name <<< "$pair"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$n.zip"
+            echo "$pin  $RUNNER_TEMP/$n.zip" | sha256sum -c -
+            unzip -p "$RUNNER_TEMP/$n.zip" "$name" > "$RUNNER_TEMP/$name"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo run --release --manifest-path alchemical-226r/Cargo.toml -- "$RUNNER_TEMP/ledger224.json" "$RUNNER_TEMP/index225.json" "$RUNNER_TEMP/succession226"
+      - run: python alchemical-226r/verify.py "$RUNNER_TEMP/succession226"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-226r-succession
+          path: ${{ runner.temp }}/succession226

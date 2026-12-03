@@ -1,0 +1,16 @@
+name: ALCHEMICAL-210R persistent permit consumption
+on:
+  push:
+    paths:
+      - 'alchemical-210r/**'
+      - '.github/workflows/alchemical-210r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path alchemical-210r/Cargo.toml -- --nocapture --test-threads=1

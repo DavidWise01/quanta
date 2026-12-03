@@ -1,0 +1,37 @@
+name: ALCHEMICAL-235R anchored diagnostic recovery
+on:
+  push:
+    paths:
+      - 'alchemical-235r/**'
+      - '.github/workflows/alchemical-235r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15774485520/zip -o "$RUNNER_TEMP/234.zip"
+          echo 'aef485464eab91983130f395791a7e76c22cbf7182ccf4b12a460968f18c75cb  '"$RUNNER_TEMP/234.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/frontier"
+          unzip -q "$RUNNER_TEMP/234.zip" -d "$RUNNER_TEMP/frontier"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo build --release --manifest-path alchemical-235r/Cargo.toml
+      - run: |
+          set -euo pipefail
+          exe=alchemical-235r/target/release/alchemical-235r
+          "$exe" "$RUNNER_TEMP/frontier" qualify | tee "$RUNNER_TEMP/recovery235.txt"
+          "$exe" "$RUNNER_TEMP/frontier" verify | tee -a "$RUNNER_TEMP/recovery235.txt"
+          "$exe" "$RUNNER_TEMP/frontier" verify | tee -a "$RUNNER_TEMP/recovery235.txt"
+          python alchemical-234r/verify.py "$RUNNER_TEMP/frontier" | tee -a "$RUNNER_TEMP/recovery235.txt"
+          echo 'aef485464eab91983130f395791a7e76c22cbf7182ccf4b12a460968f18c75cb  '"$RUNNER_TEMP/234.zip" | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-235r-recovery-report
+          path: ${{ runner.temp }}/recovery235.txt

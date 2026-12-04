@@ -1,0 +1,26 @@
+name: ALCHEMICAL-239R frozen sharded diagnostic ledger
+on:
+  workflow_run:
+    workflows: ["ALCHEMICAL-238R portable interruption restitution"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freeze:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.id == 47235990869 && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python alchemical-239r/acquire.py "$RUNNER_TEMP/acquisition239"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python alchemical-239r/freeze.py "$RUNNER_TEMP/acquisition239" "$RUNNER_TEMP/ledger239.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-239r-frozen-sharded-ledger
+          path: |
+            ${{ runner.temp }}/ledger239.json
+            ${{ runner.temp }}/acquisition239/acquisition.json

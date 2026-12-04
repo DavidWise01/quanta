@@ -1,0 +1,1317 @@
+<!doctype html><meta charset="utf-8"><title>H470 bounded fallback</title><style>body{background:#080510;color:#ddd;font:16px monospace;max-width:850px;margin:auto;padding:24px}a,h1{color:#c4b5fd}svg{width:100%;max-height:400px}pre{white-space:pre-wrap}</style><a href="rqt-961.html">H469</a><h1>H470 · Bounded primary and fallback</h1><svg viewBox="0 0 340 350"><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(0 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(3.75 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(7.5 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(11.25 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(15 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(18.75 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(22.5 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(26.25 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(30 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(33.75 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(37.5 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(41.25 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(45 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(48.75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(52.5 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(56.25 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(60 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(63.75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(67.5 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(71.25 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(78.75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(82.5 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(86.25 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(90 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(93.75 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(97.5 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(101.25 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(105 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(108.75 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(112.5 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(116.25 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(120 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(123.75 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(127.5 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(131.25 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(135 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(138.75 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(142.5 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(146.25 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(150 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(153.75 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(157.5 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(161.25 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(165 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(168.75 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(172.5 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(176.25 170 175)" stroke="#34d399" opacity=".18" fill="none"/><circle cx="170" cy="175" r="146" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="129" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="112" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="95" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="78" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="61" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="44" stroke="#a78bfa" opacity=".35" fill="none"/><path d="M170 60 L75 175 L170 290 L265 175 Z" stroke="#c084fc" fill="none" stroke-width="3"/><circle cx="170" cy="175" r="65" fill="#100919" stroke="#fbbf24"/><text x="170" y="175" text-anchor="middle" fill="#fde68a" font-size="22">1 → 2</text><text x="170" y="195" text-anchor="middle" fill="#86efac" font-size="12">BOUNDED FALLBACK</text></svg><p>25884 exact checks. Root XIX OPEN. Single-run timing observations.</p><a href="rqt-962-verifier.js">Verifier</a><pre>{
+  "checks": 25884,
+  "results": [
+    {
+      "prime": "5111181102229",
+      "cases": [
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 4
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 56
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 64
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 66
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 54
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 61
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 3
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 64
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 55
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 57
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 52
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 58
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 22
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 35
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 33
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 34
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 34
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 42
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 17
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 79
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 73
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 53
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 47
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 57
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 22
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 62
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 53
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 52
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 48
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 56
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 48
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 76
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 67
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 67
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 63
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 73
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 35
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 75
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 61
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 76
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 59
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 67
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 10
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 35
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 36
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 33
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 27
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 34
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 13
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 39
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 50
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 40
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 33
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 37
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 32
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 60
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 64
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 64
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 59
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 65
+        }
+      ],
+      "midpoint": "both reject"
+    },
+    {
+      "prime": "1948182506366022518957625652621",
+      "cases": [
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 5
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 93
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 92
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 93
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 83
+        },
+        {
+          "e": 0,
+          "s": 251,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 87
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 3
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 95
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 85
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 84
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 84
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 86
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 38
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 66
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 70
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 66
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 59
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 73
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 18
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 85
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 85
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 106
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 85
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 94
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "none",
+          "calls": [
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 47
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "null",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 109
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "throw",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 114
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "tamper",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 102
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "both",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": false,
+          "ms": 103
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "fault": "witness",
+          "calls": [
+            "gao",
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 113
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 100
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 126
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 128
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 127
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 122
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 132
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 61
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 124
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 127
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 131
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 118
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 128
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 22
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 69
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 74
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 73
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 58
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 72
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 26
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 72
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 68
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 70
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 70
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 74
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "none",
+          "calls": [
+            "syndrome"
+          ],
+          "admitted": true,
+          "ms": 57
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "null",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 122
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "throw",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 112
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "tamper",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 127
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "both",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": false,
+          "ms": 122
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "fault": "witness",
+          "calls": [
+            "syndrome",
+            "gao"
+          ],
+          "admitted": true,
+          "ms": 150
+        }
+      ],
+      "midpoint": "both reject"
+    }
+  ]
+}</pre><p>.dlw</p>

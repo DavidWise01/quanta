@@ -21,7 +21,7 @@ jobs:
           curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15808535067/zip -o "$RUNNER_TEMP/243.zip"
           echo '17859e0e701b6eeb8ce9b50e9b6c05296c69886ac3d52de72b8651e7ea8a9be4  '"$RUNNER_TEMP/243.zip" | sha256sum -c -
           python alchemical-243r/acquire.py "$RUNNER_TEMP/242.zip" "$RUNNER_TEMP/acquired244"
-          unzip -p "$RUNNER_TEMP/243.zip" anchors.txt > "$RUNNER_TEMP/anchors243.txt"
+          python -c 'import sys,zipfile,pathlib; z=zipfile.ZipFile(sys.argv[1]); assert set(z.namelist())=={"recovery243.txt","recovery/anchors.txt"}; assert len(z.infolist())==2; pathlib.Path(sys.argv[2]).write_bytes(z.read("recovery/anchors.txt"))' "$RUNNER_TEMP/243.zip" "$RUNNER_TEMP/anchors243.txt"
           cmp "$RUNNER_TEMP/anchors243.txt" "$RUNNER_TEMP/acquired244/anchors.txt"
         env:
           GH_TOKEN: ${{ github.token }}

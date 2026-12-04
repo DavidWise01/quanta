@@ -1,0 +1,50 @@
+name: ALCHEMICAL-241R fifteen-level diagnostic index
+on:
+  workflow_run:
+    workflows: ["ALCHEMICAL-240R native sharded ledger parity"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      parity_run:
+        description: Original successful 240R workflow run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  index:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          [[ "$PARITY_RUN" =~ ^[0-9]+$ ]]
+          api=https://api.github.com/repos/DavidWise01/quanta
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$PARITY_RUN" > "$RUNNER_TEMP/run.json"
+          jq -e '.status=="completed" and .conclusion=="success" and .name=="ALCHEMICAL-240R native sharded ledger parity"' "$RUNNER_TEMP/run.json"
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$PARITY_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          jq -e '[.artifacts[]|select(.name=="alchemical-240r-native-ledger" and .expired==false)]|length==1' "$RUNNER_TEMP/artifacts.json"
+          id=$(jq -r '.artifacts[]|select(.name=="alchemical-240r-native-ledger" and .expired==false)|.id' "$RUNNER_TEMP/artifacts.json")
+          pin=$(jq -r '.artifacts[]|select(.name=="alchemical-240r-native-ledger" and .expired==false)|.digest|sub("^sha256:";"")' "$RUNNER_TEMP/artifacts.json")
+          [[ "$pin" =~ ^[0-9a-f]{64}$ ]]
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/parity.zip"
+          echo "$pin  $RUNNER_TEMP/parity.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/parity.zip" ledger239.json > "$RUNNER_TEMP/ledger239.json"
+          unzip -p "$RUNNER_TEMP/parity.zip" ledger240.json > "$RUNNER_TEMP/ledger240.json"
+          cmp "$RUNNER_TEMP/ledger239.json" "$RUNNER_TEMP/ledger240.json"
+          sha256sum "$RUNNER_TEMP/ledger240.json" | cut -d ' ' -f 1 > "$RUNNER_TEMP/ledger.pin"
+          jq -n --arg run "$PARITY_RUN" --arg artifact "$id" --arg zip "$pin" --arg ledger "$(cat "$RUNNER_TEMP/ledger.pin")" '{run_id:$run,artifact_id:$artifact,zip_sha256:$zip,ledger_sha256:$ledger}' > "$RUNNER_TEMP/acquisition241.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARITY_RUN: ${{ github.event.workflow_run.id || inputs.parity_run }}
+      - run: cargo run --release --manifest-path alchemical-241r/Cargo.toml -- "$RUNNER_TEMP/ledger240.json" "$RUNNER_TEMP/index241.json" "$(cat "$RUNNER_TEMP/ledger.pin")"
+      - run: python alchemical-241r/verify.py "$RUNNER_TEMP/ledger240.json" "$RUNNER_TEMP/index241.json" "$(cat "$RUNNER_TEMP/ledger.pin")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-241r-diagnostic-index
+          path: |
+            ${{ runner.temp }}/index241.json
+            ${{ runner.temp }}/acquisition241.json

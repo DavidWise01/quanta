@@ -1,0 +1,55 @@
+name: ALCHEMICAL-238R portable interruption restitution
+on:
+  push:
+    paths:
+      - 'alchemical-238r/**'
+      - '.github/workflows/alchemical-238r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for pair in '15774485520 234 aef485464eab91983130f395791a7e76c22cbf7182ccf4b12a460968f18c75cb' '15780145664 236 f6d000fb39595a7979872894a6c7655eaa7edc78b1fd3cecccfc46e45c0a528e'; do
+            read -r id n pin <<< "$pair"
+            curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/$n.zip"
+            echo "$pin  $RUNNER_TEMP/$n.zip" | sha256sum -c -
+            mkdir "$RUNNER_TEMP/$n"
+            unzip -q "$RUNNER_TEMP/$n.zip" -d "$RUNNER_TEMP/$n"
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          cargo build --release --manifest-path alchemical-237r/Cargo.toml
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install cryptography==44.0.3
+          "$RUNNER_TEMP/venv/bin/python" alchemical-238r/matrix.py "$RUNNER_TEMP/234" "$RUNNER_TEMP/236" alchemical-237r/target/release/alchemical-237r alchemical-237r/verify.py "$RUNNER_TEMP/shard-${{ matrix.shard }}.json" "${{ matrix.shard }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: custody-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
+  merge:
+    needs: qualification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: custody-shard-*
+          path: shards
+      - run: python alchemical-238r/merge.py shards matrix238.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-238r-adversarial-matrix
+          path: matrix238.json

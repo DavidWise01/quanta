@@ -1,0 +1,53 @@
+name: ALCHEMICAL-243R anchored terminal recovery
+on:
+  workflow_run:
+    workflows: ["ALCHEMICAL-242R terminal diagnostic frontier"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      succession_run:
+        description: Original successful 242R workflow run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recovery:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          [[ "$SUCCESSION_RUN" =~ ^[0-9]+$ ]]
+          api=https://api.github.com/repos/DavidWise01/quanta
+          get() { curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "$api/$1"; }
+          get "actions/runs/$SUCCESSION_RUN" | jq -e '.status=="completed" and .conclusion=="success" and .name=="ALCHEMICAL-242R terminal diagnostic frontier"'
+          get "actions/runs/$SUCCESSION_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          jq -e '[.artifacts[]|select(.name=="alchemical-242r-terminal-frontier" and .expired==false)]|length==1' "$RUNNER_TEMP/artifacts.json"
+          id=$(jq -r '.artifacts[]|select(.name=="alchemical-242r-terminal-frontier" and .expired==false)|.id' "$RUNNER_TEMP/artifacts.json")
+          pin=$(jq -r '.artifacts[]|select(.name=="alchemical-242r-terminal-frontier" and .expired==false)|.digest|sub("^sha256:";"")' "$RUNNER_TEMP/artifacts.json")
+          [[ "$pin" =~ ^[0-9a-f]{64}$ ]]
+          get "actions/artifacts/$id/zip" > "$RUNNER_TEMP/242.zip"
+          echo "$pin  $RUNNER_TEMP/242.zip" | sha256sum -c -
+          python alchemical-243r/acquire.py "$RUNNER_TEMP/242.zip" "$RUNNER_TEMP/recovery"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUCCESSION_RUN: ${{ github.event.workflow_run.id || inputs.succession_run }}
+      - run: cargo build --release --manifest-path alchemical-243r/Cargo.toml
+      - run: |
+          set -euo pipefail
+          read -r ledger initial terminal head < "$RUNNER_TEMP/recovery/anchors.txt"
+          exe=alchemical-243r/target/release/alchemical-243r
+          "$exe" "$RUNNER_TEMP/recovery/receipts" qualify "$ledger" "$initial" "$terminal" "$head" | tee "$RUNNER_TEMP/recovery243.txt"
+          "$exe" "$RUNNER_TEMP/recovery/receipts" verify "$ledger" "$initial" "$terminal" "$head" | tee -a "$RUNNER_TEMP/recovery243.txt"
+          "$exe" "$RUNNER_TEMP/recovery/receipts" verify "$ledger" "$initial" "$terminal" "$head" | tee -a "$RUNNER_TEMP/recovery243.txt"
+          python alchemical-242r/verify.py "$RUNNER_TEMP/recovery/receipts" "$ledger" "$initial" | tee -a "$RUNNER_TEMP/recovery243.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-243r-anchored-recovery
+          path: |
+            ${{ runner.temp }}/recovery243.txt
+            ${{ runner.temp }}/recovery/anchors.txt

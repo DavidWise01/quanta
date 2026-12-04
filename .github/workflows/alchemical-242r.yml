@@ -1,0 +1,69 @@
+name: ALCHEMICAL-242R terminal diagnostic frontier
+on:
+  workflow_run:
+    workflows: ["ALCHEMICAL-241R fifteen-level diagnostic index"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      index_run:
+        description: Original successful 241R workflow run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  succession:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          [[ "$INDEX_RUN" =~ ^[0-9]+$ ]]
+          api=https://api.github.com/repos/DavidWise01/quanta
+          get() { curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "$api/$1"; }
+          get "actions/runs/$INDEX_RUN" > "$RUNNER_TEMP/run.json"
+          jq -e '.status=="completed" and .conclusion=="success" and .name=="ALCHEMICAL-241R fifteen-level diagnostic index"' "$RUNNER_TEMP/run.json"
+          get "actions/runs/$INDEX_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          jq -e '[.artifacts[]|select(.name=="alchemical-241r-diagnostic-index" and .expired==false)]|length==1' "$RUNNER_TEMP/artifacts.json"
+          id=$(jq -r '.artifacts[]|select(.name=="alchemical-241r-diagnostic-index" and .expired==false)|.id' "$RUNNER_TEMP/artifacts.json")
+          pin=$(jq -r '.artifacts[]|select(.name=="alchemical-241r-diagnostic-index" and .expired==false)|.digest|sub("^sha256:";"")' "$RUNNER_TEMP/artifacts.json")
+          [[ "$pin" =~ ^[0-9a-f]{64}$ ]]
+          get "actions/artifacts/$id/zip" > "$RUNNER_TEMP/index.zip"
+          echo "$pin  $RUNNER_TEMP/index.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/index.zip" index241.json > "$RUNNER_TEMP/index241.json"
+          unzip -p "$RUNNER_TEMP/index.zip" acquisition241.json > "$RUNNER_TEMP/acquisition241.json"
+          parity=$(jq -r .run_id "$RUNNER_TEMP/acquisition241.json")
+          aid=$(jq -r .artifact_id "$RUNNER_TEMP/acquisition241.json")
+          apin=$(jq -r .zip_sha256 "$RUNNER_TEMP/acquisition241.json")
+          ledger=$(jq -r .ledger_sha256 "$RUNNER_TEMP/acquisition241.json")
+          [[ "$parity" =~ ^[0-9]+$ && "$aid" =~ ^[0-9]+$ && "$apin" =~ ^[0-9a-f]{64}$ && "$ledger" =~ ^[0-9a-f]{64}$ ]]
+          get "actions/runs/$parity" | jq -e '.status=="completed" and .conclusion=="success" and .name=="ALCHEMICAL-240R native sharded ledger parity"'
+          get "actions/runs/$parity/artifacts?per_page=100" | jq -e --arg id "$aid" --arg pin "sha256:$apin" '[.artifacts[]|select((.id|tostring)==$id and .digest==$pin and .name=="alchemical-240r-native-ledger" and .expired==false)]|length==1'
+          get "actions/artifacts/$aid/zip" > "$RUNNER_TEMP/parity.zip"
+          echo "$apin  $RUNNER_TEMP/parity.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/parity.zip" ledger240.json > "$RUNNER_TEMP/ledger240.json"
+          unzip -p "$RUNNER_TEMP/parity.zip" ledger239.json > "$RUNNER_TEMP/ledger239.json"
+          cmp "$RUNNER_TEMP/ledger239.json" "$RUNNER_TEMP/ledger240.json"
+          echo "$ledger  $RUNNER_TEMP/ledger240.json" | sha256sum -c -
+          root=$(jq -r .root "$RUNNER_TEMP/index241.json")
+          [[ "$root" =~ ^[0-9a-f]{64}$ ]]
+          python alchemical-241r/verify.py "$RUNNER_TEMP/ledger240.json" "$RUNNER_TEMP/index241.json" "$ledger"
+          printf '%s\n' "$ledger" > "$RUNNER_TEMP/ledger.pin"
+          printf '%s\n' "$root" > "$RUNNER_TEMP/root.pin"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_RUN: ${{ github.event.workflow_run.id || inputs.index_run }}
+      - run: |
+          set -euo pipefail
+          cargo run --release --manifest-path alchemical-242r/Cargo.toml -- "$RUNNER_TEMP/ledger240.json" "$RUNNER_TEMP/index241.json" "$RUNNER_TEMP/succession242" "$(cat "$RUNNER_TEMP/ledger.pin")" "$(cat "$RUNNER_TEMP/root.pin")" | tee "$RUNNER_TEMP/report242.txt"
+          python alchemical-242r/verify.py "$RUNNER_TEMP/succession242" "$(cat "$RUNNER_TEMP/ledger.pin")" "$(cat "$RUNNER_TEMP/root.pin")" | tee -a "$RUNNER_TEMP/report242.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-242r-terminal-frontier
+          path: |
+            ${{ runner.temp }}/succession242
+            ${{ runner.temp }}/report242.txt
+            ${{ runner.temp }}/acquisition241.json

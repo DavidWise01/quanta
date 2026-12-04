@@ -1,0 +1,34 @@
+name: ALCHEMICAL-244R interrupted eight-bit custody
+on:
+  push:
+    paths:
+      - 'alchemical-244r/**'
+      - '.github/workflows/alchemical-244r.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15806829987/zip -o "$RUNNER_TEMP/242.zip"
+          echo '8bff8c2bf0c4e8c0a0941c113fe4ee2ccf4d66377c7ce42e9e6022d5716adc70  '"$RUNNER_TEMP/242.zip" | sha256sum -c -
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/DavidWise01/quanta/actions/artifacts/15808535067/zip -o "$RUNNER_TEMP/243.zip"
+          echo '17859e0e701b6eeb8ce9b50e9b6c05296c69886ac3d52de72b8651e7ea8a9be4  '"$RUNNER_TEMP/243.zip" | sha256sum -c -
+          python alchemical-243r/acquire.py "$RUNNER_TEMP/242.zip" "$RUNNER_TEMP/acquired244"
+          unzip -p "$RUNNER_TEMP/243.zip" anchors.txt > "$RUNNER_TEMP/anchors243.txt"
+          cmp "$RUNNER_TEMP/anchors243.txt" "$RUNNER_TEMP/acquired244/anchors.txt"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: cargo run --release --manifest-path alchemical-244r/Cargo.toml -- "$RUNNER_TEMP/acquired244/receipts" "$RUNNER_TEMP/interrupted244" "$RUNNER_TEMP/report244.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-244r-interruption-evidence
+          path: |
+            ${{ runner.temp }}/report244.json
+            ${{ runner.temp }}/interrupted244

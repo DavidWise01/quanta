@@ -1,0 +1,517 @@
+<!doctype html><meta charset="utf-8"><title>H469 adaptive routing</title><style>body{background:#080510;color:#ddd;font:16px monospace;max-width:850px;margin:auto;padding:24px}a,h1{color:#c4b5fd}svg{width:100%;max-height:400px}pre{white-space:pre-wrap}</style><a href="rqt-960.html">H468</a><h1>H469 · Observation-driven routing</h1><svg viewBox="0 0 340 350"><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(0 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(3.75 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(7.5 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(11.25 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(15 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(18.75 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(22.5 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(26.25 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(30 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(33.75 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(37.5 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(41.25 170 175)" stroke="#22d3ee" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(45 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(48.75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(52.5 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(56.25 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(60 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(63.75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(67.5 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(71.25 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(78.75 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(82.5 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(86.25 170 175)" stroke="#a855f7" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(90 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(93.75 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(97.5 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(101.25 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(105 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(108.75 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(112.5 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(116.25 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(120 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(123.75 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(127.5 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(131.25 170 175)" stroke="#fb923c" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(135 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(138.75 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(142.5 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(146.25 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(150 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(153.75 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(157.5 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(161.25 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(165 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(168.75 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(172.5 170 175)" stroke="#34d399" opacity=".18" fill="none"/><ellipse cx="170" cy="175" rx="146" ry="62" transform="rotate(176.25 170 175)" stroke="#34d399" opacity=".18" fill="none"/><circle cx="170" cy="175" r="146" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="129" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="112" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="95" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="78" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="61" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="44" stroke="#a78bfa" opacity=".35" fill="none"/><circle cx="170" cy="175" r="65" fill="#100919" stroke="#fbbf24"/><text x="170" y="175" text-anchor="middle" fill="#fde68a" font-size="22">ROUTE(s)</text><text x="170" y="195" text-anchor="middle" fill="#86efac" font-size="12">GAO | BM</text></svg><p>45904 exact checks. Heuristic route: syndrome if erasures ≤9, Gao otherwise. Root XIX OPEN.</p><a href="rqt-961-verifier.js">Verifier</a><pre>{
+  "checks": 45904,
+  "results": [
+    {
+      "prime": "5111181102229",
+      "cases": [
+        {
+          "e": 0,
+          "s": 251,
+          "route": "gao",
+          "gaoMs": [
+            0,
+            0,
+            0
+          ],
+          "syndromeMs": [
+            51,
+            50,
+            50
+          ],
+          "verifyMs": [
+            3,
+            2,
+            3
+          ],
+          "median": [
+            0,
+            50,
+            3
+          ]
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "route": "gao",
+          "gaoMs": [
+            0,
+            0,
+            0
+          ],
+          "syndromeMs": [
+            56,
+            48,
+            47
+          ],
+          "verifyMs": [
+            3,
+            3,
+            3
+          ],
+          "median": [
+            0,
+            48,
+            3
+          ]
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "route": "gao",
+          "gaoMs": [
+            15,
+            15,
+            20
+          ],
+          "syndromeMs": [
+            13,
+            12,
+            13
+          ],
+          "verifyMs": [
+            2,
+            3,
+            2
+          ],
+          "median": [
+            15,
+            13,
+            2
+          ]
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "route": "gao",
+          "gaoMs": [
+            6,
+            7,
+            6
+          ],
+          "syndromeMs": [
+            37,
+            42,
+            36
+          ],
+          "verifyMs": [
+            2,
+            2,
+            3
+          ],
+          "median": [
+            6,
+            37,
+            2
+          ]
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "route": "gao",
+          "gaoMs": [
+            20,
+            19,
+            20
+          ],
+          "syndromeMs": [
+            29,
+            29,
+            29
+          ],
+          "verifyMs": [
+            2,
+            3,
+            3
+          ],
+          "median": [
+            20,
+            29,
+            3
+          ]
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "route": "syndrome",
+          "gaoMs": [
+            37,
+            43,
+            26
+          ],
+          "syndromeMs": [
+            33,
+            48,
+            26
+          ],
+          "verifyMs": [
+            2,
+            4,
+            2
+          ],
+          "median": [
+            37,
+            33,
+            2
+          ]
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "route": "syndrome",
+          "gaoMs": [
+            32,
+            29,
+            30
+          ],
+          "syndromeMs": [
+            26,
+            26,
+            26
+          ],
+          "verifyMs": [
+            3,
+            3,
+            3
+          ],
+          "median": [
+            30,
+            26,
+            3
+          ]
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "route": "syndrome",
+          "gaoMs": [
+            21,
+            25,
+            24
+          ],
+          "syndromeMs": [
+            8,
+            10,
+            10
+          ],
+          "verifyMs": [
+            3,
+            3,
+            2
+          ],
+          "median": [
+            24,
+            10,
+            3
+          ]
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "route": "syndrome",
+          "gaoMs": [
+            38,
+            23,
+            25
+          ],
+          "syndromeMs": [
+            17,
+            17,
+            10
+          ],
+          "verifyMs": [
+            4,
+            3,
+            2
+          ],
+          "median": [
+            25,
+            17,
+            3
+          ]
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "route": "syndrome",
+          "gaoMs": [
+            37,
+            32,
+            28
+          ],
+          "syndromeMs": [
+            27,
+            28,
+            29
+          ],
+          "verifyMs": [
+            3,
+            2,
+            2
+          ],
+          "median": [
+            32,
+            28,
+            2
+          ]
+        }
+      ],
+      "midpoint": "both reject"
+    },
+    {
+      "prime": "1948182506366022518957625652621",
+      "cases": [
+        {
+          "e": 0,
+          "s": 251,
+          "route": "gao",
+          "gaoMs": [
+            1,
+            0,
+            1
+          ],
+          "syndromeMs": [
+            99,
+            76,
+            77
+          ],
+          "verifyMs": [
+            4,
+            3,
+            2
+          ],
+          "median": [
+            1,
+            77,
+            3
+          ]
+        },
+        {
+          "e": 1,
+          "s": 249,
+          "route": "gao",
+          "gaoMs": [
+            1,
+            0,
+            1
+          ],
+          "syndromeMs": [
+            78,
+            79,
+            82
+          ],
+          "verifyMs": [
+            2,
+            3,
+            2
+          ],
+          "median": [
+            1,
+            79,
+            2
+          ]
+        },
+        {
+          "e": 19,
+          "s": 48,
+          "route": "gao",
+          "gaoMs": [
+            38,
+            45,
+            51
+          ],
+          "syndromeMs": [
+            35,
+            47,
+            45
+          ],
+          "verifyMs": [
+            5,
+            3,
+            3
+          ],
+          "median": [
+            45,
+            45,
+            3
+          ]
+        },
+        {
+          "e": 50,
+          "s": 151,
+          "route": "gao",
+          "gaoMs": [
+            20,
+            16,
+            19
+          ],
+          "syndromeMs": [
+            80,
+            79,
+            71
+          ],
+          "verifyMs": [
+            3,
+            3,
+            2
+          ],
+          "median": [
+            19,
+            79,
+            3
+          ]
+        },
+        {
+          "e": 100,
+          "s": 51,
+          "route": "gao",
+          "gaoMs": [
+            42,
+            43,
+            42
+          ],
+          "syndromeMs": [
+            81,
+            57,
+            56
+          ],
+          "verifyMs": [
+            3,
+            3,
+            3
+          ],
+          "median": [
+            42,
+            57,
+            3
+          ]
+        },
+        {
+          "e": 121,
+          "s": 9,
+          "route": "syndrome",
+          "gaoMs": [
+            60,
+            55,
+            55
+          ],
+          "syndromeMs": [
+            59,
+            59,
+            54
+          ],
+          "verifyMs": [
+            4,
+            2,
+            3
+          ],
+          "median": [
+            55,
+            59,
+            3
+          ]
+        },
+        {
+          "e": 125,
+          "s": 1,
+          "route": "syndrome",
+          "gaoMs": [
+            63,
+            63,
+            58
+          ],
+          "syndromeMs": [
+            60,
+            55,
+            61
+          ],
+          "verifyMs": [
+            2,
+            3,
+            2
+          ],
+          "median": [
+            63,
+            60,
+            2
+          ]
+        },
+        {
+          "e": 0,
+          "s": 0,
+          "route": "syndrome",
+          "gaoMs": [
+            43,
+            48,
+            43
+          ],
+          "syndromeMs": [
+            21,
+            26,
+            16
+          ],
+          "verifyMs": [
+            4,
+            4,
+            3
+          ],
+          "median": [
+            43,
+            21,
+            4
+          ]
+        },
+        {
+          "e": 19,
+          "s": 0,
+          "route": "syndrome",
+          "gaoMs": [
+            48,
+            44,
+            45
+          ],
+          "syndromeMs": [
+            21,
+            21,
+            20
+          ],
+          "verifyMs": [
+            3,
+            3,
+            3
+          ],
+          "median": [
+            45,
+            21,
+            3
+          ]
+        },
+        {
+          "e": 125,
+          "s": 0,
+          "route": "syndrome",
+          "gaoMs": [
+            57,
+            57,
+            58
+          ],
+          "syndromeMs": [
+            55,
+            60,
+            59
+          ],
+          "verifyMs": [
+            3,
+            2,
+            2
+          ],
+          "median": [
+            57,
+            59,
+            2
+          ]
+        }
+      ],
+      "midpoint": "both reject"
+    }
+  ]
+}</pre><p>.dlw</p>

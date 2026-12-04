@@ -1,0 +1,51 @@
+name: ALCHEMICAL-240R native sharded ledger parity
+on:
+  workflow_run:
+    workflows: ["ALCHEMICAL-239R frozen sharded diagnostic ledger"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      freeze_run:
+        description: Original successful 239R workflow run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  parity:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          [[ "$FREEZE_RUN" =~ ^[0-9]+$ ]]
+          api=https://api.github.com/repos/DavidWise01/quanta
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$FREEZE_RUN" > "$RUNNER_TEMP/freeze-run.json"
+          jq -e '.status=="completed" and .conclusion=="success" and .name=="ALCHEMICAL-239R frozen sharded diagnostic ledger"' "$RUNNER_TEMP/freeze-run.json"
+          curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" "$api/actions/runs/$FREEZE_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          jq -e '[.artifacts[]|select(.name=="alchemical-239r-frozen-sharded-ledger" and .expired==false)]|length==1' "$RUNNER_TEMP/artifacts.json"
+          id=$(jq -r '.artifacts[]|select(.name=="alchemical-239r-frozen-sharded-ledger" and .expired==false)|.id' "$RUNNER_TEMP/artifacts.json")
+          pin=$(jq -r '.artifacts[]|select(.name=="alchemical-239r-frozen-sharded-ledger" and .expired==false)|.digest|sub("^sha256:";"")' "$RUNNER_TEMP/artifacts.json")
+          [[ "$pin" =~ ^[0-9a-f]{64}$ ]]
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" "$api/actions/artifacts/$id/zip" -o "$RUNNER_TEMP/freeze.zip"
+          echo "$pin  $RUNNER_TEMP/freeze.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/freeze.zip" ledger239.json > "$RUNNER_TEMP/ledger239.json"
+          unzip -p "$RUNNER_TEMP/freeze.zip" acquisition.json > "$RUNNER_TEMP/original-acquisition.json"
+          python alchemical-239r/acquire.py "$RUNNER_TEMP/acquisition240"
+          cmp "$RUNNER_TEMP/original-acquisition.json" "$RUNNER_TEMP/acquisition240/acquisition.json"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FREEZE_RUN: ${{ github.event.workflow_run.id || inputs.freeze_run }}
+      - run: |
+          cargo run --release --manifest-path alchemical-240r/Cargo.toml -- "$RUNNER_TEMP/acquisition240" "$RUNNER_TEMP/ledger239.json" "$RUNNER_TEMP/ledger240.json"
+          cmp "$RUNNER_TEMP/ledger239.json" "$RUNNER_TEMP/ledger240.json"
+          sha256sum "$RUNNER_TEMP/ledger240.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alchemical-240r-native-ledger
+          path: |
+            ${{ runner.temp }}/ledger239.json
+            ${{ runner.temp }}/ledger240.json

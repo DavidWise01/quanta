@@ -1,0 +1,20 @@
+{
+  "checks": 74,
+  "counts": {
+    "original": 3,
+    "resigned_manifest_denied": 30,
+    "missing_row_denied": 6,
+    "restored": 6,
+    "cross_domain_denied": 6,
+    "missing_signature_denied": 9,
+    "wrong_signature_denied": 9,
+    "wrong_epoch_denied": 3,
+    "rollback_denied": 2
+  },
+  "roots": [
+    "c0dbee42a2b3a961f5e08db844dda4df156bfabb2175b88a3b8db17cd789a284",
+    "bfa71776ad0ae7873cd02a80d15501ff04debf0fdad8d635745587de0aa40afd",
+    "4998fbb1fae22d3b1682293a4f94391d1bccfe034d5c667010971624a7f65ce0"
+  ],
+  "rows": 266
+}

@@ -1,0 +1,21 @@
+{
+  "checks": 39,
+  "counts": {
+    "original_root": 3,
+    "full_chain": 1,
+    "omitted_epoch": 3,
+    "missing_signature": 9,
+    "predecessor": 3,
+    "missing_row": 6,
+    "restored": 6,
+    "reorder": 3,
+    "branch_individual_valid": 3,
+    "branch_pinned_denied": 1,
+    "branch_genesis_denied": 1
+  },
+  "roots": [
+    "c0dbee42a2b3a961f5e08db844dda4df156bfabb2175b88a3b8db17cd789a284",
+    "bfa71776ad0ae7873cd02a80d15501ff04debf0fdad8d635745587de0aa40afd",
+    "4998fbb1fae22d3b1682293a4f94391d1bccfe034d5c667010971624a7f65ce0"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "checks": 26,
+  "counts": {
+    "original_root": 3,
+    "original_chain": 1,
+    "omission": 3,
+    "missing_signature": 9,
+    "resigned_mutation": 6,
+    "reorder": 1,
+    "duplicate": 1,
+    "alternative_self_consistent": 1,
+    "alternative_denied": 1
+  },
+  "roots": [
+    "c0dbee42a2b3a961f5e08db844dda4df156bfabb2175b88a3b8db17cd789a284",
+    "bfa71776ad0ae7873cd02a80d15501ff04debf0fdad8d635745587de0aa40afd",
+    "4998fbb1fae22d3b1682293a4f94391d1bccfe034d5c667010971624a7f65ce0"
+  ],
+  "row_commitments": 266
+}

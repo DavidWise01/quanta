@@ -1,0 +1,87 @@
+{
+  "rqt": 984,
+  "h": 492,
+  "normalized_bits": 19,
+  "ambient_modulus": 2097152,
+  "digit_checks": 3648,
+  "stages": 57,
+  "children_per_stage": 8,
+  "endpoints": [
+    {
+      "kind": "regular",
+      "patch": [
+        0,
+        0,
+        0,
+        2,
+        1,
+        2
+      ],
+      "v": [
+        0,
+        0,
+        1158908,
+        2,
+        1361437,
+        297942
+      ],
+      "residual_mod_2_21": [
+        0,
+        0,
+        0
+      ],
+      "exact_integer_solution": false
+    },
+    {
+      "kind": "singular-100",
+      "patch": [
+        0,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "v": [
+        0,
+        1,
+        1,
+        987521,
+        1484031,
+        1827685
+      ],
+      "residual_mod_2_21": [
+        0,
+        0,
+        0
+      ],
+      "exact_integer_solution": false
+    },
+    {
+      "kind": "singular-101",
+      "patch": [
+        1,
+        1,
+        1,
+        3,
+        2,
+        0
+      ],
+      "v": [
+        1,
+        1,
+        1608601,
+        137771,
+        2,
+        468792
+      ],
+      "residual_mod_2_21": [
+        0,
+        0,
+        0
+      ],
+      "exact_integer_solution": false
+    }
+  ],
+  "root19": "OPEN"
+}

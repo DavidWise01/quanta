@@ -1,0 +1,33 @@
+name: Daybreak XXXVII-R qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-twenty-ninth-order/**'
+      - '.github/workflows/daybreak-xxxvii-r.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-twenty-ninth-order/fixture.py
+      - run: cargo test --release --manifest-path daybreak-twenty-ninth-order/Cargo.toml
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-twenty-ninth-order/fixture.py
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-twenty-ninth-order/qualify.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xxxvii-r-parity
+          path: daybreak-twenty-ninth-order/parity.json
+          if-no-files-found: error

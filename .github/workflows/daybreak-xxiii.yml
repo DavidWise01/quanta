@@ -1,0 +1,26 @@
+name: Daybreak XXIII qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifteenth-order/**'
+      - '.github/workflows/daybreak-xxiii.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path daybreak-fifteenth-order/Cargo.toml
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-fifteenth-order/qualify.cjs

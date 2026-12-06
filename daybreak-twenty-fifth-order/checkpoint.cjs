@@ -1,0 +1,8 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const expected=[[85996416,16718592],[85754064,16693248],[89821776,17098752],[89555664,17073408],[89555664,17073408],[90629616,17174784],[90902064,17200128],[90629616,17174784],[95178864,17580288]];
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+function validate(rows,pin){let prev='0'.repeat(64);if(!Array.isArray(rows)||rows.length>9)return false;for(let i=0;i<rows.length;i++){const r=rows[i];if(r.index!==i||JSON.stringify(r.counts)!==JSON.stringify(expected[i])||r.prev!==prev||r.hash!==sha(['DB33-BATCH',i,...r.counts,prev].join('|')))return false;prev=r.hash}return prev===pin}
+function persist(dir,rows,pin){assert.ok(validate(rows,pin));fs.mkdirSync(dir,{recursive:true});const target=path.join(dir,'batch-'+rows.length+'.json'),raw=JSON.stringify({rows,pin}),tmp=target+'.tmp';if(fs.existsSync(target)){assert.equal(fs.readFileSync(target,'utf8'),raw);return}const fd=fs.openSync(tmp,'wx');try{fs.writeFileSync(fd,raw);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}fs.linkSync(tmp,target);fs.unlinkSync(tmp);const d=fs.openSync(dir,'r');try{fs.fsyncSync(d)}finally{fs.closeSync(d)}}
+function read(file,pin,count){const raw=fs.readFileSync(file,'utf8'),s=JSON.parse(raw);assert.equal(s.pin,pin);assert.equal(s.rows.length,count);assert.ok(validate(s.rows,pin));return s}
+module.exports={persist,read};
+if(require.main===module){const [file,pin,count]=process.argv.slice(2);read(file,pin,Number(count));console.log('PASS: cross-process checkpoint readback '+count)}

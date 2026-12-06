@@ -1,0 +1,8 @@
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {persist,read}=require('./checkpoint.cjs');
+const counts=[96154080,17673216],prev='0'.repeat(64),hash=crypto.createHash('sha256').update(['DB36-BATCH',0,...counts,prev].join('|')).digest('hex'),rows=[{index:0,counts,prev,hash}];
+if(process.argv[2]==='child'){persist(process.argv[3],rows,hash,stage=>{if(stage===process.argv[4])process.kill(process.pid,'SIGKILL')});process.exit(0)}
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'db34-'));let cases=0;
+try{for(const stage of ['opened','written','synced','linked','unlinked','directory-synced']){const dir=path.join(root,stage);const result=cp.spawnSync(process.execPath,[__filename,'child',dir,stage]);assert.equal(result.signal,'SIGKILL');const target=path.join(dir,'batch-1.json'),tmp=target+'.tmp';const published=['linked','unlinked','directory-synced'].includes(stage);assert.equal(fs.existsSync(target),published);if(published){read(target,hash,1);persist(dir,rows,hash)}else{assert.throws(()=>read(target,hash,1));assert.ok(fs.existsSync(tmp));assert.throws(()=>persist(dir,rows,hash));fs.unlinkSync(tmp);persist(dir,rows,hash);read(target,hash,1)}cases++}
+const dir=path.join(root,'conflict');fs.mkdirSync(dir);fs.writeFileSync(path.join(dir,'batch-1.json'),'conflict');assert.throws(()=>persist(dir,rows,hash));assert.equal(fs.readFileSync(path.join(dir,'batch-1.json'),'utf8'),'conflict');cases++;assert.equal(cases,7);console.log('PASS: 6 forced process interruptions and 1 conflicting publication');
+}finally{fs.rmSync(root,{recursive:true,force:true})}

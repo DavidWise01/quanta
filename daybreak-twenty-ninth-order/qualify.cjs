@@ -1,0 +1,29 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end(fs.readFileSync(path.join(__dirname,'index.html')));});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let browser;
+ try{
+ browser=await chromium.launch({headless:true});
+ const ctx=await browser.newContext(),a=await ctx.newPage(),b=await ctx.newPage(),url='http://127.0.0.1:'+server.address().port;
+ await Promise.all([a.goto(url),b.goto(url)]);
+ const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'parity.json'),'utf8'));
+ const result=await a.evaluate(async s=>{await verify(s);let rejected=0;async function reject(m){try{await verify(m)}catch{return ++rejected}throw Error('mutation accepted')}for(let i=0;i<s.records.length;i++){for(let f=0;f<8;f++){let m=structuredClone(s),r=m.records[i];switch(f){case 0:r.ordinal++;break;case 1:r.id='0'+r.id;break;case 2:r.be=(r.be.startsWith('f')?'0':'f')+r.be.slice(1);break;case 3:r.phase=(r.phase+1)%3;break;case 4:r.path[0]=(r.path[0]+1)%27;break;case 5:r.state=9;break;case 6:r.prev='f'.repeat(64);break;case 7:r.hash='f'.repeat(64);break}await reject(m)}let m=structuredClone(s);m.records[i].be=m.records[(i+1)%9].be;m.records[i].hash=await digest(m.records[i]);await reject(m)}return rejected},fixture);assert.equal(result,81);console.log('PASS: nine dual representation receipts and 81 mutations');
+ for(const p of [a,b])await p.waitForFunction(()=>!document.querySelector('#record').disabled);
+ await Promise.all([a.click('#record'),b.click('#record')]);
+ for(const p of [a,b])await p.waitForFunction(()=>/TRANSACTION COMMITTED|HOLD:/.test(document.querySelector('#out').textContent));
+ let texts=await Promise.all([a,b].map(p=>p.locator('#out').innerText()));
+ assert.equal(texts.filter(x=>x.includes('TRANSACTION COMMITTED')).length,1);
+ assert.equal(texts.filter(x=>x.includes('stale snapshot')).length,1);
+ await a.reload();await a.waitForFunction(()=>!document.querySelector('#record').disabled);
+ assert.match(await a.locator('#out').innerText(),/1\/1024/);
+ const unchanged=await a.evaluate(async()=>{let before=await read();await new Promise((resolve,reject)=>{let tx=db.transaction('ledger','readwrite');let r=tx.objectStore('ledger').put('interrupted','snapshot');r.onsuccess=()=>tx.abort();tx.onabort=resolve;tx.oncomplete=()=>reject(Error('unexpected commit'));});return before===await read();});
+ assert.equal(unchanged,true);
+ await a.evaluate(async()=>{let old=await read(),s=JSON.parse(old);s.records[0].state=9;await commit(old,JSON.stringify(s));});
+ await a.reload();await a.waitForFunction(()=>document.querySelector('#out').textContent.includes('HOLD:'));
+ assert.equal(await a.locator('#record').isDisabled(),true);
+ console.log('PASS: competing writers, reload, explicit abort, corrupted recovery');
+ }finally{if(browser)await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

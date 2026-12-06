@@ -1,0 +1,8 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const expected=[[89352384,17039616],[89105280,17014272],[93249024,17419776],[92978160,17394432],[92978160,17394432],[94071120,17495808],[94348320,17521152],[94071120,17495808],[99303072,17952000]];
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+function validate(rows,pin){let prev='0'.repeat(64);if(!Array.isArray(rows)||rows.length>9)return false;for(let i=0;i<rows.length;i++){const r=rows[i];if(r.index!==i||JSON.stringify(r.counts)!==JSON.stringify(expected[i])||r.prev!==prev||r.hash!==sha(['DB34-BATCH',i,...r.counts,prev].join('|')))return false;prev=r.hash}return prev===pin}
+function persist(dir,rows,pin,hook=()=>{}){assert.ok(validate(rows,pin));fs.mkdirSync(dir,{recursive:true});const target=path.join(dir,'batch-'+rows.length+'.json'),raw=JSON.stringify({rows,pin}),tmp=target+'.tmp';if(fs.existsSync(target)){assert.equal(fs.readFileSync(target,'utf8'),raw);return}const fd=fs.openSync(tmp,'wx');try{hook('opened');fs.writeFileSync(fd,raw);hook('written');fs.fsyncSync(fd);hook('synced')}finally{fs.closeSync(fd)}fs.linkSync(tmp,target);hook('linked');fs.unlinkSync(tmp);hook('unlinked');const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);hook('directory-synced')}finally{fs.closeSync(d)}}
+function read(file,pin,count){const raw=fs.readFileSync(file,'utf8'),s=JSON.parse(raw);assert.equal(s.pin,pin);assert.equal(s.rows.length,count);assert.ok(validate(s.rows,pin));return s}
+module.exports={persist,read};
+if(require.main===module){const [file,pin,count]=process.argv.slice(2);read(file,pin,Number(count));console.log('PASS: cross-process checkpoint readback '+count)}

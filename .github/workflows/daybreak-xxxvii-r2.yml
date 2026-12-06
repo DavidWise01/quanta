@@ -1,0 +1,34 @@
+name: Daybreak XXXVII-R2 historical qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-twenty-ninth-order-r2/**'
+      - '.github/workflows/daybreak-xxxvii-r2.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-twenty-ninth-order/fixture.py && cp daybreak-twenty-ninth-order/parity.json daybreak-twenty-ninth-order-r2/parity.json
+      - run: cargo test --release --manifest-path daybreak-twenty-ninth-order-r2/Cargo.toml -- --nocapture
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-twenty-ninth-order/fixture.py && cp daybreak-twenty-ninth-order/parity.json daybreak-twenty-ninth-order-r2/parity.json
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-twenty-ninth-order-r2/qualify.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xxxvii-r2-coverage
+          path: daybreak-twenty-ninth-order-r2/coverage.json
+          if-no-files-found: error

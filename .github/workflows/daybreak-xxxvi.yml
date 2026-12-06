@@ -1,0 +1,38 @@
+name: Daybreak XXXVI qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-twenty-eighth-order/**'
+      - '.github/workflows/daybreak-xxxvi.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --manifest-path daybreak-twenty-eighth-order/Cargo.toml
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-twenty-eighth-order/qualify.cjs
+      - name: Forced interruption qualification
+        run: node daybreak-twenty-eighth-order/interrupt.cjs
+      - name: Cross-process readback
+        run: |
+          node -e 'const fs=require("fs"),cp=require("child_process"),p="daybreak-twenty-eighth-order/";const final=JSON.parse(fs.readFileSync(p+"batch-checkpoint.json"));for(let i=1;i<=9;i++){cp.execFileSync("node",[p+"checkpoint.cjs",p+"intermediate/batch-"+i+".json",final.rows[i-1].hash,String(i)],{stdio:"inherit"})}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xxxvi-batch-checkpoint
+          path: |
+            daybreak-twenty-eighth-order/batch-checkpoint.json
+            daybreak-twenty-eighth-order/intermediate/*.json
+          if-no-files-found: error

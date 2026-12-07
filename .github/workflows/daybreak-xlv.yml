@@ -1,0 +1,77 @@
+name: Daybreak XLV-R durable dual encoding
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-thirty-seventh-order/**'
+      - '.github/workflows/daybreak-xlv.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-thirty-seventh-order/fixture.py
+      - run: cargo test --release --manifest-path daybreak-thirty-seventh-order/Cargo.toml -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlv-native
+          path: daybreak-thirty-seventh-order/native-intermediate/*
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-thirty-seventh-order/fixture.py
+      - run: node daybreak-thirty-seventh-order/interrupt.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-thirty-seventh-order/qualify.cjs
+      - name: Separate process checkpoint readback
+        run: |
+          node -e 'const fs=require("fs"),cp=require("child_process"),p="daybreak-thirty-seventh-order/";const f=JSON.parse(fs.readFileSync(p+"coverage.json"));for(let i=1;i<=9;i++)cp.execFileSync("node",[p+"checkpoint.cjs",p+"intermediate/batch-"+i+".json",f.rows[i-1].hash,String(i)],{stdio:"inherit"})'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlv-coverage
+          path: |
+            daybreak-thirty-seventh-order/coverage.json
+            daybreak-thirty-seventh-order/parity.json
+            daybreak-thirty-seventh-order/intermediate/*
+          if-no-files-found: error
+  parity:
+    needs: [native, browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlv-native
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlv-coverage
+          path: browser
+      - name: Exact canonical artifact byte parity
+        run: node daybreak-thirty-seventh-order/byte-parity.cjs
+      - name: Paired atomic envelope prefixes
+        run: node daybreak-thirty-seventh-order/paired-prefix.cjs
+      - name: Paired prefix bitwise coverage
+        run: node daybreak-thirty-seventh-order/paired-bits.cjs
+      - name: Independent Rust weighted verification
+        run: cargo run --release --manifest-path daybreak-thirty-seventh-order/Cargo.toml --bin weighted
+      - name: Reconcile weighted inventories
+        run: |
+          node -e 'const fs=require("fs"),assert=require("assert/strict");const a=JSON.parse(fs.readFileSync("weighted-node.json")),b=JSON.parse(fs.readFileSync("weighted-rust.json"));assert.deepEqual(a,b);console.log("PASS independent weighted inventory",a)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlv-weighted-parity
+          path: |
+            weighted-node.json
+            weighted-rust.json
+          if-no-files-found: error

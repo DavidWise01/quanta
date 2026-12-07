@@ -1,0 +1,21 @@
+name: Daybreak LV persistent monotonic highwater
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-seventh-order/**'
+      - '.github/workflows/daybreak-lv.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-forty-seventh-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-forty-seventh-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-forty-seventh-order/qualify.py daybreak-forty-seventh-order/target/release/daybreak-lv-registry

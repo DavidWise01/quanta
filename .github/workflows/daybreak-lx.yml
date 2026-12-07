@@ -1,0 +1,21 @@
+name: Daybreak LX paired prefix bitwise integrity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-second-order/**'
+      - '.github/workflows/daybreak-lx.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-second-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-second-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-second-order/qualify.py daybreak-fifty-second-order/target/release/daybreak-lx-registry

@@ -1,0 +1,25 @@
+name: Daybreak LI canonical registry
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-third-order/**'
+      - '.github/workflows/daybreak-li.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict canonical byte and chain verification
+        run: cargo test --manifest-path daybreak-forty-third-order/Cargo.toml
+      - name: Publish and replay registry
+        run: |
+          cargo run --manifest-path daybreak-forty-third-order/Cargo.toml -- registry-li
+          cargo run --manifest-path daybreak-forty-third-order/Cargo.toml -- registry-li
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-li-registry
+          path: registry-li/*.txt
+          if-no-files-found: error

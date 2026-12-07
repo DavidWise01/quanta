@@ -1,0 +1,21 @@
+name: Daybreak LXII extended register transition
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-fourth-order/**'
+      - '.github/workflows/daybreak-lxii.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-fourth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-fourth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-fourth-order/qualify.py daybreak-fifty-fourth-order/target/release/daybreak-lxii-registry

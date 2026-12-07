@@ -1,0 +1,35 @@
+name: Daybreak LXX frozen succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-second-order/**'
+      - '.github/workflows/daybreak-lxx.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  retention:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native frozen receipt qualification
+        run: |
+          cargo test --manifest-path daybreak-sixty-second-order/Cargo.toml -- --nocapture
+          cargo run --manifest-path daybreak-sixty-second-order/Cargo.toml -- retain retained
+          cargo run --manifest-path daybreak-sixty-second-order/Cargo.toml -- retain retained
+          cmp retained/db69-succession.json daybreak-sixty-second-order/registry/db69-succession.json
+      - name: Exact historical artifact comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16107289782/zip > predecessor.zip
+          echo 'eda6d26ab318d3aaf9af57378b295bae3e4743101ddfd565de32aa4508dfc303  predecessor.zip' | sha256sum -c
+          unzip -p predecessor.zip inventory69-succession.json > acquired.json
+          cmp acquired.json daybreak-sixty-second-order/registry/db69-succession.json
+          cargo run --manifest-path daybreak-sixty-second-order/Cargo.toml -- verify acquired.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxx-frozen-succession
+          path: retained/db69-succession.json
+          if-no-files-found: error

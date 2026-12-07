@@ -1,0 +1,21 @@
+name: Daybreak LVI dual journal reconciliation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-eighth-order/**'
+      - '.github/workflows/daybreak-lvi.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-forty-eighth-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-forty-eighth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-forty-eighth-order/qualify.py daybreak-forty-eighth-order/target/release/daybreak-lvi-registry

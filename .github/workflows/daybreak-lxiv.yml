@@ -1,0 +1,21 @@
+name: Daybreak LXIV persistent extended receipt consumption
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-sixth-order/**'
+      - '.github/workflows/daybreak-lxiv.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-sixth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-sixth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-sixth-order/qualify.py daybreak-fifty-sixth-order/target/release/daybreak-lxiv-registry

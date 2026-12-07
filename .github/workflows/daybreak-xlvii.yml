@@ -1,0 +1,94 @@
+name: Daybreak XLVII durable dual encoding
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-thirty-ninth-order/**'
+      - '.github/workflows/daybreak-xlvii.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-thirty-ninth-order/fixture.py
+      - run: cargo test --release --manifest-path daybreak-thirty-ninth-order/Cargo.toml -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlvii-native
+          path: daybreak-thirty-ninth-order/native-intermediate/*
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-thirty-ninth-order/fixture.py
+      - run: node daybreak-thirty-ninth-order/interrupt.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-thirty-ninth-order/qualify.cjs
+      - name: Separate process checkpoint readback
+        run: |
+          node -e 'const fs=require("fs"),cp=require("child_process"),p="daybreak-thirty-ninth-order/";const f=JSON.parse(fs.readFileSync(p+"coverage.json"));for(let i=1;i<=9;i++)cp.execFileSync("node",[p+"checkpoint.cjs",p+"intermediate/batch-"+i+".json",f.rows[i-1].hash,String(i)],{stdio:"inherit"})'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlvii-coverage
+          path: |
+            daybreak-thirty-ninth-order/coverage.json
+            daybreak-thirty-ninth-order/parity.json
+            daybreak-thirty-ninth-order/intermediate/*
+          if-no-files-found: error
+  parity:
+    needs: [native, browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlvii-native
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlvii-coverage
+          path: browser
+      - name: Exact canonical artifact byte parity
+        run: node daybreak-thirty-ninth-order/byte-parity.cjs
+      - name: Paired atomic envelope prefixes
+        run: node daybreak-thirty-ninth-order/paired-prefix.cjs
+      - name: Paired prefix bitwise coverage
+        run: node daybreak-thirty-ninth-order/paired-bits.cjs
+      - name: Independent Rust weighted verification
+        run: cargo run --release --manifest-path daybreak-thirty-ninth-order/Cargo.toml --bin weighted
+      - name: Reconcile weighted inventories
+        run: |
+          node -e 'const fs=require("fs"),assert=require("assert/strict");const a=JSON.parse(fs.readFileSync("weighted-node.json")),b=JSON.parse(fs.readFileSync("weighted-rust.json"));assert.deepEqual(a,b);console.log("PASS independent weighted inventory",a)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlvii-weighted-parity
+          path: |
+            weighted-node.json
+            weighted-rust.json
+          if-no-files-found: error
+      - name: Reconcile durable proof chains
+        run: |
+          node -e 'const fs=require("fs"),a=require("assert/strict"),c=require("crypto");let prev="0".repeat(64);for(let i=1;i<=9;i++){const n=fs.readFileSync("proof-node/batch-"+i+".txt","utf8"),r=fs.readFileSync("proof-rust/batch-"+i+".txt","utf8");a.equal(n,r);const f=n.split("|");a.equal(f.length,9);a.equal(f[0],"DB47-PROOF");a.equal(f[1],String(i));a.equal(f[7],prev);const L=BigInt(f[3]);a.equal(BigInt(f[4]),8n*L*(L+1n)**2n);a.equal(BigInt(f[6]),16n*L);a.equal(BigInt(f[5])+BigInt(f[6]),BigInt(f[4]));prev=c.createHash("sha256").update(f.slice(0,8).join("|")).digest("hex");a.equal(f[8],prev);console.log("PASS proof",i,prev)}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlvii-proof-chains
+          path: |
+            proof-node/*.txt
+            proof-rust/*.txt
+          if-no-files-found: error
+      - name: Interrupted weighted proof-chain recovery
+        run: node daybreak-thirty-ninth-order/proof-recovery.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlvii-proof-recovery
+          path: proof-recovery.json
+          if-no-files-found: error

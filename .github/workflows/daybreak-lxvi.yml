@@ -1,0 +1,21 @@
+name: Daybreak LXVI exhaustive mandatory receipt capacity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-eighth-order/**'
+      - '.github/workflows/daybreak-lxvi.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-eighth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-eighth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-eighth-order/qualify.py daybreak-fifty-eighth-order/target/release/daybreak-lxvi-registry

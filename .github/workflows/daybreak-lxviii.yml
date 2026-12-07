@@ -1,0 +1,26 @@
+name: Daybreak LXVIII canonical inventory commitment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixtieth-order/**'
+      - '.github/workflows/daybreak-lxviii.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-sixtieth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-sixtieth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-sixtieth-order/qualify.py daybreak-sixtieth-order/target/release/daybreak-lxviii-registry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxviii-inventory-root
+          path: inventory68-root.txt
+          if-no-files-found: error

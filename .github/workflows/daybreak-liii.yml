@@ -1,0 +1,21 @@
+name: Daybreak LIII capacity and highwater
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-fifth-order/**'
+      - '.github/workflows/daybreak-liii.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-forty-fifth-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-forty-fifth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-forty-fifth-order/qualify.py daybreak-forty-fifth-order/target/release/daybreak-liii-registry

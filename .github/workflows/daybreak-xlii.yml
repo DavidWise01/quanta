@@ -1,0 +1,61 @@
+name: Daybreak XLII durable dual encoding
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-thirty-fourth-order/**'
+      - '.github/workflows/daybreak-xlii.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-thirty-fourth-order/fixture.py
+      - run: cargo test --release --manifest-path daybreak-thirty-fourth-order/Cargo.toml -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlii-native
+          path: daybreak-thirty-fourth-order/native-intermediate/*
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-thirty-fourth-order/fixture.py
+      - run: node daybreak-thirty-fourth-order/interrupt.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-thirty-fourth-order/qualify.cjs
+      - name: Separate process checkpoint readback
+        run: |
+          node -e 'const fs=require("fs"),cp=require("child_process"),p="daybreak-thirty-fourth-order/";const f=JSON.parse(fs.readFileSync(p+"coverage.json"));for(let i=1;i<=9;i++)cp.execFileSync("node",[p+"checkpoint.cjs",p+"intermediate/batch-"+i+".json",f.rows[i-1].hash,String(i)],{stdio:"inherit"})'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlii-coverage
+          path: |
+            daybreak-thirty-fourth-order/coverage.json
+            daybreak-thirty-fourth-order/parity.json
+            daybreak-thirty-fourth-order/intermediate/*
+          if-no-files-found: error
+  parity:
+    needs: [native, browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlii-native
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlii-coverage
+          path: browser
+      - name: Exact canonical artifact byte parity
+        run: node daybreak-thirty-fourth-order/byte-parity.cjs

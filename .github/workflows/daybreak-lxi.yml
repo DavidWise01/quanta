@@ -1,0 +1,21 @@
+name: Daybreak LXI historical successor substitution
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-third-order/**'
+      - '.github/workflows/daybreak-lxi.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-third-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-third-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-third-order/qualify.py daybreak-fifty-third-order/target/release/daybreak-lxi-registry

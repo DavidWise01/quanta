@@ -1,0 +1,127 @@
+name: Daybreak XLIX durable dual encoding
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-first-order/**'
+      - '.github/workflows/daybreak-xlix.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-forty-first-order/highwater.py > retained-highwater.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-highwater
+          path: retained-highwater.json
+          if-no-files-found: error
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-forty-first-order/fixture.py
+      - run: cargo test --release --manifest-path daybreak-forty-first-order/Cargo.toml -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-native
+          path: daybreak-forty-first-order/native-intermediate/*
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-forty-first-order/fixture.py
+      - run: node daybreak-forty-first-order/interrupt.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-forty-first-order/qualify.cjs
+      - name: Separate process checkpoint readback
+        run: |
+          node -e 'const fs=require("fs"),cp=require("child_process"),p="daybreak-forty-first-order/";const f=JSON.parse(fs.readFileSync(p+"coverage.json"));for(let i=1;i<=9;i++)cp.execFileSync("node",[p+"checkpoint.cjs",p+"intermediate/batch-"+i+".json",f.rows[i-1].hash,String(i)],{stdio:"inherit"})'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-coverage
+          path: |
+            daybreak-forty-first-order/coverage.json
+            daybreak-forty-first-order/parity.json
+            daybreak-forty-first-order/intermediate/*
+          if-no-files-found: error
+  parity:
+    needs: [native, browser, reference]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlix-native
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlix-coverage
+          path: browser
+      - name: Exact canonical artifact byte parity
+        run: node daybreak-forty-first-order/byte-parity.cjs
+      - name: Paired atomic envelope prefixes
+        run: node daybreak-forty-first-order/paired-prefix.cjs
+      - name: Paired prefix bitwise coverage
+        run: node daybreak-forty-first-order/paired-bits.cjs
+      - name: Independent Rust weighted verification
+        run: cargo run --release --manifest-path daybreak-forty-first-order/Cargo.toml --bin weighted
+      - name: Reconcile weighted inventories
+        run: |
+          node -e 'const fs=require("fs"),assert=require("assert/strict");const a=JSON.parse(fs.readFileSync("weighted-node.json")),b=JSON.parse(fs.readFileSync("weighted-rust.json"));assert.deepEqual(a,b);console.log("PASS independent weighted inventory",a)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-weighted-parity
+          path: |
+            weighted-node.json
+            weighted-rust.json
+          if-no-files-found: error
+      - name: Reconcile durable proof chains
+        run: |
+          node -e 'const fs=require("fs"),a=require("assert/strict"),c=require("crypto");let prev="0".repeat(64);for(let i=1;i<=9;i++){const n=fs.readFileSync("proof-node/batch-"+i+".txt","utf8"),r=fs.readFileSync("proof-rust/batch-"+i+".txt","utf8");a.equal(n,r);const f=n.split("|");a.equal(f.length,9);a.equal(f[0],"DB49-PROOF");a.equal(f[1],String(i));a.equal(f[7],prev);const L=BigInt(f[3]);a.equal(BigInt(f[4]),8n*L*(L+1n)**2n);a.equal(BigInt(f[6]),16n*L);a.equal(BigInt(f[5])+BigInt(f[6]),BigInt(f[4]));prev=c.createHash("sha256").update(f.slice(0,8).join("|")).digest("hex");a.equal(f[8],prev);console.log("PASS proof",i,prev)}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-proof-chains
+          path: |
+            proof-node/*.txt
+            proof-rust/*.txt
+          if-no-files-found: error
+      - name: Interrupted weighted proof-chain recovery
+        run: node daybreak-forty-first-order/proof-recovery.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-proof-recovery
+          path: proof-recovery.json
+          if-no-files-found: error
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xlix-highwater
+          path: retained
+      - name: Separately calculated proof highwater
+        run: node daybreak-forty-first-order/highwater.cjs retained/retained-highwater.json
+      - name: Acquire exact predecessor archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16070471731/zip > predecessor.zip
+          echo 'd80360585fd1a0850398c5010742235ef7508cf1eba02f962d0d1761e18ff4ce  predecessor.zip' | sha256sum -c -
+          unzip predecessor.zip -d predecessor
+          git show 1e3a8462d3c3e880af5f55f54b0c553eb837fd9c:daybreak-fortieth-order/highwater.py > predecessor-reference.py
+          python3 predecessor-reference.py > expected-parent.json
+      - name: Cross-run highwater succession
+        run: node daybreak-forty-first-order/succession.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xlix-succession
+          path: succession.json
+          if-no-files-found: error

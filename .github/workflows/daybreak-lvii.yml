@@ -1,0 +1,21 @@
+name: Daybreak LVII complete publication interruption
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-ninth-order/**'
+      - '.github/workflows/daybreak-lvii.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-forty-ninth-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-forty-ninth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-forty-ninth-order/qualify.py daybreak-forty-ninth-order/target/release/daybreak-lvii-registry

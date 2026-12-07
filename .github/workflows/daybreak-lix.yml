@@ -1,0 +1,21 @@
+name: Daybreak LIX paired cross-domain staging
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-first-order/**'
+      - '.github/workflows/daybreak-lix.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-fifty-first-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-first-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-first-order/qualify.py daybreak-fifty-first-order/target/release/daybreak-lix-registry

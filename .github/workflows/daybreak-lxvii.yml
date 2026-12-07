@@ -1,0 +1,21 @@
+name: Daybreak LXVII historical receipt corruption and rollback
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-ninth-order/**'
+      - '.github/workflows/daybreak-lxvii.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-ninth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-ninth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-ninth-order/qualify.py daybreak-fifty-ninth-order/target/release/daybreak-lxvii-registry

@@ -1,0 +1,65 @@
+name: Daybreak XLIV durable dual encoding
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-thirty-sixth-order/**'
+      - '.github/workflows/daybreak-xliv.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daybreak-thirty-sixth-order/fixture.py
+      - run: cargo test --release --manifest-path daybreak-thirty-sixth-order/Cargo.toml -- --nocapture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xliv-native
+          path: daybreak-thirty-sixth-order/native-intermediate/*
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 daybreak-thirty-sixth-order/fixture.py
+      - run: node daybreak-thirty-sixth-order/interrupt.cjs
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node daybreak-thirty-sixth-order/qualify.cjs
+      - name: Separate process checkpoint readback
+        run: |
+          node -e 'const fs=require("fs"),cp=require("child_process"),p="daybreak-thirty-sixth-order/";const f=JSON.parse(fs.readFileSync(p+"coverage.json"));for(let i=1;i<=9;i++)cp.execFileSync("node",[p+"checkpoint.cjs",p+"intermediate/batch-"+i+".json",f.rows[i-1].hash,String(i)],{stdio:"inherit"})'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xliv-coverage
+          path: |
+            daybreak-thirty-sixth-order/coverage.json
+            daybreak-thirty-sixth-order/parity.json
+            daybreak-thirty-sixth-order/intermediate/*
+          if-no-files-found: error
+  parity:
+    needs: [native, browser]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xliv-native
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: daybreak-xliv-coverage
+          path: browser
+      - name: Exact canonical artifact byte parity
+        run: node daybreak-thirty-sixth-order/byte-parity.cjs
+      - name: Paired atomic envelope prefixes
+        run: node daybreak-thirty-sixth-order/paired-prefix.cjs
+      - name: Paired prefix bitwise coverage
+        run: node daybreak-thirty-sixth-order/paired-bits.cjs

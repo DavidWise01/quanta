@@ -1,0 +1,21 @@
+name: Daybreak LIV atomic highwater admission
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-sixth-order/**'
+      - '.github/workflows/daybreak-liv.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-forty-sixth-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-forty-sixth-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-forty-sixth-order/qualify.py daybreak-forty-sixth-order/target/release/daybreak-liv-registry

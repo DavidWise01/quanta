@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const expected=[[240209904,27903744],[239802816,27878400],[246506304,28283904],[246075456,28258560],[246075456,28258560],[256385712,28841472],[256852992,28866816],[256385712,28841472],[264052272,29246976]];
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+function validate(rows,pin){let prev='0'.repeat(64);if(!Array.isArray(rows)||rows.length>9)return false;for(let i=0;i<rows.length;i++){const r=rows[i];if(r.index!==i||JSON.stringify(r.counts)!==JSON.stringify(expected[i])||r.prev!==prev||r.hash!==sha(['DB46-BATCH',i,...r.counts,prev].join('|')))return false;prev=r.hash}return prev===pin}
+function persist(dir,rows,pin,hook=()=>{}){assert.ok(validate(rows,pin));fs.mkdirSync(dir,{recursive:true});const target=path.join(dir,'batch-'+rows.length+'.json'),raw=envelope(rows,pin),tmp=target+'.tmp';if(fs.existsSync(target)){assert.equal(fs.readFileSync(target,'utf8'),raw);return}const fd=fs.openSync(tmp,'wx');try{hook('opened');fs.writeFileSync(fd,raw);hook('written');fs.fsyncSync(fd);hook('synced')}finally{fs.closeSync(fd)}fs.linkSync(tmp,target);hook('linked');fs.unlinkSync(tmp);hook('unlinked');const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);hook('directory-synced')}finally{fs.closeSync(d)}}
+function envelope(rows,pin){const checkpoint={rows,pin};return JSON.stringify({checkpoint,digest:sha(JSON.stringify(checkpoint))})}
+function read(file,pin,count){const raw=fs.readFileSync(file,'utf8'),e=JSON.parse(raw),s=e.checkpoint;assert.equal(raw,envelope(s.rows.map(r=>({index:r.index,counts:r.counts,prev:r.prev,hash:r.hash})),s.pin));assert.equal(s.pin,pin);assert.equal(s.rows.length,count);assert.ok(validate(s.rows,pin));return s}
+function make(index,counts,prev){assert.deepEqual(counts,expected[index]);return {index,counts,prev,hash:sha(['DB46-BATCH',index,...counts,prev].join('|'))}}
+module.exports={persist,read,make};
+if(require.main===module){const [file,pin,count]=process.argv.slice(2);read(file,pin,Number(count));console.log('PASS: cross-process checkpoint readback '+count)}

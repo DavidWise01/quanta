@@ -1,0 +1,37 @@
+name: Daybreak LXIX cross-run inventory acquisition
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-first-order/**'
+      - '.github/workflows/daybreak-lxix.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-sixty-first-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-sixty-first-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-sixty-first-order/qualify.py daybreak-sixty-first-order/target/release/daybreak-lxix-registry
+      - name: Acquire pinned predecessor inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16108351638/zip > predecessor.zip
+          echo 'f94fce4be08661cb5274e7b816d503b56fdcd8d734f4ed8f7d6cdb7e26529129  predecessor.zip' | sha256sum -c
+          unzip -p predecessor.zip inventory68-root.txt > predecessor-root.txt
+          python3 daybreak-sixty-first-order/succession.py predecessor-root.txt inventory69-root.txt predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxix-inventory-root
+          path: |
+            inventory69-root.txt
+            inventory69-succession.json
+          if-no-files-found: error

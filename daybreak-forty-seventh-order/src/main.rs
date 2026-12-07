@@ -1,0 +1,60 @@
+use sha2::{Digest,Sha256};
+use fs2::FileExt;
+use std::{fs,io::{self,Write},path::Path,collections::HashSet};
+const FROZEN:&[u8]=include_bytes!("../../daybreak-forty-second-order/registry/db49-succession.json");
+const PIN:&str="a8ed72f16235edbe0486ad5250dc7b71612ad10eace5cf8acd2b38a4b3ebc801";
+const CAP:usize=1024;
+fn h(b:&[u8])->String{format!("{:x}",Sha256::digest(b))}
+fn row(i:usize,kind:&str,evidence:&str,prev:&str)->String{let p=format!("DB51-REGISTRY|{i}|{kind}|{evidence}|{prev}");format!("{p}|{}",h(p.as_bytes()))}
+fn tip(r:&str)->&str{r.rsplit('|').next().unwrap()}
+fn genesis()->Vec<String>{let a=row(1,"DB49-SUCCESSION",PIN,&"0".repeat(64));let b=row(2,"DB50-RETENTION",&h(FROZEN),tip(&a));vec![a,b]}
+fn err(s:&str)->io::Error{io::Error::new(io::ErrorKind::InvalidData,s)}
+fn hex(s:&str)->bool{s.len()==64&&s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
+fn read(dir:&Path)->io::Result<Vec<String>>{let mut rows=Vec::new();let mut seen=HashSet::new();let mut prev="0".repeat(64);for i in 1..=CAP{let p=dir.join(format!("record-{i}.txt"));if !p.exists(){break}let s=fs::read_to_string(p)?;let f:Vec<_>=s.split('|').collect();if f.len()!=6||f[0]!="DB51-REGISTRY"||f[1]!=i.to_string()||!hex(f[3])||f[4]!=prev||s!=row(i,f[2],f[3],&prev)||!seen.insert(f[3].to_owned())|| (i>2&&f[2]!="DB52-ADMISSION"){return Err(err("invalid chain"))}prev=f[5].to_owned();rows.push(s);}for e in fs::read_dir(dir)?{let n=e?.file_name().to_string_lossy().into_owned();if n.starts_with("record-")&&n.ends_with(".txt"){let k=n[7..n.len()-4].parse::<usize>().map_err(|_|err("invalid filename"))?;if k==0||k>rows.len()||n!=format!("record-{k}.txt"){return Err(err("gap or foreign record"))}}}let g=genesis();if rows.iter().zip(g.iter()).any(|(a,b)|a!=b){return Err(err("genesis mismatch"))}Ok(rows)}
+fn put(dir:&Path,i:usize,s:&str,stop:&str)->io::Result<()>{let dst=dir.join(format!("record-{i}.txt"));let tmp=dir.join(format!("record-{i}.tmp"));let mut f=fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;if stop=="opened"{std::process::exit(91)}f.write_all(s.as_bytes())?;if stop=="written"{std::process::exit(91)}f.sync_all()?;drop(f);if stop=="synced"{std::process::exit(91)}fs::hard_link(&tmp,&dst)?;if stop=="linked"{std::process::exit(91)}fs::remove_file(tmp)?;if stop=="unlinked"{std::process::exit(91)}fs::File::open(dir)?.sync_all()?;if stop=="directory-synced"{std::process::exit(91)}Ok(())}
+fn locked(dir:&Path)->io::Result<fs::File>{fs::create_dir_all(dir)?;let f=fs::OpenOptions::new().read(true).write(true).create(true).open(dir.join("writer.lock"))?;f.lock_exclusive()?;Ok(f)}
+fn recover(dir:&Path)->io::Result<Vec<String>>{let r=read(dir)?;for e in fs::read_dir(dir)?{let e=e?;let n=e.file_name().to_string_lossy().into_owned();if n.starts_with("record-")&&n.ends_with(".tmp"){let i=n[7..n.len()-4].parse::<usize>().map_err(|_|err("invalid staging"))?;if i==0||i>CAP||i>r.len()+1||n!=format!("record-{i}.tmp"){return Err(err("unexpected staging"))}if i<=r.len()&&fs::read(e.path())?!=r[i-1].as_bytes(){return Err(err("conflicting staging"))}fs::remove_file(e.path())?;}}fs::File::open(dir)?.sync_all()?;Ok(r)}
+fn init(dir:&Path)->io::Result<Vec<String>>{let mut r=recover(dir)?;for s in genesis().into_iter().skip(r.len()){put(dir,r.len()+1,&s,"")?;r.push(s)}Ok(r)}
+fn check_pin(r:&[String],count:usize,pin:&str)->io::Result<()>{
+ if count<2||count>CAP||r.len()<count||!hex(pin)||tip(&r[count-1])!=pin{return Err(err("retained highwater mismatch"))}Ok(())
+}
+fn admit(dir:&Path,prev:&str,evidence:&str,count:usize,pin:&str,stop:&str)->io::Result<String>{
+ let _guard=locked(dir)?;let observed=read(dir)?;check_pin(&observed,count,pin)?;
+ if observed.len()>=CAP||!hex(evidence)||tip(observed.last().unwrap())!=prev||observed.iter().any(|s|s.split('|').nth(3)==Some(evidence)){return Err(err("admission denied"))}
+ let r=recover(dir)?;check_pin(&r,count,pin)?;if r!=observed{return Err(err("registry changed during recovery"))}
+ if r.len()>=CAP||!hex(evidence)||tip(r.last().unwrap())!=prev||r.iter().any(|s|s.split('|').nth(3)==Some(evidence)){return Err(err("admission denied"))}let s=row(r.len()+1,"DB52-ADMISSION",evidence,prev);put(dir,r.len()+1,&s,stop)?;Ok(tip(&s).to_owned())}
+fn highwater(dir:&Path,count:usize,pin:&str)->io::Result<()>{
+ let _guard=locked(dir)?;let r=read(dir)?;
+ if count<2||count>CAP||r.len()<count||!hex(pin)||tip(&r[count-1])!=pin{return Err(err("retained highwater mismatch"))}Ok(())
+}
+fn journal(j:&Path,r:&[String])->io::Result<usize>{
+ let mut last=1;let mut prev="0".repeat(64);
+ for i in 2..=CAP{let p=j.join(format!("pin-{i}.txt"));if !p.exists(){break}
+ let raw=fs::read_to_string(p)?;if r.len()<i{return Err(err("journal rollback"))}
+ let payload=format!("DB55-HIGHWATER|{i}|{}|{prev}",tip(&r[i-1]));let digest=h(payload.as_bytes());
+ if raw!=format!("{payload}|{digest}"){return Err(err("journal mismatch"))}prev=digest;last=i;
+ }
+ for e in fs::read_dir(j)?{let n=e?.file_name().to_string_lossy().into_owned();if n.starts_with("pin-")&&n.ends_with(".txt"){let i=n[4..n.len()-4].parse::<usize>().map_err(|_|err("bad journal name"))?;if i<2||i>last||n!=format!("pin-{i}.txt"){return Err(err("journal gap"))}}}
+ if last==1{return Err(err("journal not enrolled"))}Ok(last)
+}
+fn advance(j:&Path,r:&[String],from:usize,to:usize)->io::Result<()>{
+ let mut prev=if from==1{"0".repeat(64)}else{tip(&fs::read_to_string(j.join(format!("pin-{from}.txt")))?).to_owned()};
+ for i in from+1..=to{let payload=format!("DB55-HIGHWATER|{i}|{}|{prev}",tip(&r[i-1]));let digest=h(payload.as_bytes());let raw=format!("{payload}|{digest}");let tmp=j.join(format!("pin-{i}.tmp"));let dst=j.join(format!("pin-{i}.txt"));let mut f=fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;f.write_all(raw.as_bytes())?;f.sync_all()?;drop(f);fs::hard_link(&tmp,&dst)?;fs::remove_file(tmp)?;fs::File::open(j)?.sync_all()?;prev=digest;}Ok(())
+}
+fn separate(dir:&Path,j:&Path)->io::Result<()>{
+ if fs::canonicalize(dir)?==fs::canonicalize(j)?{return Err(err("journal must be separate"))}Ok(())
+}
+fn enroll(dir:&Path,j:&Path)->io::Result<()>{
+ let _g=locked(dir)?;let r=read(dir)?;if r.len()!=2{return Err(err("enroll at genesis only"))}
+ fs::create_dir(j)?;separate(dir,j)?;let _w=locked(j)?;advance(j,&r,1,2)
+}
+fn guarded(dir:&Path,j:&Path,prev:&str,evidence:&str,count:usize,pin:&str)->io::Result<String>{
+ let _g=locked(dir)?;separate(dir,j)?;let _w=locked(j)?;let r=read(dir)?;let last=journal(j,&r)?;
+ if count<last{return Err(err("monotonic highwater denied"))}check_pin(&r,count,pin)?;
+ if r.len()>=CAP||!hex(evidence)||tip(r.last().unwrap())!=prev||r.iter().any(|s|s.split('|').nth(3)==Some(evidence)){return Err(err("admission denied"))}
+ let recovered=recover(dir)?;if recovered!=r{return Err(err("recovery changed history"))}
+ advance(j,&r,last,r.len())?;let s=row(r.len()+1,"DB52-ADMISSION",evidence,prev);put(dir,r.len()+1,&s,"")?;
+ let mut next=r;next.push(s);advance(j,&next,next.len()-1,next.len())?;Ok(tip(next.last().unwrap()).to_owned())
+}
+fn main()->io::Result<()>{let a:Vec<String>=std::env::args().collect();let dir=Path::new(&a[2]);match a[1].as_str(){"enroll"=>enroll(dir,Path::new(&a[3]))?,"guarded"=>println!("{}",guarded(dir,Path::new(&a[3]),&a[4],&a[5],a[6].parse().map_err(|_|err("invalid count"))?,&a[7])?),"verify"=>{highwater(dir,a[3].parse().map_err(|_|err("invalid count"))?,&a[4])?;println!("PASS retained highwater");},"read"=>{let _g=locked(dir)?;let r=init(dir)?;println!("{}|{}",r.len(),tip(r.last().unwrap()));},_=>return Err(err("unknown command"))}Ok(())}
+#[cfg(test)]mod tests{use super::*;#[test]fn inherited(){let r=genesis();assert_eq!(r.len(),2);assert_eq!(r[1].split('|').nth(4),Some(tip(&r[0])))}#[test]fn bounds(){assert_eq!(CAP,1024);assert!(hex(PIN));assert!(!hex("bad"));}}

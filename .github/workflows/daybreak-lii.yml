@@ -1,0 +1,20 @@
+name: Daybreak LII persistent admission
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-forty-fourth-order/**'
+      - '.github/workflows/daybreak-lii.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-forty-fourth-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-forty-fourth-order/Cargo.toml
+      - name: Persistent admission and interruption recovery
+        run: python3 daybreak-forty-fourth-order/qualify.py daybreak-forty-fourth-order/target/release/daybreak-lii-registry

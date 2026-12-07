@@ -1,0 +1,41 @@
+name: Daybreak LXXI succession registry
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-third-order/**'
+      - '.github/workflows/daybreak-lxxi.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire retained predecessor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16109544480/zip > predecessor.zip
+          echo 'e2f353483da466db8f8187cab8a3ad6195d56618b7b37ba02f0f0f78f1f99fb1  predecessor.zip' | sha256sum -c
+          unzip -p predecessor.zip db69-succession.json > acquired.json
+          cmp acquired.json daybreak-sixty-second-order/registry/db69-succession.json
+      - name: Native registry qualification
+        run: |
+          cargo test --manifest-path daybreak-sixty-third-order/Cargo.toml -- --nocapture
+          cargo build --manifest-path daybreak-sixty-third-order/Cargo.toml
+          bin=daybreak-sixty-third-order/target/debug/daybreak-lxxi-succession
+          "$bin" retain retained
+          "$bin" verify retained
+          "$bin" retain retained
+          if "$bin" admit retained; then exit 1; fi
+          cp -r retained rollback
+          rm rollback/record-2.txt
+          if "$bin" verify rollback; then exit 1; fi
+          "$bin" verify retained
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxi-registry
+          path: retained/
+          if-no-files-found: error

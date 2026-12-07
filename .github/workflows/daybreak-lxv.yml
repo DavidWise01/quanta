@@ -1,0 +1,21 @@
+name: Daybreak LXV mandatory retained receipt readback
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-fifty-seventh-order/**'
+      - '.github/workflows/daybreak-lxv.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native registry qualification
+        run: |
+          cargo test --release --manifest-path daybreak-fifty-seventh-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-fifty-seventh-order/Cargo.toml
+      - name: Exhaustive capacity and retained highwater
+        run: python3 daybreak-fifty-seventh-order/qualify.py daybreak-fifty-seventh-order/target/release/daybreak-lxv-registry

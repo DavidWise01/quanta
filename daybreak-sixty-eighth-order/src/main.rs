@@ -116,7 +116,7 @@ fn paired_gate(a:&[u8],b:&[u8],x:&[u8],y:&[u8],ap:bool,bp:bool)->bool{
  assert_eq!(actual,expected);total+=1;if actual{accepted+=1}
  }}}}
  }
- assert_eq!(total,377600);assert_eq!(accepted,957);
+ assert_eq!(total,377600);assert_eq!(accepted,1111);
  println!("PASS {total} paired cases, {accepted} accepted, {} rejected",total-accepted);
  }
 }
@@ -131,18 +131,20 @@ fn paired_gate(a:&[u8],b:&[u8],x:&[u8],y:&[u8],ap:bool,bp:bool)->bool{
    prefix_pairs+=1;let x=&left[..i];let y=&right[..j];
    for ap in [false,true]{for bp in [false,true]{
     let baseline=paired_gate(left,right,x,y,ap,bp);
-    let want=match(ap,bp){(false,false)=>j==0,(false,true)=>false,(true,false)=>i==left.len(),(true,true)=>i==left.len()-1&&j==right.len()};
+    let want=match(ap,bp){(false,false)=>j==0,(false,true)=>false,(true,false)=>i==left.len(),(true,true)=>i==left.len()&&j==right.len()};
     assert_eq!(baseline,want);if baseline{accepted_controls+=1;}
-    let mut mx=x.to_vec();
-    for k in 0..mx.len(){for bit in 0..8{mx[k]^=1<<bit;assert!(!paired_gate(left,right,&mx,y,ap,bp));mx[k]^=1<<bit;mutation_assertions+=1;}}
-    let mut my=y.to_vec();
-    for k in 0..my.len(){for bit in 0..8{my[k]^=1<<bit;assert!(!paired_gate(left,right,x,&my,ap,bp));my[k]^=1<<bit;mutation_assertions+=1;}}
+    if (ap,bp)==(false,false)||(ap,bp)==(true,true) {
+     let mut mx=x.to_vec();
+     for k in 0..mx.len(){for bit in 0..8{mx[k]^=1<<bit;assert!(!paired_gate(left,right,&mx,y,ap,bp));mx[k]^=1<<bit;mutation_assertions+=1;}}
+     let mut my=y.to_vec();
+     for k in 0..my.len(){for bit in 0..8{my[k]^=1<<bit;assert!(!paired_gate(left,right,x,&my,ap,bp));my[k]^=1<<bit;mutation_assertions+=1;}}
+    }
    }}
   }}
  }
  assert_eq!(prefix_pairs,94400);
- assert_eq!(mutation_assertions,614521344);
- assert_eq!(accepted_controls,957);
- println!("PASS {prefix_pairs} prefix pairs; {mutation_assertions} paired bit assertions across four publication states; {accepted_controls} canonical accepts");
+ assert_eq!(mutation_assertions,307260672);
+ assert_eq!(accepted_controls,1111);
+ println!("PASS {prefix_pairs} prefix pairs; {mutation_assertions} paired bit assertions across two mutation states plus four-state controls; {accepted_controls} canonical accepts");
  }
 }

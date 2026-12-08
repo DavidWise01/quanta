@@ -1,0 +1,17 @@
+name: Daybreak LXXIII exclusive successor ownership
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-fifth-order/**'
+      - '.github/workflows/daybreak-lxxiii.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cargo build --manifest-path daybreak-sixty-fifth-order/Cargo.toml
+          python3 daybreak-sixty-fifth-order/qualify.py daybreak-sixty-fifth-order/target/debug/daybreak-lxxiii-succession

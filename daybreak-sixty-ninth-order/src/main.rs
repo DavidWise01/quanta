@@ -16,6 +16,11 @@ fn verify_pair(record:&str,witness_record:&str,prior:&str,ordinal:u64)->bool{
  let f:Vec<_>=record.split('|').collect();
  f.len()==4&&f[0]=="DB77-SUCCESSOR"&&f[1]=="69"&&f[2]==h(prior.as_bytes())&&f[3]==h(witness_record.as_bytes())
 }
+fn verify_pair_bytes(r:&[u8],w:&[u8],p:&[u8],ordinal:u64)->bool{
+ match (std::str::from_utf8(r),std::str::from_utf8(w),std::str::from_utf8(p)){
+  (Ok(r),Ok(w),Ok(p))=>verify_pair(r,w,p,ordinal),_=>false
+ }
+}
 fn lock(dir:&Path)->io::Result<fs::File>{
  fs::create_dir_all(dir)?;
  let f=fs::OpenOptions::new().read(true).write(true).create(true).open(dir.join("writer.lock"))?;
@@ -42,10 +47,10 @@ fn main()->io::Result<()>{
  "verify"=>{},
  _=>return Err(io::Error::new(io::ErrorKind::InvalidInput,"unknown command"))
  }
- let p=fs::read_to_string(dir.join("predecessor.txt"))?;
- let w=fs::read_to_string(dir.join("witness.txt"))?;
- let r=fs::read_to_string(dir.join("successor.txt"))?;
- if !verify_pair(&r,&w,&p,ORDER){return Err(io::Error::new(io::ErrorKind::InvalidData,"retained cross-pair mismatch"))}
+ let p=fs::read(dir.join("predecessor.txt"))?;
+ let w=fs::read(dir.join("witness.txt"))?;
+ let r=fs::read(dir.join("successor.txt"))?;
+ if !verify_pair_bytes(&r,&w,&p,ORDER){return Err(io::Error::new(io::ErrorKind::InvalidData,"retained cross-pair mismatch"))}
  println!("PASS LXXVI ancestry, retained highwater binding and LXXVII successor");
  Ok(())
 }
@@ -59,23 +64,32 @@ fn main()->io::Result<()>{
  assert!(!verify_pair(&successor(),&wrong,&predecessor(),69));
 }
 #[test]fn every_digest_bit_is_bound(){
- let mut count=0;
- for original in [predecessor_hash(),witness_hash()]{
-  let mut bytes=original.as_bytes().to_vec();
-  for i in 0..bytes.len(){for bit in 0..8{
+ let prior=predecessor();let wit=witness();
+ let digests=[Sha256::digest(prior.as_bytes()),Sha256::digest(wit.as_bytes())];
+ let hashes=[predecessor_hash(),witness_hash()];
+ let mut binary=0;let mut encoding=0;
+ for side in 0..2{
+  let mut raw=digests[side];
+  for i in 0..32{for bit in 0..8{
+   raw[i]^=1<<bit;
+   let changed=format!("{:x}",raw);
+   let mut pair=hashes.clone();pair[side]=changed;
+   let candidate=format!("DB77-SUCCESSOR|69|{}|{}",pair[0],pair[1]);
+   assert!(!verify_pair_bytes(candidate.as_bytes(),wit.as_bytes(),prior.as_bytes(),69));
+   raw[i]^=1<<bit;binary+=1;
+  }}
+  let mut bytes=hashes[side].as_bytes().to_vec();
+  for i in 0..64{for bit in 0..8{
    bytes[i]^=1<<bit;
-   let changed=String::from_utf8(bytes.clone()).unwrap();
-   if original==predecessor_hash(){
-    let altered=format!("DB77-SUCCESSOR|69|{}|{}",changed,witness_hash());
-    assert!(!verify_pair(&altered,&witness(),&predecessor(),69));
-   }else{
-    let altered=format!("DB77-RETAINED-HIGHWATER|LXXVI|{PARENT_RUN}|{PARENT_COMMIT}|{changed}");
-    assert!(!verify_pair(&successor(),&altered,&predecessor(),69));
-   }
-   bytes[i]^=1<<bit;count+=1;
+   let mut candidate=b"DB77-SUCCESSOR|69|".to_vec();
+   if side==0{candidate.extend_from_slice(&bytes);candidate.push(b'|');candidate.extend_from_slice(hashes[1].as_bytes());}
+   else{candidate.extend_from_slice(hashes[0].as_bytes());candidate.push(b'|');candidate.extend_from_slice(&bytes);}
+   assert!(!verify_pair_bytes(&candidate,wit.as_bytes(),prior.as_bytes(),69));
+   bytes[i]^=1<<bit;encoding+=1;
   }}
  }
- assert_eq!(count,512);println!("PASS {count} predecessor/highwater digest-bit mutations");
+ assert_eq!(binary,512);assert_eq!(encoding,1024);
+ println!("PASS {binary} binary digest mutations and {encoding} encoded bit mutations");
 }
 #[test]fn register_is_append_only_and_idempotent(){
  let dir=std::env::temp_dir().join(format!("db77-{}",std::process::id()));

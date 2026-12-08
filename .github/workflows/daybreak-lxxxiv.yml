@@ -1,0 +1,42 @@
+name: Daybreak LXXXIV paired bitwise succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-sixth-order/**'
+      - '.github/workflows/daybreak-lxxxiv.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical completion archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16190498298/zip > predecessor.zip
+          echo '2a0829d313dc59ac5c17d2db7717185bd0251e4e03a2b45c542046e22282c830  predecessor.zip' | sha256sum -c
+      - name: Native exhaustive four-state mutation qualification
+        run: |
+          cargo test --release --manifest-path daybreak-seventy-sixth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-seventy-sixth-order/Cargo.toml
+      - name: Filesystem interruption and paired corruption qualification
+        run: |
+          b=daybreak-seventy-sixth-order/target/release/daybreak-lxxxiv-succession
+          python3 daybreak-seventy-sixth-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxiv-completion
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

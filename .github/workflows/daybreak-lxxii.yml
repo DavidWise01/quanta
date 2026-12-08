@@ -1,0 +1,46 @@
+name: Daybreak LXXII monotonic succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-fourth-order/**'
+      - '.github/workflows/daybreak-lxxii.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cargo build --manifest-path daybreak-sixty-fourth-order/Cargo.toml
+          b=daybreak-sixty-fourth-order/target/debug/daybreak-lxxii-succession
+          "$b" initialize registry witness
+          "$b" verify registry witness
+          if "$b" initialize registry witness; then exit 1; fi
+          set +e
+          "$b" admit registry witness published
+          code=$?
+          set -e
+          test "$code" = 91
+          if "$b" verify registry witness; then exit 1; fi
+          "$b" reconcile registry witness
+          "$b" verify registry witness
+          "$b" reconcile registry witness
+          if "$b" admit registry witness; then exit 1; fi
+          cp -r registry rollback
+          rm rollback/record-3.txt
+          if "$b" verify rollback witness; then exit 1; fi
+          if "$b" reconcile rollback witness; then exit 1; fi
+          test ! -e rollback/record-3.txt
+          cp -r witness foreign
+          echo wrong > foreign/pin-3.txt
+          if "$b" verify registry foreign; then exit 1; fi
+          "$b" verify registry witness
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxii-registry
+          path: |
+            registry/
+            witness/
+          if-no-files-found: error

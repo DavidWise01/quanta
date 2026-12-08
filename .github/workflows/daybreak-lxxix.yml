@@ -1,0 +1,37 @@
+name: Daybreak LXXIX enrollment consumption
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-first-order/**'
+      - '.github/workflows/daybreak-lxxix.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact predecessor archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16171498606/zip > predecessor.zip
+          echo 'ac6782c6caa0733aaf39f3bc3843ee6a767be428d7272b472895e20c032fddc0  predecessor.zip' | sha256sum -c
+      - name: Native consumption and replay qualification
+        run: |
+          cargo build --release --manifest-path daybreak-seventy-first-order/Cargo.toml
+          b=daybreak-seventy-first-order/target/release/daybreak-lxxix-succession
+          python3 daybreak-seventy-first-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxix-consumption
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+          if-no-files-found: error

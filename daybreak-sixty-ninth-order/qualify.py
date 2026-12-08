@@ -18,3 +18,17 @@ with tempfile.TemporaryDirectory() as root:
  run("verify",d,False)
  assert (d/"successor.txt").read_bytes()==before["successor.txt"]
  print("PASS retained cross-pair readback, idempotent retry, witness substitution denial and stale ancestry denial")
+
+with tempfile.TemporaryDirectory() as root:
+ d=pathlib.Path(root)/"registry"
+ run("retain",d)
+ for name in ("predecessor.txt","witness.txt","successor.txt"):
+  p=d/name;raw=p.read_bytes()
+  for bad in (b"\xb7"+raw[1:],raw+b"\xff"):
+   p.write_bytes(bad)
+   before={x.name:x.read_bytes() for x in d.iterdir() if x.is_file()}
+   run("verify",d,False)
+   assert before=={x.name:x.read_bytes() for x in d.iterdir() if x.is_file()}
+  p.write_bytes(raw)
+ assert "PASS" in run("verify",d)
+ print("PASS six malformed UTF-8 filesystem denials and unchanged inventories")

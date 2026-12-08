@@ -1,0 +1,18 @@
+name: Daybreak LXXV paired prepared staging integrity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-seventh-order/**'
+      - '.github/workflows/daybreak-lxxv.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cargo test --release --manifest-path daybreak-sixty-seventh-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-sixty-seventh-order/Cargo.toml
+          python3 daybreak-sixty-seventh-order/qualify.py daybreak-sixty-seventh-order/target/release/daybreak-lxxv-succession

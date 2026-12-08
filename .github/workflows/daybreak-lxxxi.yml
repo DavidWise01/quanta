@@ -1,0 +1,38 @@
+name: Daybreak LXXXI internal publication recovery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-third-order/**'
+      - '.github/workflows/daybreak-lxxxi.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical completion archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16182469210/zip > predecessor.zip
+          echo '88bf21fb88cf241dccc60e4fa66125002dca2f0393681f088f170ebff6aba722  predecessor.zip' | sha256sum -c
+      - name: Native internal interruption qualification
+        run: |
+          cargo build --release --manifest-path daybreak-seventy-third-order/Cargo.toml
+          b=daybreak-seventy-third-order/target/release/daybreak-lxxxi-succession
+          python3 daybreak-seventy-third-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxi-completion
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

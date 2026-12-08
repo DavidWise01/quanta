@@ -1,0 +1,41 @@
+name: Daybreak LXXXVI bounded triadic mutation campaign
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-eighth-order/**'
+      - '.github/workflows/daybreak-lxxxvi.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical completion archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > predecessor.zip
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  predecessor.zip' | sha256sum -c
+      - name: Native inherited regression and bounded campaign
+        run: |
+          cargo test --release --manifest-path daybreak-seventy-eighth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-seventy-eighth-order/Cargo.toml
+          b=daybreak-seventy-eighth-order/target/release/daybreak-lxxxvi-succession
+          python3 daybreak-seventy-eighth-order/partition.py "$b" predecessor.zip coverage
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxvi-partial-coverage
+          path: |
+            coverage/
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

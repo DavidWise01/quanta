@@ -1,0 +1,34 @@
+name: Daybreak LXXXVII historical coverage consumption
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-ninth-order/**'
+      - '.github/workflows/daybreak-lxxxvii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical coverage and original mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16226355256/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo 'ae14e935ac1305336ba8f0528b32582c610f7f143efb308058ee541e4f38fe6e  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Preserve and qualify exact mutation domain
+        run: |
+          cmp daybreak-seventy-ninth-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-seventy-ninth-order/Cargo.toml
+          python3 daybreak-seventy-ninth-order/consume.py daybreak-seventy-ninth-order/target/release/daybreak-lxxxvii-succession historical.zip domain.zip coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxvii-partial-coverage
+          path: coverage/
+          if-no-files-found: error

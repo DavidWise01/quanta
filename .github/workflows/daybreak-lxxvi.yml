@@ -1,0 +1,22 @@
+name: Daybreak LXXVI paired prefix bitwise integrity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-eighth-order/**'
+      - '.github/workflows/daybreak-lxxvi.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exhaustive optimized native qualification
+        run: |
+          cargo test --release --manifest-path daybreak-sixty-eighth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-sixty-eighth-order/Cargo.toml
+      - name: Filesystem pairing and interruption qualification
+        run: |
+          python3 daybreak-sixty-eighth-order/qualify.py daybreak-sixty-eighth-order/target/release/daybreak-lxxvi-succession

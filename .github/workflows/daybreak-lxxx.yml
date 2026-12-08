@@ -1,0 +1,39 @@
+name: Daybreak LXXX durable consumed enrollment reconciliation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-second-order/**'
+      - '.github/workflows/daybreak-lxxx.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical consumption archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16175777090/zip > predecessor.zip
+          echo '651a8b19318c1e38486aaa26915b5c4dc12019ffcbdbf5554718f7d4b3932919  predecessor.zip' | sha256sum -c
+      - name: Native reconciliation and interruption qualification
+        run: |
+          cargo build --release --manifest-path daybreak-seventy-second-order/Cargo.toml
+          b=daybreak-seventy-second-order/target/release/daybreak-lxxx-succession
+          python3 daybreak-seventy-second-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+          "$b" reconcile registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxx-completion
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

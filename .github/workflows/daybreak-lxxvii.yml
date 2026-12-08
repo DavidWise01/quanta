@@ -1,0 +1,21 @@
+name: Daybreak LXXVII cross-pair succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-sixty-ninth-order/**'
+      - '.github/workflows/daybreak-lxxvii.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native cross-pair qualification
+        run: |
+          cargo test --release --manifest-path daybreak-sixty-ninth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-sixty-ninth-order/Cargo.toml
+      - name: Retained cross-process qualification
+        run: |
+          python3 daybreak-sixty-ninth-order/qualify.py daybreak-sixty-ninth-order/target/release/daybreak-lxxvii-succession

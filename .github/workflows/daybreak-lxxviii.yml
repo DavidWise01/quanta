@@ -1,0 +1,44 @@
+name: Daybreak LXXVIII retained witness succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventieth-order/**'
+      - '.github/workflows/daybreak-lxxviii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire actual historical workflow identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/runs/48067327056 > parent.json
+          python3 - <<'PY'
+          import json,pathlib
+          p=json.load(open("parent.json"))
+          assert p["id"]==48067327056
+          assert p["head_sha"]=="f74909229315b67b613799fe0c15eeb1e4a21869"
+          assert p["status"]=="completed" and p["conclusion"]=="success"
+          pathlib.Path("external-parent.txt").write_bytes(f'DB77-HOSTED|{p["id"]}|{p["head_sha"]}|{p["status"]}|{p["conclusion"]}'.encode())
+          PY
+      - name: Native and cross-session qualification
+        run: |
+          cargo test --release --manifest-path daybreak-seventieth-order/Cargo.toml
+          cargo build --release --manifest-path daybreak-seventieth-order/Cargo.toml
+          python3 daybreak-seventieth-order/qualify.py daybreak-seventieth-order/target/release/daybreak-lxxviii-succession external-parent.txt
+          daybreak-seventieth-order/target/release/daybreak-lxxviii-succession initialize registry witness external-parent.txt
+          daybreak-seventieth-order/target/release/daybreak-lxxviii-succession verify registry witness external-parent.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxviii-retained-witness
+          path: |
+            external-parent.txt
+            registry/successor.txt
+            witness/parent.txt
+            witness/highwater.txt
+          if-no-files-found: error

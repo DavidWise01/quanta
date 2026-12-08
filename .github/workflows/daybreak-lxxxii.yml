@@ -1,0 +1,41 @@
+name: Daybreak LXXXII exhaustive publication prefix
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-fourth-order/**'
+      - '.github/workflows/daybreak-lxxxii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical completion archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16185965281/zip > predecessor.zip
+          echo 'a11ce8b9923973427c7f01c4f0615c10404fcfbf96eca983dbe9b405a8f749dd  predecessor.zip' | sha256sum -c
+      - name: Native exhaustive prefix qualification
+        run: |
+          cargo test --release --manifest-path daybreak-seventy-fourth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-seventy-fourth-order/Cargo.toml
+      - name: Filesystem interruption and prefix qualification
+        run: |
+          b=daybreak-seventy-fourth-order/target/release/daybreak-lxxxii-succession
+          python3 daybreak-seventy-fourth-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxii-completion
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

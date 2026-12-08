@@ -71,25 +71,22 @@ with tempfile.TemporaryDirectory() as root:
  print('PASS two out-of-order empty staging denials and unchanged inventories')
 
 with tempfile.TemporaryDirectory() as root:
- # Pairwise temporal order: downstream staging without its predecessor is denied.
- for first,second in [('prepare','record'),('record','pin'),('prepare','pin')]:
-  d=pathlib.Path(root)/f'{first}-{second}-r';j=d.with_name(d.name+'-w')
+ # An actual downstream publication fragment must exist before its predecessor is removed.
+ scenarios=[
+  ('prepare-record','record-written','prepare-3.txt','w'),
+  ('record-pin','pin-written','record-3.txt','r'),
+  ('prepare-pin','pin-written','prepare-3.txt','w'),
+ ]
+ for label,stop,predecessor,where in scenarios:
+  d=pathlib.Path(root)/f'{label}-r';j=d.with_name(d.name+'-w')
   run('initialize',d,j)
-  if first=='prepare':
-   run('admit',d,j,'prepare-linked',code=91)
-  elif first=='record':
-   run('admit',d,j,'prepare-directory-synced',code=91)
-   run('reconcile',d,j)
-   run('admit',d,j,'record-linked',code=91)
-  else:
-   run('admit',d,j,'prepare-directory-synced',code=91)
-   run('reconcile',d,j)
-   run('admit',d,j,'record-directory-synced',code=91)
+  run('admit',d,j,stop,code=91)
+  base=d if where=='r' else j
+  # Confirm downstream staging is retained, then remove its required predecessor.
+  assert list(d.glob('record-3.txt.pending')) or list(j.glob('pin-3.txt.pending')) or list(j.glob('prepare-3.txt.pending'))
+  (base/predecessor).unlink()
   before=[(str(x),x.read_bytes()) for z in (d,j) for x in sorted(z.iterdir())]
-  # Remove required predecessor to model an orphaned downstream fragment.
-  if second=='record':
-   (j/'prepare-3.txt').unlink()
-  elif second=='pin':
-   (d/'record-3.txt').unlink()
   run('reconcile',d,j,code=-1)
- print('PASS three ordered paired filesystem denial scenarios')
+  after=[(str(x),x.read_bytes()) for z in (d,j) for x in sorted(z.iterdir())]
+  assert before==after
+ print('PASS three downstream-staging-with-missing-predecessor denials; retained inventories unchanged')

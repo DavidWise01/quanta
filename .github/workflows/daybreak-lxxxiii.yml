@@ -1,0 +1,41 @@
+name: Daybreak LXXXIII paired canonical prefix succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-fifth-order/**'
+      - '.github/workflows/daybreak-lxxxiii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical completion archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16185753706/zip > predecessor.zip
+          echo '86ba4fb67b9e2139eaf54797418f024baf7d7ca76753ea807b017bd7b5517eaf  predecessor.zip' | sha256sum -c
+      - name: Native exhaustive paired prefix qualification
+        run: |
+          cargo test --release --manifest-path daybreak-seventy-fifth-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-seventy-fifth-order/Cargo.toml
+      - name: Filesystem interruption and ancestry qualification
+        run: |
+          b=daybreak-seventy-fifth-order/target/release/daybreak-lxxxiii-succession
+          python3 daybreak-seventy-fifth-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxiii-completion
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

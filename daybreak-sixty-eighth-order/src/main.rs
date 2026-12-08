@@ -127,11 +127,11 @@ fn paired_gate(a:&[u8],b:&[u8],x:&[u8],y:&[u8],ap:bool,bp:bool)->bool{
  let pairs:[(&[u8],&[u8]);3]=[(e[2].as_bytes(),e[2].as_bytes()),(e[2].as_bytes(),high.as_bytes()),(e[2].as_bytes(),high.as_bytes())];
  let mut prefix_pairs=0u64;let mut mutation_assertions=0u64;let mut accepted_controls=0u64;
  for (left,right) in pairs{
-  for i in 0..left.len(){for j in 0..right.len(){
+  for i in 0..=left.len(){for j in 0..=right.len(){
    prefix_pairs+=1;let x=&left[..i];let y=&right[..j];
    for ap in [false,true]{for bp in [false,true]{
     let baseline=paired_gate(left,right,x,y,ap,bp);
-    let want=match(ap,bp){(false,false)=>j==0,(false,true)=>false,(true,false)=>i==left.len()-1,(true,true)=>i==left.len()-1&&j==right.len()-1};
+    let want=match(ap,bp){(false,false)=>j==0,(false,true)=>false,(true,false)=>i==left.len(),(true,true)=>i==left.len()-1&&j==right.len()};
     assert_eq!(baseline,want);if baseline{accepted_controls+=1;}
     let mut mx=x.to_vec();
     for k in 0..mx.len(){for bit in 0..8{mx[k]^=1<<bit;assert!(!paired_gate(left,right,&mx,y,ap,bp));mx[k]^=1<<bit;mutation_assertions+=1;}}

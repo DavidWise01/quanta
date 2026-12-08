@@ -1,0 +1,42 @@
+name: Daybreak LXXXV triadic ancestry qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-seventy-seventh-order/**'
+      - '.github/workflows/daybreak-lxxxv.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical completion archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16194745977/zip > predecessor.zip
+          echo '1cb026437810bb0b26e911759226f019f7ac11fb5911baf14d71d94528f9ab65  predecessor.zip' | sha256sum -c
+      - name: Native exhaustive eight-state qualification
+        run: |
+          cargo test --release --manifest-path daybreak-seventy-seventh-order/Cargo.toml -- --nocapture
+          cargo build --release --manifest-path daybreak-seventy-seventh-order/Cargo.toml
+      - name: Filesystem interruption and triadic ancestry qualification
+        run: |
+          b=daybreak-seventy-seventh-order/target/release/daybreak-lxxxv-succession
+          python3 daybreak-seventy-seventh-order/qualify.py "$b" predecessor.zip
+          mkdir consumption
+          "$b" initialize registry witness consumption predecessor.zip
+          "$b" verify registry witness consumption predecessor.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxv-completion
+          path: |
+            registry/successor.txt
+            witness/highwater.txt
+            consumption/consumed.txt
+            consumption/complete.txt
+          if-no-files-found: error

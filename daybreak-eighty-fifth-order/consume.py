@@ -113,16 +113,16 @@ def main():
  b=str(pathlib.Path(sys.argv[2]).resolve());p=pathlib.Path(sys.argv[3]).resolve();d=pathlib.Path(sys.argv[4]).resolve();root=pathlib.Path(sys.argv[5]).resolve()
  require(H(d.read_bytes())==D)
  paths=list(map(pathlib.Path,sys.argv[6:]))+[p]
- files,history=anchor(p);raw=encode(registry());ancestry(paths,files,history,raw)
+ files,history=anchor(p);registry_bytes=encode(registry());ancestry(paths,files,history,registry_bytes)
  for i in range(5):
-  deny(lambda:ancestry(paths[:i]+paths[i+1:],files,history,raw))
+  deny(lambda:ancestry(paths[:i]+paths[i+1:],files,history,registry_bytes))
   rows=registry();rows[i]["artifact"]+=1;deny(lambda:validate_registry(encode(rows)))
   rows=registry();rows[i]["digest"]=D;deny(lambda:validate_registry(encode(rows)))
   rows=registry();rows[i]["parent_archive"]=D;deny(lambda:validate_registry(encode(rows)))
  for i in range(4):
-  bad=list(paths);bad[i],bad[i+1]=bad[i+1],bad[i];deny(lambda:ancestry(bad,files,history,raw))
-  bad=list(paths);bad[i]=p;deny(lambda:ancestry(bad,files,history,raw))
- for bad in (raw[:-1],raw+b" ",encode(registry()[:-1]),encode(registry()+registry()[-1:])):
+  bad=list(paths);bad[i],bad[i+1]=bad[i+1],bad[i];deny(lambda:ancestry(bad,files,history,registry_bytes))
+  bad=list(paths);bad[i]=p;deny(lambda:ancestry(bad,files,history,registry_bytes))
+ for bad in (registry_bytes[:-1],registry_bytes+b" ",encode(registry()[:-1]),encode(registry()+registry()[-1:])):
   deny(lambda:validate_registry(bad))
  with tempfile.TemporaryDirectory() as tmp:
   base=pathlib.Path(tmp);l=base/"ledger";j=base/"highwater";setup(l,j,p)
@@ -136,11 +136,16 @@ def main():
   for r in old:
    deny(lambda:admit(l,j,p,r))
   for r in old:
-   f=l/name(r);raw=f.read_bytes()
-   for bad in (None,raw[:-1],b"foreign"):
+   f=l/name(r);receipt_bytes=f.read_bytes()
+   for bad in (None,receipt_bytes[:-1],b"foreign"):
     if bad is None:f.unlink()
     else:f.write_bytes(bad)
-    verify_process(l,j,p,False);f.write_bytes(raw)
+    verify_process(l,j,p,False);f.write_bytes(receipt_bytes)
+  require(validate_registry(registry_bytes)==registry())
+  deny(lambda:validate_registry(receipt_bytes))
+  publish(base/"registry.json",registry_bytes)
+  require((base/"registry.json").read_bytes()==registry_bytes)
+  require(validate_registry((base/"registry.json").read_bytes())==registry())
   bad=base/"bad.zip";bad.write_bytes(p.read_bytes()+b"x");verify_process(l,j,bad,False)
   verify_process(l,j,base/"absent.zip",False)
   verify_process(l,j,p,True)
@@ -157,7 +162,8 @@ def main():
   count=sum(e-s for t,s,e in inv);require(count==2452000000)
   report={"schema":"DB93-coverage-v1","archive":D,"parent_archive":P,"target":sum(T),"executed":count,"new":400000000,"remaining":sum(T)-count,"full_coverage":False,"highwater":prev,"ranges":[{"triad":t,"start":s,"end":e,"count":e-s,"receipt_sha256":H((l/name((t,s,e))).read_bytes())} for t,s,e in sorted(inv)]}
   publish(root/"coverage.json",encode(report))
-  publish(root/"registry.json",raw)
+  require(validate_registry(registry_bytes)==registry())
+  publish(root/"registry.json",registry_bytes)
   require(validate_registry((root/"registry.json").read_bytes())==registry())
  print("PASS canonical registry, 36 original receipts, 17 historical checkpoints, 32 registry and sequence denials, 400000000 new assertions, 2452000000 cumulative")
 if __name__=="__main__":main()

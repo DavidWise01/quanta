@@ -1,0 +1,43 @@
+name: Daybreak XCV one-use registry consumption
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-seventh-order/**'
+      - '.github/workflows/daybreak-xcv.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned historical chain and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16335641730/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16330565230/zip > xciii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16315993425/zip > xcii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16299477819/zip > xci.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16288290329/zip > xc.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > lxxxix.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16236707933/zip > lxxxviii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '902c089d01ba91180f0e1e2bd8960eb4c47f12a5abad9be7433a63c40c334ed0  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify durable registry and bounded succession
+        run: |
+          cmp daybreak-eighty-seventh-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-seventh-order/Cargo.toml
+          python3 daybreak-eighty-seventh-order/consume.py campaign daybreak-eighty-seventh-order/target/release/daybreak-xcv-succession historical.zip domain.zip coverage lxxxviii.zip lxxxix.zip xc.zip xci.zip xcii.zip xciii.zip
+          python3 daybreak-eighty-seventh-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+          python3 daybreak-eighty-seventh-order/consume.py verify-registry coverage historical.zip
+          python3 daybreak-eighty-seventh-order/consume.py verify-consumption coverage historical.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xcv-partial-coverage
+          path: coverage/
+          if-no-files-found: error

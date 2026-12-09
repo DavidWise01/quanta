@@ -1,0 +1,35 @@
+name: Daybreak LXXXIX retained highwater succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-first-order/**'
+      - '.github/workflows/daybreak-lxxxix.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire exact historical coverage and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16236707933/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '0f9ff1b7f2b773e31bbca891e5984590d20878f3554f59c34a6c812ff5a59d32  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify cross-session highwater and bounded succession
+        run: |
+          cmp daybreak-eighty-first-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-first-order/Cargo.toml
+          python3 daybreak-eighty-first-order/consume.py campaign daybreak-eighty-first-order/target/release/daybreak-lxxxix-succession historical.zip domain.zip coverage
+          python3 daybreak-eighty-first-order/consume.py verify coverage/ledger coverage/highwater
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-lxxxix-partial-coverage
+          path: coverage/
+          if-no-files-found: error

@@ -1,0 +1,39 @@
+name: Daybreak XCIII canonical historical ancestry registry
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-fifth-order/**'
+      - '.github/workflows/daybreak-xciii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned historical chain and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16315993425/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16299477819/zip > xci.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16288290329/zip > xc.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > lxxxix.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16236707933/zip > lxxxviii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '959a70cd538e482eaebd95c738c718a971b4448e104268eb91f60a2c1f456738  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify canonical registry and bounded succession
+        run: |
+          cmp daybreak-eighty-fifth-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-fifth-order/Cargo.toml
+          python3 daybreak-eighty-fifth-order/consume.py campaign daybreak-eighty-fifth-order/target/release/daybreak-xciii-succession historical.zip domain.zip coverage lxxxviii.zip lxxxix.zip xc.zip xci.zip
+          python3 daybreak-eighty-fifth-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xciii-partial-coverage
+          path: coverage/
+          if-no-files-found: error

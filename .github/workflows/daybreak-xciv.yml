@@ -1,0 +1,41 @@
+name: Daybreak XCIV durable canonical registry succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-sixth-order/**'
+      - '.github/workflows/daybreak-xciv.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned historical chain and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16330565230/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16315993425/zip > xcii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16299477819/zip > xci.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16288290329/zip > xc.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > lxxxix.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16236707933/zip > lxxxviii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '80aa0a70092ffec836d0f0f488c60cdbbe3d28d7a099f8464702e38c9c948e96  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify durable registry and bounded succession
+        run: |
+          cmp daybreak-eighty-sixth-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-sixth-order/Cargo.toml
+          python3 daybreak-eighty-sixth-order/consume.py campaign daybreak-eighty-sixth-order/target/release/daybreak-xciv-succession historical.zip domain.zip coverage lxxxviii.zip lxxxix.zip xc.zip xci.zip xcii.zip
+          python3 daybreak-eighty-sixth-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+          python3 daybreak-eighty-sixth-order/consume.py verify-registry coverage historical.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xciv-partial-coverage
+          path: coverage/
+          if-no-files-found: error

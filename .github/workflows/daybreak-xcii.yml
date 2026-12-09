@@ -1,0 +1,38 @@
+name: Daybreak XCII recursive checkpoint ancestry
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-fourth-order/**'
+      - '.github/workflows/daybreak-xcii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned historical chain and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16299477819/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16288290329/zip > xc.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > lxxxix.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16236707933/zip > lxxxviii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '6c879be5c5ab110f6ba496cbb494000b85d97d35e183f0b8a27a5c31da8a0cca  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify recursive ancestry and bounded succession
+        run: |
+          cmp daybreak-eighty-fourth-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-fourth-order/Cargo.toml
+          python3 daybreak-eighty-fourth-order/consume.py campaign daybreak-eighty-fourth-order/target/release/daybreak-xcii-succession historical.zip domain.zip coverage lxxxviii.zip lxxxix.zip xc.zip
+          python3 daybreak-eighty-fourth-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xcii-partial-coverage
+          path: coverage/
+          if-no-files-found: error

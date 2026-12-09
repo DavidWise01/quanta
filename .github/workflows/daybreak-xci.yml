@@ -1,0 +1,37 @@
+name: Daybreak XCI external successor checkpoint
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-third-order/**'
+      - '.github/workflows/daybreak-xci.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned successor, prior anchor and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16288290329/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > prior.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo 'c1f306069e17957cea6b28ef6b56407da049c2fca9ee8ce2a37a05911cbd9090  historical.zip' | sha256sum -c
+          echo '3c8070010d37595a1926543132d96d70f8b7a8079f4aa571d43f9be13a66327c  prior.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify anchored successor and bounded succession
+        run: |
+          cmp daybreak-eighty-third-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-third-order/Cargo.toml
+          python3 daybreak-eighty-third-order/consume.py campaign daybreak-eighty-third-order/target/release/daybreak-xci-succession historical.zip domain.zip coverage prior.zip
+          python3 daybreak-eighty-third-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xci-partial-coverage
+          path: coverage/
+          if-no-files-found: error

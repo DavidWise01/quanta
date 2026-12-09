@@ -1,0 +1,35 @@
+name: Daybreak XC external historical anchor
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-second-order/**'
+      - '.github/workflows/daybreak-xc.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned external anchor and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '3c8070010d37595a1926543132d96d70f8b7a8079f4aa571d43f9be13a66327c  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify anchored baseline and bounded succession
+        run: |
+          cmp daybreak-eighty-second-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-second-order/Cargo.toml
+          python3 daybreak-eighty-second-order/consume.py campaign daybreak-eighty-second-order/target/release/daybreak-xc-succession historical.zip domain.zip coverage
+          python3 daybreak-eighty-second-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xc-partial-coverage
+          path: coverage/
+          if-no-files-found: error

@@ -1,0 +1,46 @@
+name: Daybreak XCVII recursive historical consumption succession
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daybreak-eighty-ninth-order/**'
+      - '.github/workflows/daybreak-xcvii.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned historical chain and frozen mutation domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/DavidWise01/quanta/actions/artifacts/16342785467/zip > historical.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16337076148/zip > xcv.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16335641730/zip > xciv.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16330565230/zip > xciii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16315993425/zip > xcii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16299477819/zip > xci.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16288290329/zip > xc.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16243616285/zip > lxxxix.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16236707933/zip > lxxxviii.zip
+          gh api repos/DavidWise01/quanta/actions/artifacts/16210021173/zip > domain.zip
+          echo '3466ab3ead9614906e4123de526479c8f1fd085a52a3eb539c1d494b2a369607  historical.zip' | sha256sum -c
+          echo 'cdd7b4da1c96f0dfb5463724b43862e64d41ff15d979895d241e63ad5d1a7fe7  domain.zip' | sha256sum -c
+      - name: Qualify durable registry and bounded succession
+        run: |
+          cmp daybreak-eighty-ninth-order/src/main.rs daybreak-seventy-eighth-order/src/main.rs
+          cargo build --release --manifest-path daybreak-eighty-ninth-order/Cargo.toml
+          python3 daybreak-eighty-ninth-order/consume.py campaign daybreak-eighty-ninth-order/target/release/daybreak-xcvii-succession historical.zip domain.zip coverage lxxxviii.zip lxxxix.zip xc.zip xci.zip xcii.zip xciii.zip xciv.zip xcv.zip
+          python3 daybreak-eighty-ninth-order/consume.py verify coverage/ledger coverage/highwater historical.zip
+          python3 daybreak-eighty-ninth-order/consume.py verify-registry coverage historical.zip
+          python3 daybreak-eighty-ninth-order/consume.py verify-consumption coverage historical.zip
+          python3 daybreak-eighty-ninth-order/consume.py verify-history coverage historical.zip xcv.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daybreak-xcvii-partial-coverage
+          path: coverage/
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+name: Daybreak XCVIII native commitment primitive
+on:
+  push:
+    paths:
+      - 'daybreak-ninetieth-order/**'
+      - '.github/workflows/daybreak-xcviii.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path daybreak-ninetieth-order/Cargo.toml

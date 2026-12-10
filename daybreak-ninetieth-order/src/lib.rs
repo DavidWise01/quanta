@@ -116,3 +116,79 @@ pub mod persistent {
         }
     }
 }
+
+pub mod recovery {
+    use super::*;
+    use fs2::FileExt;
+    use std::{fs::{self,File,OpenOptions},io,path::Path};
+    fn invalid() -> io::Error { io::Error::new(io::ErrorKind::InvalidData,"recovery evidence mismatch") }
+    #[derive(Debug,PartialEq,Eq)]
+    pub enum State { Original, Recovered, Completed }
+    /// Both tips and original pairs must be authenticated externally.
+    pub fn recover(root:&Path, genesis:Hash, originals:&[(&[u8], &[u8])], predecessor:Hash, c:&[u8], f:&[u8], successor:Hash) -> io::Result<State> {
+        let lock=OpenOptions::new().create(true).read(true).write(true).open(root.join("registry.lock"))?;
+        lock.lock_exclusive()?;
+        let mut before=Vec::new();
+        let mut tip=genesis;
+        let mut seen=HashSet::new();
+        for (a,b) in originals {
+            if a.is_empty() || b.is_empty() || !seen.insert(hash(a)) { return Err(invalid()); }
+            let row=Row::new(tip,a,b); before.extend_from_slice(&row.encode()); tip=row.commitment;
+        }
+        if tip!=predecessor || c.is_empty() || f.is_empty() || !seen.insert(hash(c)) { return Err(invalid()); }
+        let row=Row::new(tip,c,f);
+        if row.commitment!=successor { return Err(invalid()); }
+        let mut after=before.clone(); after.extend_from_slice(&row.encode());
+        let p=root.join("registry.bin"); let q=root.join("registry.pending");
+        if !fs::symlink_metadata(&p)?.file_type().is_file() { return Err(invalid()); }
+        let raw=fs::read(&p)?;
+        match fs::symlink_metadata(&q) {
+            Err(e) if e.kind()==io::ErrorKind::NotFound => {
+                if raw==before { Ok(State::Original) }
+                else if raw==after { File::open(&p)?.sync_all()?; File::open(root)?.sync_all()?; Ok(State::Completed) }
+                else { Err(invalid()) }
+            }
+            Err(e)=>Err(e),
+            Ok(m)=>{
+                if !m.file_type().is_file() || raw!=before || fs::read(&q)?!=after { return Err(invalid()); }
+                File::open(&q)?.sync_all()?;
+                fs::rename(&q,&p)?;
+                File::open(root)?.sync_all()?;
+                if fs::read(&p)?!=after { return Err(invalid()); }
+                Ok(State::Recovered)
+            }
+        }
+    }
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn recovery_boundaries() {
+            let root=std::env::temp_dir().join(format!("db98r2-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&root).unwrap();
+            let p=root.join("registry.bin"); let q=root.join("registry.pending");
+            let g=hash(b"genesis"); let a=Row::new(g,b"c1",b"f1"); let b=Row::new(a.commitment,b"c2",b"f2");
+            let old=a.encode().to_vec(); let mut next=old.clone(); next.extend_from_slice(&b.encode());
+            let pairs:&[(&[u8], &[u8])]=&[(b"c1",b"f1")];
+            let run=||recover(&root,g,pairs,a.commitment,b"c2",b"f2",b.commitment);
+            assert!(run().is_err());
+            fs::write(&p,&old).unwrap();
+            assert_eq!(run().unwrap(),State::Original);
+            for bad in [vec![],next[..255].to_vec(),vec![0;256]] {
+                fs::write(&q,&bad).unwrap();
+                assert!(run().is_err());
+                assert_eq!(fs::read(&p).unwrap(),old);
+                assert_eq!(fs::read(&q).unwrap(),bad);
+            }
+            fs::write(&q,&next).unwrap();
+            assert!(recover(&root,g,pairs,a.commitment,b"c2",b"f2",g).is_err());
+            assert_eq!(run().unwrap(),State::Recovered);
+            assert_eq!(fs::read(&p).unwrap(),next);
+            assert!(!q.exists());
+            assert_eq!(run().unwrap(),State::Completed);
+            fs::write(&q,&next).unwrap();
+            assert!(run().is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+}

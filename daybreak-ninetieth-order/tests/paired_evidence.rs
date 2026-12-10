@@ -4,18 +4,19 @@ use std::fs::{self,OpenOptions};
 
 #[test]
 fn bounded_paired_evidence(){
- let base=std::env::temp_dir().join(format!("db98r9-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+ for first_bit in 0..2 {
+ let base=std::env::temp_dir().join(format!("db98r10-{first_bit}-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
  fs::create_dir(&base).unwrap();
  let g=hash(b"genesis");let a=Row::new(g,b"original",b"complete");let b=Row::new(a.commitment,b"pending",b"finished");
  let original=a.encode().to_vec();let mut successor=original.clone();successor.extend_from_slice(&b.encode());
  let pairs:&[(&[u8],&[u8])]=&[(b"original",b"complete")];
- let start=0usize; let end=3583usize;
+ let start=0usize; let end=3583usize-first_bit;
  let mut receipt=Vec::new();
  let mut denied=0;let mut accepted=0;let mut competing=0;
  for order in ["ABC","ACB","BAC","BCA","CAB","CBA"]{
   for ordinal in start..=end{
    let authentic=ordinal==end;
-   let (first,second)=if authentic{(3584,3584)}else{(0,ordinal+1)};
+   let (first,second)=if authentic{(3584,3584)}else{(first_bit,ordinal+first_bit+1)};
    let bit=ordinal;
    let root=base.join(format!("{order}-{bit}"));fs::create_dir(&root).unwrap();
    let p=root.join("registry.bin");let q=root.join("registry.pending");
@@ -44,10 +45,19 @@ fn bounded_paired_evidence(){
    fs::remove_dir_all(root).unwrap();
   }
  }
- assert_eq!((accepted,denied,competing),(6,21498,21504));
- let out=std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("r9-receipt.txt");
+ assert_eq!((accepted,denied,competing),(6,6*end,6*(end+1)));
+ let out=std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("r{}-receipt.txt",9+first_bit));
  let digest=hash(&receipt);let hex:String=digest.iter().map(|b|format!("{b:02x}")).collect();
+ if first_bit==0 {assert_eq!(hex,"f3c6e7c9e1de37bb4465432832c2f8d66534451d2fedff53715cdc062c0e0617");}
  receipt.extend_from_slice(format!("SHA256|{hex}\n").as_bytes());
+ if first_bit==1 {
+ let prior=std::fs::read(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("r9-receipt.txt")).unwrap();
+ let prior_body=&prior[..prior.len()-72];
+ let mut chain=hash(prior_body).to_vec();chain.extend_from_slice(&digest);
+ let chained:String=hash(&chain).iter().map(|b|format!("{b:02x}")).collect();
+ fs::write(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("r10-chain.txt"),format!("PREDECESSOR|f3c6e7c9e1de37bb4465432832c2f8d66534451d2fedff53715cdc062c0e0617\nSUCCESSOR|{hex}\nCHAIN|{chained}\n")).unwrap();
+ }
  fs::write(out,receipt).unwrap();
  fs::remove_dir_all(base).unwrap();
+ }
 }

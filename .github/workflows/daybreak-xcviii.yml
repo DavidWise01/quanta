@@ -19,3 +19,10 @@ jobs:
           name: db98r9-paired-receipt
           path: daybreak-ninetieth-order/r9-receipt.txt
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db98r10-paired-receipt
+          path: |
+            daybreak-ninetieth-order/r10-receipt.txt
+            daybreak-ninetieth-order/r10-chain.txt
+          if-no-files-found: error

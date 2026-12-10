@@ -4,8 +4,8 @@ use std::fs::{self,OpenOptions};
 
 #[test]
 fn bounded_paired_evidence(){
- for first_bit in 0..9 {
- let base=std::env::temp_dir().join(format!("db98r17-{first_bit}-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+ for first_bit in 0..10 {
+ let base=std::env::temp_dir().join(format!("db98r18-{first_bit}-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
  fs::create_dir(&base).unwrap();
  let g=hash(b"genesis");let a=Row::new(g,b"original",b"complete");let b=Row::new(a.commitment,b"pending",b"finished");
  let original=a.encode().to_vec();let mut successor=original.clone();successor.extend_from_slice(&b.encode());
@@ -56,6 +56,7 @@ fn bounded_paired_evidence(){
  if first_bit==5 {assert_eq!(hex,"b4fcbcc912a34b6f8334232e52a69eea7002c2f9e0dabfeb2339caa0b7caa479");}
  if first_bit==6 {assert_eq!(hex,"a997af288fb2b5c9f7dbd7a1471cd0b6b3493611e3ed258b2a0af8044ad8bd22");}
  if first_bit==7 {assert_eq!(hex,"373d3974a1c53c973b7f7d89cca7f8c4cc4f674eac1f7d95d280c567ca17d678");}
+ if first_bit==8 {assert_eq!(hex,"11a1968d0f41eeed0b2fbd89b99daf387d5dcf8b0107e511e2d6b6ad32bd72eb");}
  receipt.extend_from_slice(format!("SHA256|{hex}\n").as_bytes());
  if first_bit==1 {
  let prior=std::fs::read(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("r9-receipt.txt")).unwrap();
@@ -133,6 +134,16 @@ fn bounded_paired_evidence(){
  chain.extend_from_slice(&digest);
  let chained:String=hash(&chain).iter().map(|b|format!("{b:02x}")).collect();
  fs::write(dir.join("r17-chain.txt"),format!("PREDECESSOR|{prior}\nSUCCESSOR|{hex}\nCHAIN|{chained}\n")).unwrap();
+ }
+ if first_bit==9 {
+ let prior="cf39009b8d2b54762d066bbfd4f13747bad0bdd1850fd4889a55040fabd72077";
+ let expected=format!("PREDECESSOR|f3966156be78ca890c0300807da6aefc23eacfced9165b7aadb3800875b59e31\nSUCCESSOR|11a1968d0f41eeed0b2fbd89b99daf387d5dcf8b0107e511e2d6b6ad32bd72eb\nCHAIN|{prior}\n");
+ let dir=std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+ assert_eq!(fs::read(dir.join("r17-chain.txt")).unwrap(),expected.as_bytes());
+ let mut chain:Vec<u8>=(0..64).step_by(2).map(|i|u8::from_str_radix(&prior[i..i+2],16).unwrap()).collect();
+ chain.extend_from_slice(&digest);
+ let chained:String=hash(&chain).iter().map(|b|format!("{b:02x}")).collect();
+ fs::write(dir.join("r18-chain.txt"),format!("PREDECESSOR|{prior}\nSUCCESSOR|{hex}\nCHAIN|{chained}\n")).unwrap();
  }
  fs::write(out,receipt).unwrap();
  fs::remove_dir_all(base).unwrap();

@@ -187,3 +187,10 @@ jobs:
             daybreak-ninetieth-order/r33-receipt.txt
             daybreak-ninetieth-order/r33-chain.txt
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db98r34-paired-receipt
+          path: |
+            daybreak-ninetieth-order/r34-receipt.txt
+            daybreak-ninetieth-order/r34-chain.txt
+          if-no-files-found: error

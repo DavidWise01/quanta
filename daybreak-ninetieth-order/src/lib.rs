@@ -48,3 +48,71 @@ mod tests {
         assert!(!verify(g,&[a,replay.clone()],&[(b"c1",b"f1"),(b"c1",b"f2")],replay.commitment));
     }
 }
+
+pub mod persistent {
+    use super::*;
+    use std::{fs::{self,File,OpenOptions},io::{self,Write},path::Path};
+    use fs2::FileExt;
+    fn invalid() -> io::Error { io::Error::new(io::ErrorKind::InvalidData,"registry evidence mismatch") }
+    // Dedicated, trusted directory; all writers must use the same lock.
+    // The caller supplies authenticated originals and an externally retained tip.
+    pub fn append(root: &Path, genesis: Hash, originals: &[(&[u8], &[u8])], expected_tip: Hash, c: &[u8], f: &[u8]) -> io::Result<Hash> {
+        let lock = OpenOptions::new().create(true).read(true).write(true).open(root.join("registry.lock"))?;
+        lock.lock_exclusive()?;
+        let path = root.join("registry.bin");
+        let pending = root.join("registry.pending");
+        if fs::symlink_metadata(&pending).is_ok() || !fs::symlink_metadata(&path)?.file_type().is_file() { return Err(invalid()); }
+        let raw = fs::read(&path)?;
+        let mut expected = Vec::new();
+        let mut tip = genesis;
+        let mut seen = HashSet::new();
+        for (a,b) in originals {
+            if a.is_empty() || b.is_empty() || !seen.insert(hash(a)) { return Err(invalid()); }
+            let row = Row::new(tip,a,b);
+            expected.extend_from_slice(&row.encode());
+            tip = row.commitment;
+        }
+        if raw != expected || tip != expected_tip || c.is_empty() || f.is_empty() || !seen.insert(hash(c)) { return Err(invalid()); }
+        let row = Row::new(tip,c,f);
+        expected.extend_from_slice(&row.encode());
+        let mut file = OpenOptions::new().write(true).create_new(true).open(&pending)?;
+        file.write_all(&expected)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&pending,&path)?;
+        File::open(root)?.sync_all()?;
+        if fs::read(&path)? != expected { return Err(invalid()); }
+        Ok(row.commitment)
+    }
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn retained_history() {
+            let root = std::env::temp_dir().join(format!("db98r-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&root).unwrap();
+            let p = root.join("registry.bin");
+            let g = hash(b"genesis");
+            assert!(append(&root,g,&[],g,b"c1",b"f1").is_err());
+            fs::write(&p,[]).unwrap();
+            let t = append(&root,g,&[],g,b"c1",b"f1").unwrap();
+            let old = fs::read(&p).unwrap();
+            let pairs: &[(&[u8], &[u8])] = &[(b"c1",b"f1")];
+            assert!(append(&root,g,pairs,t,b"c1",b"f2").is_err());
+            assert!(append(&root,g,&[],g,b"c2",b"f2").is_err());
+            fs::write(root.join("registry.pending"),b"partial").unwrap();
+            assert!(append(&root,g,pairs,t,b"c2",b"f2").is_err());
+            assert_eq!(fs::read(&p).unwrap(),old);
+            fs::remove_file(root.join("registry.pending")).unwrap();
+            fs::write(&p,&old[..127]).unwrap();
+            assert!(append(&root,g,pairs,t,b"c2",b"f2").is_err());
+            fs::write(&p,&old).unwrap();
+            let t2 = append(&root,g,pairs,t,b"c2",b"f2").unwrap();
+            let bytes=fs::read(&p).unwrap();
+            assert_eq!(bytes.len(),256);
+            assert!(bytes.starts_with(&old));
+            assert_eq!(t2,Row::new(t,b"c2",b"f2").commitment);
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+}

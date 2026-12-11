@@ -418,6 +418,35 @@ pub mod qualification_ranges {
         if reg.tip()!=pin{return Err(Denial::Stale)}
         Ok(reg)
     }
+    /// Existing journal and externally retained predecessor required.
+    /// After rename, errors may indicate uncertain commit; reconcile before retry.
+    pub fn append_receipt(root:&std::path::Path,fixture:Hash,witness:ed25519_dalek::VerifyingKey,pin:Hash,r:&ExecutionReceipt,sig:[u8;64])->std::io::Result<Hash>{
+        use std::{fs,io::{self,Read,Write}};
+        use fs2::FileExt;
+        let invalid=||io::Error::new(io::ErrorKind::InvalidData,"receipt admission denied");
+        let lock=fs::OpenOptions::new().read(true).write(true).create(true).open(root.join("qualification.lock"))?;
+        lock.lock_exclusive()?;
+        let original=root.join("qualification.bin");let pending=root.join("qualification.pending");
+        match fs::symlink_metadata(&pending){
+            Ok(_)=>return Err(invalid()),
+            Err(e) if e.kind()==io::ErrorKind::NotFound=>{},
+            Err(e)=>return Err(e),
+        }
+        let mut bytes=Vec::new();
+        fs::File::open(&original)?.take((RANGES*RECEIPT_WIDTH+1) as u64).read_to_end(&mut bytes)?;
+        let mut reg=replay_receipts(fixture,witness,&bytes,pin).map_err(|_|invalid())?;
+        let next=reg.admit(r,sig).map_err(|_|invalid())?;
+        bytes.extend(encode_receipt(r,sig));
+        let mut file=fs::OpenOptions::new().write(true).create_new(true).open(&pending)?;
+        file.write_all(&bytes)?;file.sync_all()?;drop(file);
+        fs::rename(&pending,&original)?;
+        fs::File::open(root)?.sync_all()?;
+        let mut retained=Vec::new();
+        fs::File::open(&original)?.take((RANGES*RECEIPT_WIDTH+1) as u64).read_to_end(&mut retained)?;
+        if retained!=bytes{return Err(invalid())}
+        replay_receipts(fixture,witness,&retained,next).map_err(|_|invalid())?;
+        Ok(next)
+    }
     #[cfg(test)]
     mod tests {
         use super::*;

@@ -409,7 +409,11 @@ pub mod journal {
     /// All three enrolled regulators must approve the exact archive and next vessel.
     /// Returned commitment is evidence only; durable one-use consumption is external.
     pub fn verify_succession(en:&Enrollment,archive:&[u8],tip:Hash,next:Hash,signatures:[[u8;64];3])->io::Result<Hash>{
-        let mut m=succession_message(en,archive,tip,next)?;
+        let m=succession_message(en,archive,tip,next)?;
+        verify_succession_signatures(en,m,signatures)
+    }
+    // Private helper: only the public verifier constructs the authenticated message.
+    fn verify_succession_signatures(en:&Enrollment,mut m:Vec<u8>,signatures:[[u8;64];3])->io::Result<Hash>{
         for (k,s) in en.keys.iter().zip(signatures.iter()){
             k.verify_strict(&m,&ed25519_dalek::Signature::from_bytes(s)).map_err(|_|invalid())?;
         }
@@ -619,6 +623,20 @@ pub mod journal {
             let tip=e.state().tip();let next=[9;32];let m=succession_message(&en,&archive,tip,next).unwrap();
             let sig=k.each_ref().map(|key|key.sign(&m).to_bytes());
             let receipt=verify_succession(&en,&archive,tip,next,sig).unwrap();
+            // Reuse the exact authenticated message to avoid replaying 1024 records
+            // for each signature mutation. Public interface controls remain intact.
+            let archive_digest=hash(&archive);
+            let mut mutation_denials=0usize;
+            for bit in 0..1536{
+                let mut bad=sig;
+                bad[bit/512][(bit%512)/8]^=1u8<<(bit%8);
+                assert!(verify_succession_signatures(&en,m.clone(),bad).is_err());
+                mutation_denials+=1;
+            }
+            assert_eq!(mutation_denials,1536);
+            assert_eq!(hash(&archive),archive_digest);
+            assert_eq!(verify_succession_signatures(&en,m.clone(),sig).unwrap(),receipt);
+
             assert_eq!(verify_succession(&en,&archive,tip,next,sig).unwrap(),receipt);
             assert!(verify_succession(&en,&archive,tip,en.instance,sig).is_err());
             assert!(verify_succession(&en,&archive,tip,[10;32],sig).is_err());

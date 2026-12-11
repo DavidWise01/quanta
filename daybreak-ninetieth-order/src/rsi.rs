@@ -450,6 +450,37 @@ pub mod qualification_ranges {
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test] fn atomic_receipt_admission(){
+            use ed25519_dalek::{Signer,SigningKey};
+            use std::fs;
+            let key=SigningKey::from_bytes(&[21;32]);let fixture=hash(b"RSI-021 fixture");
+            let root=std::env::temp_dir().join(format!("rsi021-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&root).unwrap();let original=root.join("qualification.bin");
+            fs::write(&original,[]).unwrap();
+            let mut reg=SignedRegistry::new(fixture,key.verifying_key()).unwrap();
+            let genesis=reg.tip();let mut bytes=Vec::new();
+            for range in 0..3u64{
+                let pin=reg.tip();
+                let r=ExecutionReceipt{range,denied:CASES as u64,accepted:0,predecessor:pin,outcomes:hash(&range.to_be_bytes()),run:hash(b"synthetic run")};
+                let sig=key.sign(&reg.message(&r)).to_bytes();
+                let next=reg.admit(&r,sig).unwrap();
+                assert_eq!(append_receipt(&root,fixture,key.verifying_key(),pin,&r,sig).unwrap(),next);
+                bytes.extend(encode_receipt(&r,sig));assert_eq!(fs::read(&original).unwrap(),bytes);
+                assert!(append_receipt(&root,fixture,key.verifying_key(),next,&r,sig).is_err());
+                assert_eq!(fs::read(&original).unwrap(),bytes);
+            }
+            let r=ExecutionReceipt{range:3,denied:CASES as u64,accepted:0,predecessor:reg.tip(),outcomes:hash(b"next"),run:hash(b"run")};
+            let sig=key.sign(&reg.message(&r)).to_bytes();let pin=reg.tip();
+            let mut bad=sig;bad[0]^=1;
+            assert!(append_receipt(&root,fixture,key.verifying_key(),pin,&r,bad).is_err());
+            assert!(append_receipt(&root,fixture,key.verifying_key(),genesis,&r,sig).is_err());
+            fs::write(root.join("qualification.pending"),b"partial").unwrap();
+            assert!(append_receipt(&root,fixture,key.verifying_key(),pin,&r,sig).is_err());
+            assert_eq!(fs::read(root.join("qualification.pending")).unwrap(),b"partial");
+            assert_eq!(fs::read(&original).unwrap(),bytes);
+            assert_eq!(replay_receipts(fixture,key.verifying_key(),&bytes,pin).unwrap().covered(),3*CASES);
+            fs::remove_dir_all(root).unwrap();
+        }
         #[test] fn persistent_receipt_reconstruction(){
             use ed25519_dalek::{Signer,SigningKey};
             let key=SigningKey::from_bytes(&[20;32]);let fixture=hash(b"RSI-020 fixture");

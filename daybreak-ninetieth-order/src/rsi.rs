@@ -437,15 +437,29 @@ pub mod qualification_ranges {
         let mut reg=replay_receipts(fixture,witness,&bytes,pin).map_err(|_|invalid())?;
         let next=reg.admit(r,sig).map_err(|_|invalid())?;
         bytes.extend(encode_receipt(r,sig));
+        #[cfg(test)] receipt_test_boundary(root,0);
         let mut file=fs::OpenOptions::new().write(true).create_new(true).open(&pending)?;
+        #[cfg(test)] receipt_test_boundary(root,1);
         file.write_all(&bytes)?;file.sync_all()?;drop(file);
+        #[cfg(test)] receipt_test_boundary(root,2);
         fs::rename(&pending,&original)?;
+        #[cfg(test)] receipt_test_boundary(root,3);
         fs::File::open(root)?.sync_all()?;
+        #[cfg(test)] receipt_test_boundary(root,4);
         let mut retained=Vec::new();
         fs::File::open(&original)?.take((RANGES*RECEIPT_WIDTH+1) as u64).read_to_end(&mut retained)?;
         if retained!=bytes{return Err(invalid())}
         replay_receipts(fixture,witness,&retained,next).map_err(|_|invalid())?;
+        #[cfg(test)] receipt_test_boundary(root,5);
         Ok(next)
+    }
+    // Compiled only into unit-test binaries; no production interruption control.
+    #[cfg(test)]
+    fn receipt_test_boundary(root:&std::path::Path,stage:usize){
+        if std::env::var_os("RSI023_ROOT").map(std::path::PathBuf::from).as_deref()!=Some(root){return}
+        if std::env::var("RSI023_MODE").ok().as_deref()!=Some(format!("prod-{}",stage).as_str()){return}
+        std::fs::write(root.join("ready"),b"ready").unwrap();
+        loop{std::thread::sleep(std::time::Duration::from_millis(20));}
     }
     #[derive(Debug,PartialEq,Eq)]
     pub enum ReceiptRecovery { Original, Recovered, Completed }
@@ -509,6 +523,12 @@ pub mod qualification_ranges {
                 };
                 fs::write(root.join("result"),result).unwrap();return;
             }
+            if mode.starts_with("prod-"){
+                let r=ExecutionReceipt{range:0,denied:CASES as u64,accepted:0,predecessor:before,outcomes:hash(b"outcomes"),run:hash(b"run")};
+                let sig:[u8;64]=bytes[120..184].try_into().unwrap();
+                append_receipt(&root,fixture,key,before,&r,sig).unwrap();
+                panic!("production interruption boundary not reached");
+            }
             let stage:usize=mode.parse().unwrap();
             let lock=fs::OpenOptions::new().read(true).write(true).create(true).open(root.join("qualification.lock")).unwrap();
             lock.lock_exclusive().unwrap();
@@ -547,6 +567,34 @@ pub mod qualification_ranges {
                 assert_eq!(fs::read_to_string(root.join("result")).unwrap(),expected);
                 if stage<2{assert!(fs::read(&p).unwrap().is_empty());}else{assert_eq!(fs::read(&p).unwrap(),bytes);}
                 if stage==1{assert_eq!(fs::read(&q).unwrap(),bytes[..92]);}else{assert!(!q.exists());}
+                fs::remove_dir_all(root).unwrap();
+            }
+        }
+        #[test] fn production_receipt_interruption(){
+            use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};
+            let (_,_,_,_,bytes)=process_receipt_fixture();
+            for stage in 0..6{
+                let root=std::env::temp_dir().join(format!("rsi024-{}-{}-{}",std::process::id(),stage,std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+                fs::create_dir(&root).unwrap();let p=root.join("qualification.bin");let q=root.join("qualification.pending");fs::write(&p,[]).unwrap();
+                let spawn=|mode:&str|Command::new(std::env::current_exe().unwrap()).args(["--exact","rsi::qualification_ranges::tests::receipt_process_child","--nocapture"]).env("RSI023_ROOT",&root).env("RSI023_MODE",mode).stdout(Stdio::null()).spawn().unwrap();
+                let mut child=spawn(&format!("prod-{}",stage));let deadline=Instant::now()+Duration::from_secs(30);
+                while !root.join("ready").exists() && Instant::now()<deadline{
+                    if child.try_wait().unwrap().is_some(){break}
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                let ready=root.join("ready").exists();let killed=child.kill().is_ok();let status=child.wait().unwrap();
+                assert!(ready && killed && !status.success());
+                let mut recovery=spawn("recover");let deadline=Instant::now()+Duration::from_secs(30);
+                let success=loop{
+                    if let Some(status)=recovery.try_wait().unwrap(){break status.success()}
+                    if Instant::now()>=deadline{let _=recovery.kill();let _=recovery.wait();break false}
+                    std::thread::sleep(Duration::from_millis(5));
+                };
+                assert!(success);
+                let expected=["original","hold","recovered","completed","completed","completed"][stage];
+                assert_eq!(fs::read_to_string(root.join("result")).unwrap(),expected);
+                if stage<2{assert!(fs::read(&p).unwrap().is_empty());}else{assert_eq!(fs::read(&p).unwrap(),bytes);}
+                if stage==1{assert!(fs::read(&q).unwrap().is_empty());}else{assert!(!q.exists());}
                 fs::remove_dir_all(root).unwrap();
             }
         }

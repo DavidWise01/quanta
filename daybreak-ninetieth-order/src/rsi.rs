@@ -387,9 +387,72 @@ pub mod qualification_ranges {
             self.inner.record(r.range as usize,CASES,r.predecessor,hash(&m))
         }
     }
+    pub const RECEIPT_WIDTH:usize=184;
+    /// Canonical record: three u64 values, three digests, one signature.
+    pub fn encode_receipt(r:&ExecutionReceipt,sig:[u8;64])->[u8;RECEIPT_WIDTH]{
+        let mut b=[0u8;RECEIPT_WIDTH];
+        b[0..8].copy_from_slice(&r.range.to_be_bytes());
+        b[8..16].copy_from_slice(&r.denied.to_be_bytes());
+        b[16..24].copy_from_slice(&r.accepted.to_be_bytes());
+        b[24..56].copy_from_slice(&r.predecessor);
+        b[56..88].copy_from_slice(&r.outcomes);
+        b[88..120].copy_from_slice(&r.run);
+        b[120..184].copy_from_slice(&sig);b
+    }
+    /// Reconstruct only against an externally retained, authenticated highwater.
+    /// This function does not provide durable storage or authenticate that pin.
+    pub fn replay_receipts(fixture:Hash,witness:ed25519_dalek::VerifyingKey,bytes:&[u8],pin:Hash)->Result<SignedRegistry,Denial>{
+        if bytes.len()%RECEIPT_WIDTH!=0||bytes.len()/RECEIPT_WIDTH>RANGES{return Err(Denial::Bounds)}
+        let mut reg=SignedRegistry::new(fixture,witness)?;
+        for b in bytes.chunks_exact(RECEIPT_WIDTH){
+            let r=ExecutionReceipt{
+                range:u64::from_be_bytes(b[0..8].try_into().unwrap()),
+                denied:u64::from_be_bytes(b[8..16].try_into().unwrap()),
+                accepted:u64::from_be_bytes(b[16..24].try_into().unwrap()),
+                predecessor:b[24..56].try_into().unwrap(),
+                outcomes:b[56..88].try_into().unwrap(),
+                run:b[88..120].try_into().unwrap(),
+            };
+            reg.admit(&r,b[120..184].try_into().unwrap())?;
+        }
+        if reg.tip()!=pin{return Err(Denial::Stale)}
+        Ok(reg)
+    }
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test] fn persistent_receipt_reconstruction(){
+            use ed25519_dalek::{Signer,SigningKey};
+            let key=SigningKey::from_bytes(&[20;32]);let fixture=hash(b"RSI-020 fixture");
+            let mut reg=SignedRegistry::new(fixture,key.verifying_key()).unwrap();
+            let genesis=reg.tip();let mut bytes=Vec::new();
+            let mut last=None;
+            for range in 0..3u64{
+                let r=ExecutionReceipt{range,denied:CASES as u64,accepted:0,predecessor:reg.tip(),outcomes:hash(&range.to_be_bytes()),run:hash(b"synthetic run")};
+                let sig=key.sign(&reg.message(&r)).to_bytes();
+                reg.admit(&r,sig).unwrap();bytes.extend(encode_receipt(&r,sig));last=Some((r,sig));
+            }
+            let pin=reg.tip();let root=std::env::temp_dir().join(format!("rsi020-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            let mut file=std::fs::OpenOptions::new().write(true).create_new(true).open(&root).unwrap();
+            use std::io::Write;
+            file.write_all(&bytes).unwrap();file.sync_all().unwrap();drop(file);drop(reg);
+            let retained=std::fs::read(&root).unwrap();assert_eq!(retained,bytes);
+            let mut restored=replay_receipts(fixture,key.verifying_key(),&retained,pin).unwrap();
+            assert_eq!(restored.covered(),3*CASES);assert_eq!(restored.tip(),pin);
+            let (r,sig)=last.unwrap();assert_eq!(restored.admit(&r,sig),Err(Denial::Stale));
+            assert_eq!(restored.tip(),pin);
+            for length in 0..bytes.len(){
+                assert!(replay_receipts(fixture,key.verifying_key(),&bytes[..length],pin).is_err());
+            }
+            for bit in 0..RECEIPT_WIDTH*8{
+                let mut bad=bytes.clone();bad[bit/8]^=1u8<<(bit%8);
+                assert!(replay_receipts(fixture,key.verifying_key(),&bad,pin).is_err());
+            }
+            assert!(replay_receipts(fixture,key.verifying_key(),&bytes,genesis).is_err());
+            let mut duplicated=bytes.clone();duplicated.extend_from_slice(&bytes[0..RECEIPT_WIDTH]);
+            assert!(replay_receipts(fixture,key.verifying_key(),&duplicated,pin).is_err());
+            assert_eq!(std::fs::read(&root).unwrap(),bytes);std::fs::remove_file(root).unwrap();
+        }
         #[test] fn signed_receipt_accounting(){
             use ed25519_dalek::{Signer,SigningKey};
             let key=SigningKey::from_bytes(&[17;32]);let fixture=hash(b"fixture");

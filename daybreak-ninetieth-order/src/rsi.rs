@@ -180,6 +180,30 @@ mod tests {
         }
         assert_eq!(gains,12096);assert_eq!(observations,70848);
     }
+    #[test] fn optimum_homeostasis(){
+        let mut s=State::new(hash(b"self"),hash(b"other")).unwrap();
+        s.cells=TARGET;
+        let original=s.clone();
+        let mut denials=0usize;
+        for tick in 0..360u64{
+            let start=(tick as usize/3%3)*3;
+            for local in 0..8u8{
+                let mut cells=s.cells;
+                for i in 0..3{cells[start+i]=(local>>i)&1;}
+                let p=s.proposal(cells);let a=approvals_for(&s,p.digest());let old=s.clone();
+                assert_eq!(s.admit(&p,a),Err(Denial::NoGain));assert_eq!(s,old);denials+=1;
+            }
+            let old=s.clone();let a=approvals_for(&s,s.observation_digest());
+            s.observe(a).unwrap();assert_eq!(s.cells,TARGET);assert_eq!(s.score(),9);
+            assert_eq!(s.identity,original.identity);assert_eq!(s.other,original.other);
+            assert_eq!(s.tick,tick+1);assert_ne!(s.tip,old.tip);
+            let snapshot=s.clone();assert_eq!(s.observe(a),Err(Denial::Approval));assert_eq!(s,snapshot);
+        }
+        assert_eq!(denials,2880);assert_eq!(s.tick,360);
+        s.tick=u64::MAX;
+        let a=approvals_for(&s,s.observation_digest());let old=s.clone();
+        assert_eq!(s.observe(a),Err(Denial::Overflow));assert_eq!(s,old);
+    }
     #[test] fn rotation(){for n in 0..27 {assert_eq!(coordinate(n),coordinate(n%9));} assert_eq!(coordinate(8),(Tier::Sid,3));}
     #[test] fn accepts_gain_and_denies_replay(){let(mut s,p,a)=fixture();let old=s.tip();assert!(s.admit(&p,a).is_ok());assert_ne!(s.tip(),old);assert_eq!(s.score(),5);assert_eq!(s.admit(&p,a),Err(Denial::Stale));}
     #[test] fn identity(){let(mut s,mut p,a)=fixture();p.identity=hash(b"fake");assert_eq!(s.admit(&p,a),Err(Denial::Identity));}

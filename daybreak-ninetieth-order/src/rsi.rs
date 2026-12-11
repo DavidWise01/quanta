@@ -331,9 +331,68 @@ pub mod qualification_ranges {
             self.tip=hash(&b);self.completed+=1;Ok(self.tip)
         }
     }
+    /// A distinct externally provisioned attestation key is required.
+    /// Signature verification authenticates the attestor's claim, not execution itself.
+    pub struct SignedRegistry {
+        inner:Registry,
+        witness:ed25519_dalek::VerifyingKey,
+    }
+    #[derive(Clone)]
+    pub struct ExecutionReceipt {
+        pub range:u64,
+        pub denied:u64,
+        pub accepted:u64,
+        pub predecessor:Hash,
+        pub outcomes:Hash,
+        pub run:Hash,
+    }
+    impl SignedRegistry {
+        pub fn new(fixture:Hash,witness:ed25519_dalek::VerifyingKey)->Result<Self,Denial>{
+            if witness.is_weak(){return Err(Denial::Approval)}
+            let mut b=b"RSI-017/enrollment/v1".to_vec();b.extend(fixture);b.extend(witness.to_bytes());
+            Ok(Self{inner:Registry::new(hash(&b)),witness})
+        }
+        pub fn tip(&self)->Hash{self.inner.tip()}
+        pub fn covered(&self)->usize{self.inner.covered()}
+        pub fn message(&self,r:&ExecutionReceipt)->Vec<u8>{
+            let mut b=b"RSI-017/receipt/v1".to_vec();
+            b.extend(self.inner.manifest);
+            b.extend(r.range.to_be_bytes());b.extend(r.denied.to_be_bytes());b.extend(r.accepted.to_be_bytes());
+            b.extend(r.predecessor);b.extend(r.outcomes);b.extend(r.run);b
+        }
+        pub fn admit(&mut self,r:&ExecutionReceipt,sig:[u8;64])->Result<Hash,Denial>{
+            if r.range>=RANGES as u64 || r.denied!=CASES as u64 || r.accepted!=0 || r.outcomes==[0;32] || r.run==[0;32]{return Err(Denial::Bounds)}
+            let mut m=self.message(r);
+            self.witness.verify_strict(&m,&ed25519_dalek::Signature::from_bytes(&sig)).map_err(|_|Denial::Approval)?;
+            m.extend(sig);
+            self.inner.record(r.range as usize,CASES,r.predecessor,hash(&m))
+        }
+    }
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test] fn signed_receipt_accounting(){
+            use ed25519_dalek::{Signer,SigningKey};
+            let key=SigningKey::from_bytes(&[17;32]);let fixture=hash(b"fixture");
+            let mut reg=SignedRegistry::new(fixture,key.verifying_key()).unwrap();
+            let r=ExecutionReceipt{range:0,denied:CASES as u64,accepted:0,predecessor:reg.tip(),outcomes:hash(b"synthetic outcomes"),run:hash(b"synthetic run")};
+            let m=reg.message(&r);let sig=key.sign(&m).to_bytes();let old=reg.tip();
+            for bit in 0..512{
+                let mut bad=sig;bad[bit/8]^=1u8<<(bit%8);
+                assert_eq!(reg.admit(&r,bad),Err(Denial::Approval));assert_eq!(reg.tip(),old);assert_eq!(reg.covered(),0);
+            }
+            let mut altered=r.clone();altered.outcomes=hash(b"other outcomes");
+            assert_eq!(reg.admit(&altered,sig),Err(Denial::Approval));
+            altered=r.clone();altered.accepted=1;
+            assert_eq!(reg.admit(&altered,key.sign(&reg.message(&altered)).to_bytes()),Err(Denial::Bounds));
+            let mut other=SignedRegistry::new(hash(b"other fixture"),key.verifying_key()).unwrap();
+            assert_eq!(other.admit(&r,sig),Err(Denial::Approval));
+            let wrong=SigningKey::from_bytes(&[18;32]);
+            assert_eq!(reg.admit(&r,wrong.sign(&m).to_bytes()),Err(Denial::Approval));
+            reg.admit(&r,sig).unwrap();let tip=reg.tip();assert_eq!(reg.covered(),CASES);
+            assert_eq!(reg.admit(&r,sig),Err(Denial::Stale));assert_eq!(reg.tip(),tip);
+            assert_eq!(reg.covered(),CASES);
+        }
         #[test] fn partition_and_accounting(){
             let mut r=Registry::new(hash(b"synthetic fixture"));
             let mut end=0;

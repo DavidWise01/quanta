@@ -36,6 +36,22 @@ impl State {
     pub fn proposal(&self,cells:[u8;9])->Proposal {
         Proposal{identity:self.identity,other:self.other,predecessor:self.tip,tick:self.tick,cells}
     }
+    /// Advance logical time without changing any mutable cell.
+    /// Observation is domain-separated from improvement receipts.
+    pub fn observation_digest(&self)->Hash {
+        let mut b=b"RSI-002/observe/v1".to_vec();
+        b.extend(self.identity); b.extend(self.other); b.extend(self.tip);
+        b.extend(self.tick.to_be_bytes()); b.extend(self.cells); hash(&b)
+    }
+    pub fn observe(&mut self,a:[Approval;2])->Result<Hash,Denial> {
+        let (active,_)=coordinate(self.tick);
+        let d=self.observation_digest();
+        if a[0].tier==a[1].tier || a.iter().any(|x|x.tier==active || x.proposal!=d) {return Err(Denial::Approval)}
+        let next=self.tick.checked_add(1).ok_or(Denial::Overflow)?;
+        let mut b=b"RSI-002/observation-receipt/v1".to_vec();
+        b.extend(self.tip); b.extend(d); b.extend(next.to_be_bytes());
+        let tip=hash(&b); self.tick=next; self.tip=tip; Ok(tip)
+    }
     /// One active tier may change only its three cells. No evaluator or authority changes.
     /// Receipts are returned; durable storage and authenticated approvals are outside this model.
     pub fn admit(&mut self,p:&Proposal,a:[Approval;2])->Result<Hash,Denial> {
@@ -61,6 +77,38 @@ mod tests {
         let p=s.proposal([1,0,0,0,0,0,0,0,0]);
         let d=p.digest();
         (s,p,[Approval{tier:Tier::Id,proposal:d},Approval{tier:Tier::Sid,proposal:d}])
+    }
+    fn approvals_for(s:&State,d:Hash)->[Approval;2] {
+        let (active,_)=coordinate(s.tick());
+        let mut tiers=[Tier::I,Tier::Id,Tier::Sid].into_iter().filter(|t|*t!=active);
+        [Approval{tier:tiers.next().unwrap(),proposal:d},Approval{tier:tiers.next().unwrap(),proposal:d}]
+    }
+    #[test] fn observation_rotation(){
+        let (mut s,_,_)=fixture();let initial=s.clone();
+        for n in 0..27 {
+            let d=s.observation_digest();let a=approvals_for(&s,d);let old=s.tip();
+            assert!(s.observe(a).is_ok());assert_eq!(s.tick(),n+1);
+            assert_ne!(s.tip(),old);assert_eq!(s.cells,initial.cells);
+            assert_eq!(s.identity,initial.identity);assert_eq!(s.other,initial.other);
+            let snapshot=s.clone();assert_eq!(s.observe(a),Err(Denial::Approval));assert_eq!(s,snapshot);
+        }
+    }
+    #[test] fn observation_domain_separation(){
+        let (mut s,p,a)=fixture();let initial=s.clone();
+        assert_eq!(s.observe(a),Err(Denial::Approval));assert_eq!(s,initial);
+        let a=approvals_for(&s,s.observation_digest());
+        assert_eq!(s.admit(&p,a),Err(Denial::Approval));assert_eq!(s,initial);
+    }
+    #[test] fn optimum_does_not_stall(){
+        let (mut s,_,_)=fixture();
+        for _ in 0..18 {
+            let (tier,_)=coordinate(s.tick());let start=tier as usize*3;
+            let mut cells=s.cells;cells[start..start+3].copy_from_slice(&TARGET[start..start+3]);
+            if score(&cells)>s.score() {
+                let p=s.proposal(cells);let a=approvals_for(&s,p.digest());s.admit(&p,a).unwrap();
+            } else {let a=approvals_for(&s,s.observation_digest());s.observe(a).unwrap();}
+        }
+        assert_eq!(s.score(),9);assert_eq!(s.tick(),18);assert_eq!(s.cells,TARGET);
     }
     #[test] fn rotation(){for n in 0..27 {assert_eq!(coordinate(n),coordinate(n%9));} assert_eq!(coordinate(8),(Tier::Sid,3));}
     #[test] fn accepts_gain_and_denies_replay(){let(mut s,p,a)=fixture();let old=s.tip();assert!(s.admit(&p,a).is_ok());assert_ne!(s.tip(),old);assert_eq!(s.score(),5);assert_eq!(s.admit(&p,a),Err(Denial::Stale));}

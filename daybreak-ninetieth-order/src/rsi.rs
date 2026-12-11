@@ -486,6 +486,39 @@ pub mod qualification_ranges {
     #[cfg(test)]
     mod tests {
         use super::*;
+        #[test] fn authenticated_pending_receipt_recovery(){
+            use ed25519_dalek::{Signer,SigningKey};
+            use std::fs;
+            let key=SigningKey::from_bytes(&[22;32]);let fixture=hash(b"RSI-022 fixture");
+            let mut reg=SignedRegistry::new(fixture,key.verifying_key()).unwrap();
+            let mut bytes=Vec::new();
+            for range in 0..2u64{
+                let r=ExecutionReceipt{range,denied:CASES as u64,accepted:0,predecessor:reg.tip(),outcomes:hash(&range.to_be_bytes()),run:hash(b"synthetic run")};
+                let sig=key.sign(&reg.message(&r)).to_bytes();reg.admit(&r,sig).unwrap();bytes.extend(encode_receipt(&r,sig));
+            }
+            let before=reg.tip();let original=bytes.clone();
+            let r=ExecutionReceipt{range:2,denied:CASES as u64,accepted:0,predecessor:before,outcomes:hash(b"next"),run:hash(b"run")};
+            let sig=key.sign(&reg.message(&r)).to_bytes();let after=reg.admit(&r,sig).unwrap();bytes.extend(encode_receipt(&r,sig));
+            let root=std::env::temp_dir().join(format!("rsi022-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&root).unwrap();let p=root.join("qualification.bin");let q=root.join("qualification.pending");
+            fs::write(&p,&original).unwrap();
+            let recover=||recover_receipts(&root,fixture,key.verifying_key(),before,after);
+            assert_eq!(recover().unwrap(),ReceiptRecovery::Original);
+            for length in 0..bytes.len(){
+                fs::write(&q,&bytes[..length]).unwrap();assert!(recover().is_err());
+                assert_eq!(fs::read(&p).unwrap(),original);assert_eq!(fs::read(&q).unwrap(),bytes[..length]);
+            }
+            let mut bad=bytes.clone();bad[0]^=1;fs::write(&q,&bad).unwrap();
+            assert!(recover().is_err());assert_eq!(fs::read(&p).unwrap(),original);
+            fs::write(&q,&bytes).unwrap();
+            assert!(recover_receipts(&root,fixture,key.verifying_key(),before,[0;32]).is_err());
+            assert_eq!(fs::read(&q).unwrap(),bytes);assert_eq!(fs::read(&p).unwrap(),original);
+            assert_eq!(recover().unwrap(),ReceiptRecovery::Recovered);assert!(!q.exists());assert_eq!(fs::read(&p).unwrap(),bytes);
+            assert_eq!(recover().unwrap(),ReceiptRecovery::Completed);
+            assert!(append_receipt(&root,fixture,key.verifying_key(),after,&r,sig).is_err());
+            fs::write(&q,&bytes).unwrap();assert!(recover().is_err());assert_eq!(fs::read(&p).unwrap(),bytes);assert_eq!(fs::read(&q).unwrap(),bytes);
+            fs::remove_dir_all(root).unwrap();
+        }
         #[test] fn atomic_receipt_admission(){
             use ed25519_dalek::{Signer,SigningKey};
             use std::fs;

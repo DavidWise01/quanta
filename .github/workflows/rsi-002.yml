@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'daybreak-ninetieth-order/src/**'
+      - 'daybreak-ninetieth-order/Cargo.toml'
       - '.github/workflows/rsi-002.yml'
   workflow_dispatch:
 permissions:
@@ -15,4 +16,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Native RSI tests
         run: |
-          cargo test --manifest-path daybreak-ninetieth-order/Cargo.toml --lib rsi::tests::
+          cargo test --manifest-path daybreak-ninetieth-order/Cargo.toml --lib rsi::

@@ -570,6 +570,66 @@ pub mod qualification_ranges {
                 fs::remove_dir_all(root).unwrap();
             }
         }
+        #[test] fn concurrent_receipt_child(){
+            use std::{fs,time::{Instant,Duration}};
+            use ed25519_dalek::{Signer,SigningKey};
+            let root=match std::env::var_os("RSI025_ROOT"){Some(x)=>std::path::PathBuf::from(x),None=>return};
+            let role=std::env::var("RSI025_ROLE").unwrap();
+            let (fixture,key,before,after,_)=process_receipt_fixture();
+            let signing=SigningKey::from_bytes(&[23;32]);
+            let r=ExecutionReceipt{range:0,denied:CASES as u64,accepted:0,predecessor:before,outcomes:if role=="competitor"{hash(b"competing outcomes")}else{hash(b"outcomes")},run:hash(b"run")};
+            let reg=SignedRegistry::new(fixture,key).unwrap();
+            let sig=signing.sign(&reg.message(&r)).to_bytes();
+            fs::write(root.join(format!("ready-{}",role)),b"ready").unwrap();
+            let deadline=Instant::now()+Duration::from_secs(30);
+            while !root.join("go").exists(){assert!(Instant::now()<deadline);std::thread::sleep(Duration::from_millis(5));}
+            let result=if role=="recovery"{
+                match recover_receipts(&root,fixture,signing.verifying_key(),before,after){
+                    Ok(ReceiptRecovery::Original)=>"original",Ok(ReceiptRecovery::Completed)=>"completed",
+                    Ok(ReceiptRecovery::Recovered)=>"recovered",Err(_)=>"hold",
+                }
+            }else{
+                if append_receipt(&root,fixture,signing.verifying_key(),before,&r,sig).is_ok(){"accepted"}else{"denied"}
+            };
+            fs::write(root.join(format!("result-{}",role)),result).unwrap();
+        }
+        #[test] fn concurrent_receipt_admission(){
+            use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};
+            use ed25519_dalek::{Signer,SigningKey};
+            let (fixture,key,before,after,original)=process_receipt_fixture();
+            let signing=SigningKey::from_bytes(&[23;32]);
+            let mut reg=SignedRegistry::new(fixture,key).unwrap();
+            let other=ExecutionReceipt{range:0,denied:CASES as u64,accepted:0,predecessor:before,outcomes:hash(b"competing outcomes"),run:hash(b"run")};
+            let sig=signing.sign(&reg.message(&other)).to_bytes();let other_tip=reg.admit(&other,sig).unwrap();let alternative=encode_receipt(&other,sig);
+            for round in 0..16{
+                let root=std::env::temp_dir().join(format!("rsi025-{}-{}-{}",std::process::id(),round,std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+                fs::create_dir(&root).unwrap();let p=root.join("qualification.bin");fs::write(&p,[]).unwrap();
+                let roles=["writer","recovery","competitor"];let mut children=Vec::new();
+                for role in roles{
+                    children.push(Command::new(std::env::current_exe().unwrap()).args(["--exact","rsi::qualification_ranges::tests::concurrent_receipt_child","--nocapture"]).env("RSI025_ROOT",&root).env("RSI025_ROLE",role).stdout(Stdio::null()).spawn().unwrap());
+                }
+                let deadline=Instant::now()+Duration::from_secs(30);
+                while !roles.iter().all(|r|root.join(format!("ready-{}",r)).exists()) && Instant::now()<deadline{std::thread::sleep(Duration::from_millis(5));}
+                let ready=roles.iter().all(|r|root.join(format!("ready-{}",r)).exists());fs::write(root.join("go"),b"go").unwrap();
+                let deadline=Instant::now()+Duration::from_secs(30);let mut ok=ready;
+                for child in &mut children{
+                    loop{
+                        if let Some(status)=child.try_wait().unwrap(){ok &= status.success();break}
+                        if Instant::now()>=deadline{let _=child.kill();let _=child.wait();ok=false;break}
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                }
+                assert!(ok);
+                let writer=fs::read_to_string(root.join("result-writer")).unwrap();let competitor=fs::read_to_string(root.join("result-competitor")).unwrap();
+                let recovery=fs::read_to_string(root.join("result-recovery")).unwrap();
+                let retained=fs::read(&p).unwrap();
+                let pin=if writer=="accepted"{assert_eq!(competitor,"denied");assert_eq!(retained,original);assert!(recovery=="original"||recovery=="completed");after}else{
+                    assert_eq!(writer,"denied");assert_eq!(competitor,"accepted");assert_eq!(retained,alternative);assert!(recovery=="original"||recovery=="hold");other_tip
+                };
+                assert_eq!(replay_receipts(fixture,signing.verifying_key(),&retained,pin).unwrap().covered(),CASES);
+                assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
+            }
+        }
         #[test] fn production_receipt_interruption(){
             use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};
             let (_,_,_,_,bytes)=process_receipt_fixture();

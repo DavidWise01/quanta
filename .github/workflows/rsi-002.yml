@@ -1,0 +1,12 @@
+name: RSI-002 bounded admission
+on:
+  push:
+    paths:
+      - 'daybreak-ninetieth-order/src/**'
+      - '.github/workflows/rsi-002.yml'
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path daybreak-ninetieth-order/Cargo.toml --lib rsi::tests::

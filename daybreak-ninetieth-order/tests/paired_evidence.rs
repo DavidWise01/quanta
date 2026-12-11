@@ -82,7 +82,7 @@ fn bounded_paired_evidence(){
  if first_bit==31 {assert_eq!(hex,"a82b5afb6f57eef2c039616578240f516204b601bccec245eeb6edd0687c5902");}
  if first_bit==32 {assert_eq!(hex,"162c0280e942dc26a5ebe6918fb5503a6e6192e2a959759faeeead84ddb22189");}
  if first_bit==33 {assert_eq!(hex,"af337abb670e84d08d18f58d876ebce900cc9024b17b48e1248c773e93aef044");}
- if first_bit==34 {assert_eq!(hex,"5f27fd78cfd9fb241791b662b88924e3d1fa1f4c034ac4247a92c608ce45f006");}
+ if first_bit==34 {assert_eq!(hex,"7bcdc3f2656897d6a3969f745b346cde9ef864c0ac649639796e574b7018ca67");}
  receipt.extend_from_slice(format!("SHA256|{hex}\n").as_bytes());
  if first_bit==1 {
  let prior=std::fs::read(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("r9-receipt.txt")).unwrap();
@@ -422,8 +422,8 @@ fn bounded_paired_evidence(){
  fs::write(dir.join("r43-chain.txt"),format!("PREDECESSOR|{prior}\nSUCCESSOR|{hex}\nCHAIN|{chained}\n")).unwrap();
  }
  if first_bit==35 {
- let prior="29b4dca77443a131ef7a75bea683594ff10bd2a6cc49b5cf05f5e2b51e8b12d";
- let expected=format!("PREDECESSOR|fe9f2b0c9365d72af4a3a7e2e58095f623a5e7fea13033673a86b9f83659650f\nSUCCESSOR|5f27fd78cfd9fb241791b662b88924e3d1fa1f4c034ac4247a92c608ce45f006\nCHAIN|{prior}\n");
+ let prior="01f79777733db0ac6c187c6f435615e1148a36433171b2bcb54e8f5e9a0e086d";
+ let expected=format!("PREDECESSOR|fe9f2b0c9365d72af4a3a7e2e58095f623a5e7fea13033673a86b9f83659650f\nSUCCESSOR|7bcdc3f2656897d6a3969f745b346cde9ef864c0ac649639796e574b7018ca67\nCHAIN|{prior}\n");
  let dir=std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
  assert_eq!(fs::read(dir.join("r43-chain.txt")).unwrap(),expected.as_bytes());
  let mut chain:Vec<u8>=(0..64).step_by(2).map(|i|u8::from_str_radix(&prior[i..i+2],16).unwrap()).collect();

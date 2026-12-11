@@ -800,6 +800,34 @@ pub mod journal {
             let mut control=qualification_ranges::Transcript::new(0,fixture).unwrap();
             for ordinal in 0..3072{control.observe(ordinal,true).unwrap();}
             assert_eq!(control.finish().unwrap(),(range,outcomes));
+            // RSI-019 reference parity: independent serialization, same SHA-256 library.
+            use sha2::{Digest,Sha256};
+            use ed25519_dalek::SigningKey;
+            let mut seed=Sha256::new();
+            seed.update(b"RSI-018/transcript/v1");seed.update(fixture);seed.update([0u8;8]);
+            let mut reference:Hash=seed.finalize().into();
+            for ordinal in 0..3072u64{
+                let mut step=Sha256::new();
+                step.update(b"RSI-018/outcome/v1");step.update(reference);
+                step.update(ordinal.to_be_bytes());step.update([1u8]);
+                reference=step.finalize().into();
+            }
+            assert_eq!(reference,outcomes);
+            let witness=SigningKey::from_bytes(&[19;32]);
+            let mut registry=qualification_ranges::SignedRegistry::new(fixture,witness.verifying_key()).unwrap();
+            let claim=qualification_ranges::ExecutionReceipt{
+                range:range as u64,denied:paired_denials as u64,accepted:0,
+                predecessor:registry.tip(),outcomes:reference,run:hash(b"RSI-019 synthetic run identity"),
+            };
+            let signature=witness.sign(&registry.message(&claim)).to_bytes();
+            let mut altered=claim.clone();altered.outcomes[0]^=1;
+            assert_eq!(registry.admit(&altered,signature),Err(Denial::Approval));
+            assert_eq!(registry.covered(),0);
+            registry.admit(&claim,signature).unwrap();assert_eq!(registry.covered(),3072);
+            let retained=registry.tip();
+            assert_eq!(registry.admit(&claim,signature),Err(Denial::Stale));
+            assert_eq!(registry.tip(),retained);
+
             println!("RSI-018 range={} cases={} outcomes={:02x?}",range,paired_denials,outcomes);
 
 

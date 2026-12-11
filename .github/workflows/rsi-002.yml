@@ -12,5 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Native RSI tests
-        run: cargo test --manifest-path daybreak-ninetieth-order/Cargo.toml --lib rsi::tests::
+        run: |
+          cargo test --manifest-path daybreak-ninetieth-order/Cargo.toml --lib rsi::tests::

@@ -336,6 +336,97 @@ pub mod journal {
             fs::write(&q,bytes).unwrap();assert!(recover(&root,&en,before,after).is_err());
             assert_eq!(fs::read(&p).unwrap(),bytes);fs::remove_dir_all(root).unwrap();
         }
+
+        // Test-only deterministic keys and synthetic interruption fixtures.
+        fn process_fixture()->(Enrollment,Hash,Hash,[u8;WIDTH],[SignedApproval;2]){
+            let(en,k)=fixture();let mut e=en.engine().unwrap();let before=e.state().tip();
+            let a=pair(&e,&k,e.state().observation_digest());
+            let bytes=record(&mut e,0,[0;9],a).unwrap();
+            (en,before,e.state().tip(),bytes,a)
+        }
+        fn process_root(label:&str)->std::path::PathBuf{
+            let p=std::env::temp_dir().join(format!("rsi006-{}-{}-{}",label,std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&p).unwrap();fs::write(p.join("rsi.bin"),[]).unwrap();p
+        }
+        fn child(root:&Path,mode:&str)->std::process::Command{
+            let mut c=std::process::Command::new(std::env::current_exe().unwrap());
+            c.args(["--exact","rsi::journal::tests::process_child","--nocapture"])
+                .env("RSI006_ROOT",root).env("RSI006_MODE",mode)
+                .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::inherit());c
+        }
+        #[test] fn process_child(){
+            let Ok(root)=std::env::var("RSI006_ROOT") else{return};
+            let root=Path::new(&root);let mode=std::env::var("RSI006_MODE").unwrap();
+            let(en,before,after,bytes,a)=process_fixture();
+            let p=root.join("rsi.bin");let q=root.join("rsi.pending");
+            match mode.as_str(){
+                "A"=>{
+                    let lock=OpenOptions::new().create(true).read(true).write(true).open(root.join("rsi.lock")).unwrap();lock.lock_exclusive().unwrap();
+                    let raw=fs::read(&p).unwrap();
+                    if raw.is_empty(){assert_eq!(fs::read(&q).unwrap(),bytes);assert!(replay(&en,&raw,before).is_ok());}
+                    else{assert_eq!(raw,bytes);assert!(!q.exists());assert!(replay(&en,&raw,after).is_ok());}
+                }
+                "B"=>{assert_eq!(recover(root,&en,before,after).unwrap(),Recovery::Recovered);}
+                "C"=>{
+                    // A distinct valid improvement against the same original tip.
+                    let(_,k)=fixture();let e=en.engine().unwrap();let cells=[1,0,0,0,0,0,0,0,0];
+                    let competing=pair(&e,&k,e.state().proposal(cells).digest());
+                    assert_eq!(append(root,&en,before,1,cells,competing).unwrap_err().kind(),io::ErrorKind::InvalidData);
+                }
+                "partial"|"complete"|"synced"|"promoted"=>{
+                    let lock=OpenOptions::new().create(true).read(true).write(true).open(root.join("rsi.lock")).unwrap();lock.lock_exclusive().unwrap();
+                    let mut out=OpenOptions::new().create_new(true).write(true).open(&q).unwrap();
+                    out.write_all(if mode=="partial"{&bytes[..WIDTH-1]}else{&bytes[..]}).unwrap();
+                    if mode=="synced"||mode=="promoted"{out.sync_all().unwrap();}
+                    if mode=="promoted"{drop(out);fs::rename(&q,&p).unwrap();File::open(root).unwrap().sync_all().unwrap();}
+                    fs::write(root.join("ready"),b"ready").unwrap();
+                    loop{std::thread::sleep(std::time::Duration::from_millis(50));}
+                }
+                "deny_partial"=>{assert!(recover(root,&en,before,after).is_err());assert!(fs::read(&p).unwrap().is_empty());assert_eq!(fs::read(&q).unwrap(),bytes[..WIDTH-1]);}
+                "completed"=>{assert_eq!(recover(root,&en,before,after).unwrap(),Recovery::Completed);assert!(append(root,&en,after,0,[0;9],a).is_err());}
+                _=>panic!("unknown test mode")
+            }
+            // Marker prevents a zero-test invocation from counting as a success.
+            fs::write(root.join(format!("done-{mode}")),b"ok").unwrap();
+        }
+        fn run_child(root:&Path,mode:&str){
+            let marker=root.join(format!("done-{mode}"));assert!(!marker.exists());
+            assert!(child(root,mode).status().unwrap().success());assert_eq!(fs::read(marker).unwrap(),b"ok");
+        }
+        #[test] fn process_permutations(){
+            let(en,before,after,bytes,a)=process_fixture();
+            for order in ["ABC","ACB","BAC","BCA","CAB","CBA"]{
+                for _ in 0..16{
+                    let root=process_root(order);fs::write(root.join("rsi.pending"),bytes).unwrap();
+                    for role in order.chars(){run_child(&root,&role.to_string());}
+                    assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),bytes);assert!(!root.join("rsi.pending").exists());
+                    assert_eq!(recover(&root,&en,before,after).unwrap(),Recovery::Completed);
+                    assert!(append(&root,&en,after,0,[0;9],a).is_err());
+                    fs::remove_dir_all(root).unwrap();
+                }
+            }
+        }
+        #[test] fn killed_writer_boundaries(){
+            let(_,_,_,bytes,_)=process_fixture();
+            for mode in ["partial","complete","synced","promoted"]{
+                let root=process_root(mode);let mut c=child(&root,mode).spawn().unwrap();
+                let start=std::time::Instant::now();
+                while !root.join("ready").exists(){
+                    if c.try_wait().unwrap().is_some(){panic!("writer exited before boundary")}
+                    if start.elapsed()>std::time::Duration::from_secs(20){let _=c.kill();let _=c.wait();panic!("writer boundary timeout")}
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+                c.kill().unwrap();assert!(!c.wait().unwrap().success());
+                match mode{
+                    "partial"=>run_child(&root,"deny_partial"),
+                    "complete"|"synced"=>{run_child(&root,"B");run_child(&root,"completed");}
+                    "promoted"=>run_child(&root,"completed"),
+                    _=>unreachable!()
+                }
+                if mode!="partial"{assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),bytes);assert!(!root.join("rsi.pending").exists());}
+                fs::remove_dir_all(root).unwrap();
+            }
+        }
         #[test] fn restart_and_rollback(){
             let(en,k)=fixture();let e=en.engine().unwrap();let genesis=e.state().tip();
             let root=std::env::temp_dir().join(format!("rsi004-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));

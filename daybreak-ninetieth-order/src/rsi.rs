@@ -396,6 +396,26 @@ pub mod journal {
         fs::rename(&q,&p)?;File::open(root)?.sync_all()?;
         if read_bounded(&p)?!=bytes{return Err(invalid())}Ok(e.state().tip())
     }
+    /// Read-only archive succession evidence; does not allocate storage or grant admission.
+    pub fn succession_message(en:&Enrollment,archive:&[u8],tip:Hash,next:Hash)->io::Result<Vec<u8>>{
+        if archive.len()!=WIDTH*CAPACITY || next==en.instance{return Err(invalid())}
+        let e=replay(en,archive,tip)?;
+        let mut m=b"RSI-012/archive-succession/v1".to_vec();
+        m.extend(e.enrollment());m.extend(en.identity);m.extend(en.other);
+        m.extend(en.instance);m.extend(next);m.extend(hash(archive));m.extend(tip);
+        m.extend(e.state().tick().to_be_bytes());m.extend(e.state().cells);
+        Ok(m)
+    }
+    /// All three enrolled regulators must approve the exact archive and next vessel.
+    /// Returned commitment is evidence only; durable one-use consumption is external.
+    pub fn verify_succession(en:&Enrollment,archive:&[u8],tip:Hash,next:Hash,signatures:[[u8;64];3])->io::Result<Hash>{
+        let mut m=succession_message(en,archive,tip,next)?;
+        for (k,s) in en.keys.iter().zip(signatures.iter()){
+            k.verify_strict(&m,&ed25519_dalek::Signature::from_bytes(s)).map_err(|_|invalid())?;
+        }
+        for s in signatures{m.extend(s);}
+        Ok(hash(&m))
+    }
     #[cfg(test)]
     mod tests {
         use super::*;
@@ -587,6 +607,29 @@ pub mod journal {
                 assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),expected);
                 fs::remove_dir_all(root).unwrap();
             }
+        }
+        #[test] fn archive_succession_evidence(){
+            let(en,k)=fixture();let mut e=en.engine().unwrap();let mut archive=Vec::new();
+            for _ in 0..CAPACITY{
+                let active=coordinate(e.state().tick()).0;let d=e.state().observation_digest();
+                let mut regs=[Tier::I,Tier::Id,Tier::Sid].into_iter().filter(|t|*t!=active);
+                let a=std::array::from_fn(|_|{let tier=regs.next().unwrap();SignedApproval{tier,signature:k[tier as usize].sign(&signed::message(e.enrollment(),tier,d)).to_bytes()}});
+                archive.extend(record(&mut e,0,[0;9],a).unwrap());
+            }
+            let tip=e.state().tip();let next=[9;32];let m=succession_message(&en,&archive,tip,next).unwrap();
+            let sig=k.each_ref().map(|key|key.sign(&m).to_bytes());
+            let receipt=verify_succession(&en,&archive,tip,next,sig).unwrap();
+            assert_eq!(verify_succession(&en,&archive,tip,next,sig).unwrap(),receipt);
+            assert!(verify_succession(&en,&archive,tip,en.instance,sig).is_err());
+            assert!(verify_succession(&en,&archive,tip,[10;32],sig).is_err());
+            assert!(verify_succession(&en,&archive,[0;32],next,sig).is_err());
+            assert!(verify_succession(&en,&archive[..archive.len()-WIDTH],tip,next,sig).is_err());
+            let mut swapped=sig;swapped.swap(0,1);
+            assert!(verify_succession(&en,&archive,tip,next,swapped).is_err());
+            let mut changed=archive.clone();changed[0]^=1;
+            assert!(verify_succession(&en,&changed,tip,next,sig).is_err());
+            let mut bad=sig;bad[2][0]^=1;
+            assert!(verify_succession(&en,&archive,tip,next,bad).is_err());
         }
         #[test] fn full_capacity_homeostasis(){
             let(en,k)=fixture();let mut e=en.engine().unwrap();

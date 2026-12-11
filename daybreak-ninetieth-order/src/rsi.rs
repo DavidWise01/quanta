@@ -207,3 +207,104 @@ mod tests {
         }
     }
  }
+
+pub mod journal {
+    use super::{*,signed::{Engine,SignedApproval}};
+    use ed25519_dalek::VerifyingKey;
+    use fs2::FileExt;
+    use std::{fs::{self,File,OpenOptions},io::{self,Write},path::Path};
+    pub const WIDTH:usize=308;
+    pub const CAPACITY:usize=1024;
+    fn invalid()->io::Error {io::Error::new(io::ErrorKind::InvalidData,"RSI journal evidence mismatch")}
+    fn tier(v:u8)->io::Result<Tier>{match v{0=>Ok(Tier::I),1=>Ok(Tier::Id),2=>Ok(Tier::Sid),_=>Err(invalid())}}
+    #[derive(Clone)]
+    pub struct Enrollment {pub identity:Hash,pub other:Hash,pub instance:Hash,pub keys:[VerifyingKey;3]}
+    impl Enrollment {
+        fn engine(&self)->io::Result<Engine>{Engine::new(self.identity,self.other,self.instance,self.keys).map_err(|_|invalid())}
+    }
+    /// Construct a record against a reconstructed engine, not a live persistent state.
+    pub fn record(e:&mut Engine,kind:u8,cells:[u8;9],mut a:[SignedApproval;2])->io::Result<[u8;WIDTH]>{
+        a.sort_by_key(|x|x.tier as u8);
+        let p=e.state().proposal(cells);
+        if kind>1 || (kind==0 && cells!=e.state().cells){return Err(invalid())}
+        let mut b=Vec::with_capacity(WIDTH);
+        b.push(kind);b.extend(e.enrollment());b.extend(p.identity);b.extend(p.other);
+        b.extend(p.tick.to_be_bytes());b.extend(p.predecessor);b.extend(cells);
+        for x in &a {b.push(x.tier as u8);b.extend(x.signature);}
+        let tip=if kind==0{e.observe(a)}else{e.admit(&p,a)}.map_err(|_|invalid())?;
+        b.extend(tip);
+        b.try_into().map_err(|_|invalid())
+    }
+    fn apply(e:&mut Engine,b:&[u8])->io::Result<()>{
+        if b.len()!=WIDTH || b[146]>=b[211]{return Err(invalid())}
+        let cells=b[137..146].try_into().map_err(|_|invalid())?;
+        let a=[SignedApproval{tier:tier(b[146])?,signature:b[147..211].try_into().map_err(|_|invalid())?},
+               SignedApproval{tier:tier(b[211])?,signature:b[212..276].try_into().map_err(|_|invalid())?}];
+        let exact=record(e,b[0],cells,a)?;
+        if exact.as_slice()!=b{return Err(invalid())} Ok(())
+    }
+    pub fn replay(enrollment:&Enrollment,bytes:&[u8],expected:Hash)->io::Result<Engine>{
+        if bytes.len()%WIDTH!=0 || bytes.len()/WIDTH>CAPACITY{return Err(invalid())}
+        let mut e=enrollment.engine()?;
+        for b in bytes.chunks_exact(WIDTH){apply(&mut e,b)?;}
+        if e.state().tip()!=expected{return Err(invalid())} Ok(e)
+    }
+    fn read_bounded(p:&Path)->io::Result<Vec<u8>>{
+        use std::io::Read;
+        let m=fs::symlink_metadata(p)?;
+        if !m.is_file() || m.len()> (WIDTH*CAPACITY) as u64{return Err(invalid())}
+        let mut b=Vec::new();File::open(p)?.take((WIDTH*CAPACITY+1) as u64).read_to_end(&mut b)?;
+        if b.len()>WIDTH*CAPACITY{return Err(invalid())}Ok(b)
+    }
+    /// Trusted directory, cooperating writers, externally retained expected tip.
+    /// A successful local commit is not independent checkpoint publication.
+    pub fn append(root:&Path,enrollment:&Enrollment,expected:Hash,kind:u8,cells:[u8;9],a:[SignedApproval;2])->io::Result<Hash>{
+        let lock=OpenOptions::new().create(true).read(true).write(true).open(root.join("rsi.lock"))?;
+        lock.lock_exclusive()?;
+        let p=root.join("rsi.bin");let q=root.join("rsi.pending");
+        match fs::symlink_metadata(&q){Err(e) if e.kind()==io::ErrorKind::NotFound=>{},_=>return Err(invalid())}
+        let mut bytes=read_bounded(&p)?;
+        let mut e=replay(enrollment,&bytes,expected)?;
+        if bytes.len()/WIDTH>=CAPACITY{return Err(invalid())}
+        bytes.extend(record(&mut e,kind,cells,a)?);
+        let mut out=OpenOptions::new().write(true).create_new(true).open(&q)?;
+        out.write_all(&bytes)?;out.sync_all()?;drop(out);
+        fs::rename(&q,&p)?;File::open(root)?.sync_all()?;
+        if read_bounded(&p)?!=bytes{return Err(invalid())}Ok(e.state().tip())
+    }
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use ed25519_dalek::{Signer,SigningKey};
+        fn fixture()->(Enrollment,[SigningKey;3]){
+            let k=[1,2,3].map(|v|SigningKey::from_bytes(&[v;32]));
+            (Enrollment{identity:hash(b"self"),other:hash(b"other"),instance:[8;32],keys:k.each_ref().map(|x|x.verifying_key())},k)
+        }
+        fn pair(e:&Engine,k:&[SigningKey;3],d:Hash)->[SignedApproval;2]{
+            [Tier::Id,Tier::Sid].map(|tier|SignedApproval{tier,signature:k[tier as usize].sign(&signed::message(e.enrollment(),tier,d)).to_bytes()})
+        }
+        #[test] fn codec_and_mutation(){
+            let (en,k)=fixture();let mut e=en.engine().unwrap();let cells=[1,0,0,0,0,0,0,0,0];
+            let a=pair(&e,&k,e.state().proposal(cells).digest());
+            let b=record(&mut e,1,cells,a).unwrap();let tip=e.state().tip();
+            assert_eq!(b.len(),WIDTH);assert_eq!(replay(&en,&b,tip).unwrap().state(),e.state());
+            for bit in 0..WIDTH*8 {let mut bad=b;bad[bit/8]^=1<<(bit%8);assert!(replay(&en,&bad,tip).is_err());}
+            for n in 1..WIDTH {assert!(replay(&en,&b[..n],tip).is_err());}
+        }
+        #[test] fn restart_and_rollback(){
+            let(en,k)=fixture();let e=en.engine().unwrap();let genesis=e.state().tip();
+            let root=std::env::temp_dir().join(format!("rsi004-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&root).unwrap();let p=root.join("rsi.bin");fs::write(&p,[]).unwrap();
+            let cells=[0;9];let a=pair(&e,&k,e.state().observation_digest());
+            let tip=append(&root,&en,genesis,0,cells,a).unwrap();let original=fs::read(&p).unwrap();
+            assert_eq!(replay(&en,&original,tip).unwrap().state().tick(),1);
+            assert!(append(&root,&en,tip,0,cells,a).is_err());
+            assert!(append(&root,&en,genesis,0,cells,a).is_err());
+            assert_eq!(fs::read(&p).unwrap(),original);
+            fs::write(&p,[]).unwrap();assert!(append(&root,&en,tip,0,cells,a).is_err());
+            fs::write(&p,&original).unwrap();fs::write(root.join("rsi.pending"),b"partial").unwrap();
+            assert!(append(&root,&en,tip,0,cells,a).is_err());assert_eq!(fs::read(&p).unwrap(),original);
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+}

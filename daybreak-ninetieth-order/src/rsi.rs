@@ -447,6 +447,42 @@ pub mod qualification_ranges {
         replay_receipts(fixture,witness,&retained,next).map_err(|_|invalid())?;
         Ok(next)
     }
+    #[derive(Debug,PartialEq,Eq)]
+    pub enum ReceiptRecovery { Original, Recovered, Completed }
+    /// Trusted directory and externally authenticated predecessor and successor pins required.
+    pub fn recover_receipts(root:&std::path::Path,fixture:Hash,witness:ed25519_dalek::VerifyingKey,before:Hash,after:Hash)->std::io::Result<ReceiptRecovery>{
+        use std::{fs,io::{self,Read}};
+        use fs2::FileExt;
+        let invalid=||io::Error::new(io::ErrorKind::InvalidData,"receipt recovery denied");
+        let read=|p:&std::path::Path|->io::Result<Vec<u8>>{
+            let mut b=Vec::new();fs::File::open(p)?.take((RANGES*RECEIPT_WIDTH+1) as u64).read_to_end(&mut b)?;Ok(b)
+        };
+        let lock=fs::OpenOptions::new().read(true).write(true).create(true).open(root.join("qualification.lock"))?;
+        lock.lock_exclusive()?;
+        if before==after{return Err(invalid())}
+        let original=root.join("qualification.bin");let pending=root.join("qualification.pending");
+        let bytes=read(&original)?;
+        let staged=match fs::symlink_metadata(&pending){
+            Ok(m) if m.file_type().is_file()=>Some(read(&pending)?),
+            Ok(_)=>return Err(invalid()),
+            Err(e) if e.kind()==io::ErrorKind::NotFound=>None,
+            Err(e)=>return Err(e),
+        };
+        if replay_receipts(fixture,witness,&bytes,before).is_ok(){
+            let candidate=match staged{None=>return Ok(ReceiptRecovery::Original),Some(b)=>b};
+            if candidate.len()!=bytes.len()+RECEIPT_WIDTH || !candidate.starts_with(&bytes){return Err(invalid())}
+            replay_receipts(fixture,witness,&candidate,after).map_err(|_|invalid())?;
+            fs::File::open(&pending)?.sync_all()?;
+            fs::rename(&pending,&original)?;fs::File::open(root)?.sync_all()?;
+            if read(&original)?!=candidate{return Err(invalid())}
+            return Ok(ReceiptRecovery::Recovered)
+        }
+        if staged.is_some() || bytes.len()<RECEIPT_WIDTH{return Err(invalid())}
+        replay_receipts(fixture,witness,&bytes,after).map_err(|_|invalid())?;
+        replay_receipts(fixture,witness,&bytes[..bytes.len()-RECEIPT_WIDTH],before).map_err(|_|invalid())?;
+        fs::File::open(root)?.sync_all()?;
+        Ok(ReceiptRecovery::Completed)
+    }
     #[cfg(test)]
     mod tests {
         use super::*;

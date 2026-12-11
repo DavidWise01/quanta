@@ -634,6 +634,16 @@ pub mod journal {
                 mutation_denials+=1;
             }
             assert_eq!(mutation_denials,1536);
+            assert_eq!(m.len(),270);
+            let mut message_denials=0usize;
+            for bit in 0..m.len()*8{
+                let mut altered=m.clone();
+                altered[bit/8]^=1u8<<(bit%8);
+                assert!(verify_succession_signatures(&en,altered,sig).is_err());
+                message_denials+=1;
+            }
+            assert_eq!(message_denials,2160);
+
             assert_eq!(hash(&archive),archive_digest);
             assert_eq!(verify_succession_signatures(&en,m.clone(),sig).unwrap(),receipt);
 

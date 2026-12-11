@@ -486,6 +486,70 @@ pub mod qualification_ranges {
     #[cfg(test)]
     mod tests {
         use super::*;
+        // Synthetic writer stages, actual process termination and production recovery.
+        fn process_receipt_fixture()->(Hash,ed25519_dalek::VerifyingKey,Hash,Hash,Vec<u8>){
+            use ed25519_dalek::{Signer,SigningKey};
+            let key=SigningKey::from_bytes(&[23;32]);let fixture=hash(b"RSI-023 fixture");
+            let mut reg=SignedRegistry::new(fixture,key.verifying_key()).unwrap();let before=reg.tip();
+            let r=ExecutionReceipt{range:0,denied:CASES as u64,accepted:0,predecessor:before,outcomes:hash(b"outcomes"),run:hash(b"run")};
+            let sig=key.sign(&reg.message(&r)).to_bytes();let after=reg.admit(&r,sig).unwrap();
+            (fixture,key.verifying_key(),before,after,encode_receipt(&r,sig).to_vec())
+        }
+        #[test] fn receipt_process_child(){
+            use std::{fs,io::Write};
+            use fs2::FileExt;
+            let root=match std::env::var_os("RSI023_ROOT"){Some(x)=>std::path::PathBuf::from(x),None=>return};
+            let mode=std::env::var("RSI023_MODE").unwrap();
+            let (fixture,key,before,after,bytes)=process_receipt_fixture();
+            let p=root.join("qualification.bin");let q=root.join("qualification.pending");
+            if mode=="recover"{
+                let result=match recover_receipts(&root,fixture,key,before,after){
+                    Ok(ReceiptRecovery::Original)=>"original",Ok(ReceiptRecovery::Recovered)=>"recovered",
+                    Ok(ReceiptRecovery::Completed)=>"completed",Err(_)=>"hold",
+                };
+                fs::write(root.join("result"),result).unwrap();return;
+            }
+            let stage:usize=mode.parse().unwrap();
+            let lock=fs::OpenOptions::new().read(true).write(true).create(true).open(root.join("qualification.lock")).unwrap();
+            lock.lock_exclusive().unwrap();
+            if stage>=1{
+                let mut file=fs::OpenOptions::new().write(true).create_new(true).open(&q).unwrap();
+                file.write_all(if stage==1{&bytes[..92]}else{&bytes}).unwrap();file.sync_all().unwrap();
+            }
+            if stage>=3{fs::rename(&q,&p).unwrap();}
+            if stage>=4{fs::File::open(&root).unwrap().sync_all().unwrap();}
+            if stage>=5{assert_eq!(fs::read(&p).unwrap(),bytes);}
+            fs::write(root.join("ready"),b"ready").unwrap();
+            loop{std::thread::sleep(std::time::Duration::from_millis(20));}
+        }
+        #[test] fn receipt_process_interruption(){
+            use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};
+            let (_,_,_,_,bytes)=process_receipt_fixture();
+            for stage in 0..6{
+                let root=std::env::temp_dir().join(format!("rsi023-{}-{}-{}",std::process::id(),stage,std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+                fs::create_dir(&root).unwrap();let p=root.join("qualification.bin");let q=root.join("qualification.pending");fs::write(&p,[]).unwrap();
+                let spawn=|mode:&str|Command::new(std::env::current_exe().unwrap()).args(["--exact","rsi::qualification_ranges::tests::receipt_process_child","--nocapture"]).env("RSI023_ROOT",&root).env("RSI023_MODE",mode).stdout(Stdio::null()).spawn().unwrap();
+                let mut child=spawn(&stage.to_string());let deadline=Instant::now()+Duration::from_secs(30);
+                while !root.join("ready").exists() && Instant::now()<deadline{
+                    if child.try_wait().unwrap().is_some(){break}
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                let ready=root.join("ready").exists();let killed=child.kill().is_ok();let status=child.wait().unwrap();
+                assert!(ready && killed && !status.success());
+                let mut recovery=spawn("recover");let deadline=Instant::now()+Duration::from_secs(30);
+                let success=loop{
+                    if let Some(status)=recovery.try_wait().unwrap(){break status.success()}
+                    if Instant::now()>=deadline{let _=recovery.kill();let _=recovery.wait();break false}
+                    std::thread::sleep(Duration::from_millis(5));
+                };
+                assert!(success);
+                let expected=["original","hold","recovered","completed","completed","completed"][stage];
+                assert_eq!(fs::read_to_string(root.join("result")).unwrap(),expected);
+                if stage<2{assert!(fs::read(&p).unwrap().is_empty());}else{assert_eq!(fs::read(&p).unwrap(),bytes);}
+                if stage==1{assert_eq!(fs::read(&q).unwrap(),bytes[..92]);}else{assert!(!q.exists());}
+                fs::remove_dir_all(root).unwrap();
+            }
+        }
         #[test] fn authenticated_pending_receipt_recovery(){
             use ed25519_dalek::{Signer,SigningKey};
             use std::fs;

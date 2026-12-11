@@ -256,6 +256,36 @@ pub mod journal {
         let mut b=Vec::new();File::open(p)?.take((WIDTH*CAPACITY+1) as u64).read_to_end(&mut b)?;
         if b.len()>WIDTH*CAPACITY{return Err(invalid())}Ok(b)
     }
+    #[derive(Debug,PartialEq,Eq)]
+    pub enum Recovery { Original, Recovered, Completed }
+    /// Caller supplies independently authenticated predecessor and intended successor.
+    /// Recovery never infers authority from pending bytes alone.
+    pub fn recover(root:&Path,enrollment:&Enrollment,predecessor:Hash,successor:Hash)->io::Result<Recovery>{
+        if predecessor==successor{return Err(invalid())}
+        let lock=OpenOptions::new().create(true).read(true).write(true).open(root.join("rsi.lock"))?;
+        lock.lock_exclusive()?;
+        let p=root.join("rsi.bin");let q=root.join("rsi.pending");
+        let old=read_bounded(&p)?;
+        match fs::symlink_metadata(&q){
+            Err(e) if e.kind()==io::ErrorKind::NotFound=>{
+                if replay(enrollment,&old,predecessor).is_ok(){return Ok(Recovery::Original)}
+                replay(enrollment,&old,successor)?;
+                if old.len()<WIDTH{return Err(invalid())}
+                replay(enrollment,&old[..old.len()-WIDTH],predecessor)?;
+                File::open(&p)?.sync_all()?;File::open(root)?.sync_all()?;
+                Ok(Recovery::Completed)
+            }
+            Err(e)=>Err(e),
+            Ok(_)=>{
+                replay(enrollment,&old,predecessor)?;
+                let next=read_bounded(&q)?;
+                if next.len()!=old.len()+WIDTH || !next.starts_with(&old){return Err(invalid())}
+                replay(enrollment,&next,successor)?;
+                File::open(&q)?.sync_all()?;fs::rename(&q,&p)?;File::open(root)?.sync_all()?;
+                if read_bounded(&p)?!=next{return Err(invalid())}Ok(Recovery::Recovered)
+            }
+        }
+    }
     /// Trusted directory, cooperating writers, externally retained expected tip.
     /// A successful local commit is not independent checkpoint publication.
     pub fn append(root:&Path,enrollment:&Enrollment,expected:Hash,kind:u8,cells:[u8;9],a:[SignedApproval;2])->io::Result<Hash>{
@@ -290,6 +320,21 @@ pub mod journal {
             assert_eq!(b.len(),WIDTH);assert_eq!(replay(&en,&b,tip).unwrap().state(),e.state());
             for bit in 0..WIDTH*8 {let mut bad=b;bad[bit/8]^=1<<(bit%8);assert!(replay(&en,&bad,tip).is_err());}
             for n in 1..WIDTH {assert!(replay(&en,&b[..n],tip).is_err());}
+        }
+        #[test] fn recovery_boundaries(){
+            let(en,k)=fixture();let mut e=en.engine().unwrap();let before=e.state().tip();
+            let a=pair(&e,&k,e.state().observation_digest());let bytes=record(&mut e,0,[0;9],a).unwrap();let after=e.state().tip();
+            let root=std::env::temp_dir().join(format!("rsi005-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            fs::create_dir(&root).unwrap();let p=root.join("rsi.bin");let q=root.join("rsi.pending");fs::write(&p,[]).unwrap();
+            assert_eq!(recover(&root,&en,before,after).unwrap(),Recovery::Original);
+            for n in 0..WIDTH {fs::write(&q,&bytes[..n]).unwrap();assert!(recover(&root,&en,before,after).is_err());assert!(fs::read(&p).unwrap().is_empty());assert_eq!(fs::read(&q).unwrap(),bytes[..n]);}
+            fs::write(&q,bytes).unwrap();assert!(recover(&root,&en,before,[0;32]).is_err());
+            assert_eq!(recover(&root,&en,before,after).unwrap(),Recovery::Recovered);
+            assert_eq!(fs::read(&p).unwrap(),bytes);assert!(!q.exists());
+            assert_eq!(recover(&root,&en,before,after).unwrap(),Recovery::Completed);
+            assert!(append(&root,&en,after,0,[0;9],a).is_err());
+            fs::write(&q,bytes).unwrap();assert!(recover(&root,&en,before,after).is_err());
+            assert_eq!(fs::read(&p).unwrap(),bytes);fs::remove_dir_all(root).unwrap();
         }
         #[test] fn restart_and_rollback(){
             let(en,k)=fixture();let e=en.engine().unwrap();let genesis=e.state().tip();

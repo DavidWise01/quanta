@@ -302,6 +302,59 @@ mod tests {
     }
  }
 
+
+/// Deterministic qualification accounting. Evidence digests are not independently
+/// authenticated execution receipts; this registry grants no operational authority.
+pub mod qualification_ranges {
+    use super::*;
+    pub const RANGES:usize=1080;
+    pub const CASES:usize=3072;
+    pub const TOTAL:usize=RANGES*CASES;
+    pub fn bounds(range:usize)->Option<(usize,usize)>{
+        if range>=RANGES{return None}
+        Some((range*CASES,(range+1)*CASES))
+    }
+    pub struct Registry { manifest:Hash, tip:Hash, completed:usize }
+    impl Registry {
+        pub fn new(fixture:Hash)->Self{
+            let mut b=b"RSI-016/manifest/v1".to_vec();b.extend(fixture);
+            b.extend((RANGES as u64).to_be_bytes());b.extend((CASES as u64).to_be_bytes());
+            let manifest=hash(&b);Self{manifest,tip:manifest,completed:0}
+        }
+        pub fn tip(&self)->Hash{self.tip}
+        pub fn covered(&self)->usize{self.completed*CASES}
+        pub fn record(&mut self,range:usize,count:usize,predecessor:Hash,evidence:Hash)->Result<Hash,Denial>{
+            if range>=RANGES||count!=CASES||evidence==[0;32]{return Err(Denial::Bounds)}
+            if range!=self.completed||predecessor!=self.tip{return Err(Denial::Stale)}
+            let mut b=b"RSI-016/range/v1".to_vec();b.extend(self.manifest);b.extend(predecessor);
+            b.extend((range as u64).to_be_bytes());b.extend((count as u64).to_be_bytes());b.extend(evidence);
+            self.tip=hash(&b);self.completed+=1;Ok(self.tip)
+        }
+    }
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test] fn partition_and_accounting(){
+            let mut r=Registry::new(hash(b"synthetic fixture"));
+            let mut end=0;
+            for i in 0..RANGES{
+                let (a,b)=bounds(i).unwrap();assert_eq!(a,end);assert_eq!(b-a,CASES);end=b;
+                let old=r.tip();let covered=r.covered();
+                let evidence=hash(&(i as u64).to_be_bytes());
+                assert_eq!(r.record(i,CASES-1,old,evidence),Err(Denial::Bounds));
+                assert_eq!(r.record(i,CASES,old,[0;32]),Err(Denial::Bounds));
+                assert_eq!(r.record(i+1,CASES,old,evidence).is_ok(),false);
+                assert_eq!(r.tip(),old);assert_eq!(r.covered(),covered);
+                r.record(i,CASES,old,evidence).unwrap();
+                let tip=r.tip();assert_eq!(r.covered(),(i+1)*CASES);
+                assert_eq!(r.record(i,CASES,old,evidence),Err(Denial::Stale));assert_eq!(r.tip(),tip);
+            }
+            assert_eq!(end,TOTAL);assert_eq!(r.covered(),3317760);
+            assert_eq!(bounds(RANGES),None);
+            assert!(r.record(RANGES,CASES,r.tip(),hash(b"extra")).is_err());
+        }
+    }
+}
 pub mod journal {
     use super::{*,signed::{Engine,SignedApproval}};
     use ed25519_dalek::VerifyingKey;

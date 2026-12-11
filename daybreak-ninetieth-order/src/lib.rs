@@ -192,3 +192,5 @@ pub mod recovery {
         }
     }
 }
+
+pub mod rsi;

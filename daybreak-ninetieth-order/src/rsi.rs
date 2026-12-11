@@ -314,6 +314,25 @@ pub mod qualification_ranges {
         if range>=RANGES{return None}
         Some((range*CASES,(range+1)*CASES))
     }
+    /// Ordered streaming commitment; no execution authority or external attestation.
+    pub struct Transcript { range:usize, next:usize, end:usize, tip:Hash }
+    impl Transcript {
+        pub fn new(range:usize,fixture:Hash)->Result<Self,Denial>{
+            let (next,end)=bounds(range).ok_or(Denial::Bounds)?;
+            let mut b=b"RSI-018/transcript/v1".to_vec();b.extend(fixture);b.extend((range as u64).to_be_bytes());
+            Ok(Self{range,next,end,tip:hash(&b)})
+        }
+        pub fn observe(&mut self,ordinal:usize,denied:bool)->Result<(),Denial>{
+            if self.next>=self.end || !denied{return Err(Denial::Bounds)}
+            if ordinal!=self.next{return Err(Denial::Stale)}
+            let mut b=b"RSI-018/outcome/v1".to_vec();b.extend(self.tip);b.extend((ordinal as u64).to_be_bytes());b.push(u8::from(denied));
+            self.tip=hash(&b);self.next+=1;Ok(())
+        }
+        pub fn finish(&self)->Result<(usize,Hash),Denial>{
+            if self.next!=self.end{return Err(Denial::Bounds)}
+            Ok((self.range,self.tip))
+        }
+    }
     pub struct Registry { manifest:Hash, tip:Hash, completed:usize }
     impl Registry {
         pub fn new(fixture:Hash)->Self{
@@ -757,17 +776,32 @@ pub mod journal {
             assert_eq!(message_denials,2160);
             // RSI-015 range 1: message bit ordinals 0 and 1, all signature bits.
             let mut paired_denials=0usize;
+            let fixture=receipt;
+            let mut transcript=qualification_ranges::Transcript::new(0,fixture).unwrap();
+            assert_eq!(transcript.finish(),Err(Denial::Bounds));
+            assert_eq!(transcript.observe(1,true),Err(Denial::Stale));
+            assert_eq!(transcript.observe(0,false),Err(Denial::Bounds));
             for message_bit in 0..2{
                 let mut altered=m.clone();
                 altered[message_bit/8]^=1u8<<(message_bit%8);
                 for signature_bit in 0..1536{
                     let mut bad=sig;
                     bad[signature_bit/512][(signature_bit%512)/8]^=1u8<<(signature_bit%8);
-                    assert!(verify_succession_signatures(&en,altered.clone(),bad).is_err());
+                    let denied=verify_succession_signatures(&en,altered.clone(),bad).is_err();
+                    transcript.observe(message_bit*1536+signature_bit,denied).unwrap();
                     paired_denials+=1;
                 }
             }
             assert_eq!(paired_denials,3072);
+            let (range,outcomes)=transcript.finish().unwrap();assert_eq!(range,0);
+            assert_ne!(outcomes,[0;32]);
+            assert_eq!(transcript.observe(3072,true),Err(Denial::Bounds));
+            assert_eq!(transcript.finish().unwrap(),(range,outcomes));
+            let mut control=qualification_ranges::Transcript::new(0,fixture).unwrap();
+            for ordinal in 0..3072{control.observe(ordinal,true).unwrap();}
+            assert_eq!(control.finish().unwrap(),(range,outcomes));
+            println!("RSI-018 range={} cases={} outcomes={:02x?}",range,paired_denials,outcomes);
+
 
 
             assert_eq!(hash(&archive),archive_digest);

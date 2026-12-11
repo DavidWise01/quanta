@@ -643,6 +643,20 @@ pub mod journal {
                 message_denials+=1;
             }
             assert_eq!(message_denials,2160);
+            // RSI-015 range 1: message bit ordinals 0 and 1, all signature bits.
+            let mut paired_denials=0usize;
+            for message_bit in 0..2{
+                let mut altered=m.clone();
+                altered[message_bit/8]^=1u8<<(message_bit%8);
+                for signature_bit in 0..1536{
+                    let mut bad=sig;
+                    bad[signature_bit/512][(signature_bit%512)/8]^=1u8<<(signature_bit%8);
+                    assert!(verify_succession_signatures(&en,altered.clone(),bad).is_err());
+                    paired_denials+=1;
+                }
+            }
+            assert_eq!(paired_denials,3072);
+
 
             assert_eq!(hash(&archive),archive_digest);
             assert_eq!(verify_succession_signatures(&en,m.clone(),sig).unwrap(),receipt);

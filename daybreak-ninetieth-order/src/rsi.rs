@@ -588,6 +588,42 @@ pub mod journal {
                 fs::remove_dir_all(root).unwrap();
             }
         }
+        #[test] fn full_capacity_homeostasis(){
+            let(en,k)=fixture();let mut e=en.engine().unwrap();
+            let root=process_root("capacity");let p=root.join("rsi.bin");
+            let mut bytes=Vec::with_capacity(WIDTH*CAPACITY);
+            // Build authentic history in memory to avoid quadratic disk replay.
+            for tick in 0..CAPACITY-1{
+                let active=coordinate(e.state().tick()).0;
+                let d=e.state().observation_digest();
+                let mut regs=[Tier::I,Tier::Id,Tier::Sid].into_iter().filter(|t|*t!=active);
+                let a=std::array::from_fn(|_|{let tier=regs.next().unwrap();SignedApproval{tier,signature:k[tier as usize].sign(&signed::message(e.enrollment(),tier,d)).to_bytes()}});
+                bytes.extend(record(&mut e,0,[0;9],a).unwrap());
+                assert_eq!(e.state().tick(),tick as u64+1);
+            }
+            fs::write(&p,&bytes).unwrap();
+            let before=e.state().tip();
+            let active=coordinate(e.state().tick()).0;let d=e.state().observation_digest();
+            let mut regs=[Tier::I,Tier::Id,Tier::Sid].into_iter().filter(|t|*t!=active);
+            let a=std::array::from_fn(|_|{let tier=regs.next().unwrap();SignedApproval{tier,signature:k[tier as usize].sign(&signed::message(e.enrollment(),tier,d)).to_bytes()}});
+            bytes.extend(record(&mut e,0,[0;9],a).unwrap());let tip=e.state().tip();
+            assert_eq!(append(&root,&en,before,0,[0;9],a).unwrap(),tip);
+            assert_eq!(bytes.len(),WIDTH*CAPACITY);assert_eq!(fs::read(&p).unwrap(),bytes);
+            assert_eq!(replay(&en,&bytes,tip).unwrap().state().tick(),CAPACITY as u64);
+            let active=coordinate(e.state().tick()).0;let d=e.state().observation_digest();
+            let mut regs=[Tier::I,Tier::Id,Tier::Sid].into_iter().filter(|t|*t!=active);
+            let fresh=std::array::from_fn(|_|{let tier=regs.next().unwrap();SignedApproval{tier,signature:k[tier as usize].sign(&signed::message(e.enrollment(),tier,d)).to_bytes()}});
+            let extra=record(&mut e,0,[0;9],fresh).unwrap();
+            assert!(append(&root,&en,tip,0,[0;9],fresh).is_err());
+            assert!(append(&root,&en,before,0,[0;9],a).is_err());
+            assert_eq!(fs::read(&p).unwrap(),bytes);assert!(!root.join("rsi.pending").exists());
+            let mut oversized=bytes.clone();oversized.extend(extra);
+            assert!(replay(&en,&oversized,e.state().tip()).is_err());
+            fs::write(root.join("rsi.pending"),oversized).unwrap();
+            assert!(recover(&root,&en,tip,e.state().tip()).is_err());
+            assert_eq!(fs::read(&p).unwrap(),bytes);
+            fs::remove_dir_all(root).unwrap();
+        }
         #[test] fn restart_and_rollback(){
             let(en,k)=fixture();let e=en.engine().unwrap();let genesis=e.state().tip();
             let root=std::env::temp_dir().join(format!("rsi004-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));

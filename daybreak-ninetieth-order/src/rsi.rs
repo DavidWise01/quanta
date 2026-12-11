@@ -359,7 +359,25 @@ pub mod journal {
             let root=Path::new(&root);let mode=std::env::var("RSI006_MODE").unwrap();
             let(en,before,after,bytes,a)=process_fixture();
             let p=root.join("rsi.bin");let q=root.join("rsi.pending");
+            if std::env::var_os("RSI007_BARRIER").is_some(){
+                fs::write(root.join(format!("arrived-{mode}")),b"ready").unwrap();
+                let start=std::time::Instant::now();
+                while !root.join("release").exists(){
+                    assert!(start.elapsed()<std::time::Duration::from_secs(30),"barrier timeout");
+                    std::thread::sleep(std::time::Duration::from_millis(2));
+                }
+            }
             match mode.as_str(){
+                "W1"|"W2"=>{
+                    let(_,k)=fixture();let e=en.engine().unwrap();
+                    let mut cells=[0;9];cells[if mode=="W1"{0}else{2}]=1;
+                    let approvals=pair(&e,&k,e.state().proposal(cells).digest());
+                    let outcome=match append(root,&en,before,1,cells,approvals){
+                        Ok(tip)=>{fs::write(root.join(format!("tip-{mode}")),tip).unwrap();b"accept".as_slice()},
+                        Err(err)=>{assert_eq!(err.kind(),io::ErrorKind::InvalidData);b"deny".as_slice()}
+                    };
+                    fs::write(root.join(format!("result-{mode}")),outcome).unwrap();
+                }
                 "A"=>{
                     let lock=OpenOptions::new().create(true).read(true).write(true).open(root.join("rsi.lock")).unwrap();lock.lock_exclusive().unwrap();
                     let raw=fs::read(&p).unwrap();
@@ -424,6 +442,55 @@ pub mod journal {
                     _=>unreachable!()
                 }
                 if mode!="partial"{assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),bytes);assert!(!root.join("rsi.pending").exists());}
+                fs::remove_dir_all(root).unwrap();
+            }
+        }
+        fn concurrent_group(root:&Path,modes:&[&str]){
+            let mut children:Vec<_>=modes.iter().map(|mode|child(root,mode).env("RSI007_BARRIER","1").spawn().unwrap()).collect();
+            let start=std::time::Instant::now();
+            let mut released=false;
+            while start.elapsed()<std::time::Duration::from_secs(30){
+                if modes.iter().all(|m|fs::read(root.join(format!("arrived-{m}"))).ok().as_deref()==Some(b"ready")){
+                    fs::write(root.join("release"),b"go").unwrap();released=true;break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            let deadline=std::time::Instant::now()+std::time::Duration::from_secs(30);
+            let mut ok=released;
+            for c in &mut children{
+                loop {
+                    if let Some(status)=c.try_wait().unwrap(){ok &= status.success();break;}
+                    if !released||std::time::Instant::now()>=deadline{let _=c.kill();let _=c.wait();ok=false;break;}
+                    std::thread::sleep(std::time::Duration::from_millis(2));
+                }
+            }
+            assert!(ok,"concurrent child failure or timeout");
+            for m in modes{assert_eq!(fs::read(root.join(format!("done-{m}"))).unwrap(),b"ok");}
+        }
+        #[test] fn concurrent_populations(){
+            let(en,before,after,bytes,a)=process_fixture();
+            for _ in 0..16{
+                let root=process_root("triad");fs::write(root.join("rsi.pending"),bytes).unwrap();
+                concurrent_group(&root,&["A","B","C"]);
+                assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),bytes);
+                assert!(!root.join("rsi.pending").exists());
+                assert_eq!(recover(&root,&en,before,after).unwrap(),Recovery::Completed);
+                assert!(append(&root,&en,after,0,[0;9],a).is_err());
+                fs::remove_dir_all(root).unwrap();
+            }
+            for _ in 0..16{
+                let root=process_root("writers");concurrent_group(&root,&["W1","W2"]);
+                let r1=fs::read(root.join("result-W1")).unwrap();let r2=fs::read(root.join("result-W2")).unwrap();
+                let winner=if r1==b"accept"{assert_eq!(r2,b"deny");"W1"}else{assert_eq!(r1,b"deny");assert_eq!(r2,b"accept");"W2"};
+                let(_,k)=fixture();let mut e=en.engine().unwrap();let mut cells=[0;9];cells[if winner=="W1"{0}else{2}]=1;
+                let approvals=pair(&e,&k,e.state().proposal(cells).digest());
+                let expected=record(&mut e,1,cells,approvals).unwrap();let tip=e.state().tip();
+                assert_eq!(fs::read(root.join(format!("tip-{winner}"))).unwrap(),tip);
+                assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),expected);
+                assert!(!root.join("rsi.pending").exists());
+                assert_eq!(replay(&en,&expected,tip).unwrap().state().tick(),1);
+                assert!(append(&root,&en,tip,1,cells,approvals).is_err());
+                assert_eq!(fs::read(root.join("rsi.bin")).unwrap(),expected);
                 fs::remove_dir_all(root).unwrap();
             }
         }

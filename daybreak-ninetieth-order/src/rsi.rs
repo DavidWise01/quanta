@@ -153,6 +153,33 @@ mod tests {
         }
         assert_eq!(counts,[12672,11520,12672]);assert_eq!(observations,4608);
     }
+    #[test] fn exhaustive_convergence(){
+        let mut gains=0usize;let mut observations=0usize;
+        for mask in 0u16..512{
+            for tick in 0u64..9{
+                let mut s=State::new(hash(b"self"),hash(b"other")).unwrap();
+                s.cells=std::array::from_fn(|i|((mask>>i)&1) as u8);s.tick=tick;
+                let original=s.clone();let bound=9-s.score();let mut local_gains=0;
+                for step in 0..18{
+                    let old=s.clone();let start=(s.tick as usize/3%3)*3;
+                    let mut cells=s.cells;cells[start..start+3].copy_from_slice(&TARGET[start..start+3]);
+                    if cells!=s.cells{
+                        let p=s.proposal(cells);let a=approvals_for(&s,p.digest());
+                        s.admit(&p,a).unwrap();local_gains+=1;gains+=1;
+                        assert!(s.score()>old.score());
+                    }else{
+                        let a=approvals_for(&s,s.observation_digest());
+                        s.observe(a).unwrap();observations+=1;assert_eq!(s.cells,old.cells);
+                    }
+                    assert_eq!(s.identity,original.identity);assert_eq!(s.other,original.other);
+                    assert_eq!(s.tick,tick+step+1);assert_ne!(s.tip,old.tip);
+                    assert!(local_gains<=bound);assert!(s.score()>=old.score());
+                    if step>=8{assert_eq!(s.cells,TARGET);}
+                }
+            }
+        }
+        assert_eq!(gains,12096);assert_eq!(observations,70848);
+    }
     #[test] fn rotation(){for n in 0..27 {assert_eq!(coordinate(n),coordinate(n%9));} assert_eq!(coordinate(8),(Tier::Sid,3));}
     #[test] fn accepts_gain_and_denies_replay(){let(mut s,p,a)=fixture();let old=s.tip();assert!(s.admit(&p,a).is_ok());assert_ne!(s.tip(),old);assert_eq!(s.score(),5);assert_eq!(s.admit(&p,a),Err(Denial::Stale));}
     #[test] fn identity(){let(mut s,mut p,a)=fixture();p.identity=hash(b"fake");assert_eq!(s.admit(&p,a),Err(Denial::Identity));}

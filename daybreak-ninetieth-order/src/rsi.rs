@@ -110,6 +110,49 @@ mod tests {
         }
         assert_eq!(s.score(),9);assert_eq!(s.tick(),18);assert_eq!(s.cells,TARGET);
     }
+    // Synthetic fixtures cover the entire bounded state space, including unreachable histories.
+    #[test] fn exhaustive_state_space(){
+        let mut counts=[0usize;3];let mut observations=0usize;
+        let reference=0b101010101u16;
+        for mask in 0u16..512{
+            for tick in 0u64..9{
+                let mut original=State::new(hash(b"self"),hash(b"other")).unwrap();
+                original.cells=std::array::from_fn(|i|((mask>>i)&1) as u8);
+                original.tick=tick;
+                let mut context=b"RSI-008/fixture".to_vec();
+                context.extend(mask.to_be_bytes());context.extend(tick.to_be_bytes());
+                original.tip=hash(&context);
+                let start=(tick as usize/3)*3;
+                let initial_distance=(mask^reference).count_ones();
+                assert_eq!(original.score(),9-initial_distance as usize);
+                for local in 0u16..8{
+                    let candidate=(mask & !(7u16<<start))|(local<<start);
+                    let cells=std::array::from_fn(|i|((candidate>>i)&1) as u8);
+                    let p=original.proposal(cells);let a=approvals_for(&original,p.digest());
+                    let mut s=original.clone();
+                    let distance=(candidate^reference).count_ones();
+                    let outcome=s.admit(&p,a);
+                    if distance<initial_distance{
+                        counts[0]+=1;assert!(outcome.is_ok());
+                        assert_eq!(s.cells,cells);assert_eq!(s.tick,tick+1);
+                        assert_eq!(s.identity,original.identity);assert_eq!(s.other,original.other);
+                        assert_eq!(s.score(),9-distance as usize);
+                        assert_ne!(s.tip,original.tip);
+                        let snapshot=s.clone();assert_eq!(s.admit(&p,a),Err(Denial::Stale));assert_eq!(s,snapshot);
+                    }else{
+                        counts[if distance==initial_distance{1}else{2}]+=1;
+                        assert_eq!(outcome,Err(Denial::NoGain));assert_eq!(s,original);
+                    }
+                }
+                let mut s=original.clone();let a=approvals_for(&s,s.observation_digest());
+                assert!(s.observe(a).is_ok());assert_eq!(s.cells,original.cells);
+                assert_eq!(s.identity,original.identity);assert_eq!(s.other,original.other);
+                assert_eq!(s.tick,tick+1);assert_ne!(s.tip,original.tip);
+                observations+=1;
+            }
+        }
+        assert_eq!(counts,[12672,11520,12672]);assert_eq!(observations,4608);
+    }
     #[test] fn rotation(){for n in 0..27 {assert_eq!(coordinate(n),coordinate(n%9));} assert_eq!(coordinate(8),(Tier::Sid,3));}
     #[test] fn accepts_gain_and_denies_replay(){let(mut s,p,a)=fixture();let old=s.tip();assert!(s.admit(&p,a).is_ok());assert_ne!(s.tip(),old);assert_eq!(s.score(),5);assert_eq!(s.admit(&p,a),Err(Denial::Stale));}
     #[test] fn identity(){let(mut s,mut p,a)=fixture();p.identity=hash(b"fake");assert_eq!(s.admit(&p,a),Err(Denial::Identity));}

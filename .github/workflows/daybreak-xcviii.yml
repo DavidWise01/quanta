@@ -320,3 +320,10 @@ jobs:
             daybreak-ninetieth-order/r52-receipt.txt
             daybreak-ninetieth-order/r52-chain.txt
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db98r53-paired-receipt
+          path: |
+            daybreak-ninetieth-order/r53-receipt.txt
+            daybreak-ninetieth-order/r53-chain.txt
+          if-no-files-found: error

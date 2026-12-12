@@ -658,6 +658,26 @@ pub mod qualification_ranges {
                 assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
             }
         }
+        #[test] fn exhaustive_rehashed_reflection(){
+            let (fixture,key,_,after,bytes)=process_receipt_fixture();
+            let reg=replay_receipts(fixture,key,&bytes,after).unwrap();
+            let original=brace_observation(&reg);
+            assert_eq!(verify_brace_observation(&reg,&original).unwrap(),original);
+            let mut denied=0usize;
+            for bit in 0..112*8{
+                let mut forged=original;
+                forged[bit/8]^=1u8<<(bit%8);
+                let mut domain=b"RSI-027/observation/v1".to_vec();
+                domain.extend_from_slice(&forged[..112]);
+                forged[112..].copy_from_slice(&hash(&domain));
+                assert_eq!(verify_brace_observation(&reg,&forged),Err(Denial::Stale));
+                assert_eq!(brace_observation(&reg),original);
+                denied+=1;
+            }
+            assert_eq!(denied,896);
+            assert_eq!(verify_brace_observation(&reg,&original).unwrap(),original);
+            assert_eq!(reg.tip(),after);assert_eq!(reg.covered(),CASES);
+        }
         #[test] fn brace_reflection_authentication(){
             let (fixture,key,before,after,bytes)=process_receipt_fixture();
             let reg=replay_receipts(fixture,key,&bytes,after).unwrap();

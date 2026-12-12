@@ -630,6 +630,45 @@ pub mod qualification_ranges {
                 assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
             }
         }
+        #[test] fn ordered_receipt_admission(){
+            use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};
+            use ed25519_dalek::{Signer,SigningKey};
+            let (fixture,key,before,after,original)=process_receipt_fixture();
+            let signing=SigningKey::from_bytes(&[23;32]);
+            let mut reg=SignedRegistry::new(fixture,key).unwrap();
+            let other=ExecutionReceipt{range:0,denied:CASES as u64,accepted:0,predecessor:before,outcomes:hash(b"competing outcomes"),run:hash(b"run")};
+            let sig=signing.sign(&reg.message(&other)).to_bytes();let other_tip=reg.admit(&other,sig).unwrap();let alternative=encode_receipt(&other,sig);
+            let orders=[["writer","recovery","competitor"],["writer","competitor","recovery"],["recovery","writer","competitor"],["recovery","competitor","writer"],["competitor","writer","recovery"],["competitor","recovery","writer"]];
+            for round in 0..96{
+                let root=std::env::temp_dir().join(format!("rsi026-{}-{}-{}",std::process::id(),round,std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+                fs::create_dir(&root).unwrap();let p=root.join("qualification.bin");fs::write(&p,[]).unwrap();
+                let order=orders[round/16];
+                fs::write(root.join("go"),b"go").unwrap();
+                for role in order{
+                    let mut child=Command::new(std::env::current_exe().unwrap()).args(["--exact","rsi::qualification_ranges::tests::concurrent_receipt_child","--nocapture"]).env("RSI025_ROOT",&root).env("RSI025_ROLE",role).stdout(Stdio::null()).spawn().unwrap();
+                    let deadline=Instant::now()+Duration::from_secs(30);
+                    let ok=loop{
+                        if let Some(status)=child.try_wait().unwrap(){break status.success()}
+                        if Instant::now()>=deadline{let _=child.kill();let _=child.wait();break false}
+                        std::thread::sleep(Duration::from_millis(5));
+                    };
+                    assert!(ok);
+                    assert!(root.join(format!("ready-{}",role)).exists());
+                }
+                let writer=fs::read_to_string(root.join("result-writer")).unwrap();let competitor=fs::read_to_string(root.join("result-competitor")).unwrap();
+                let recovery=fs::read_to_string(root.join("result-recovery")).unwrap();
+                let winner=order.iter().find(|r|**r!="recovery").unwrap();
+                assert_eq!(writer,if *winner=="writer"{"accepted"}else{"denied"});
+                assert_eq!(competitor,if *winner=="competitor"{"accepted"}else{"denied"});
+                assert_eq!(recovery,if order[0]=="recovery"{"original"}else if *winner=="writer"{"completed"}else{"hold"});
+                let retained=fs::read(&p).unwrap();
+                let pin=if writer=="accepted"{assert_eq!(competitor,"denied");assert_eq!(retained,original);assert!(recovery=="original"||recovery=="completed");after}else{
+                    assert_eq!(writer,"denied");assert_eq!(competitor,"accepted");assert_eq!(retained,alternative);assert!(recovery=="original"||recovery=="hold");other_tip
+                };
+                assert_eq!(replay_receipts(fixture,signing.verifying_key(),&retained,pin).unwrap().covered(),CASES);
+                assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
+            }
+        }
         #[test] fn production_receipt_interruption(){
             use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};
             let (_,_,_,_,bytes)=process_receipt_fixture();

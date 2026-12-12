@@ -387,6 +387,24 @@ pub mod qualification_ranges {
             self.inner.record(r.range as usize,CASES,r.predecessor,hash(&m))
         }
     }
+    pub const BRACE_WIDTH:usize=144;
+    /// Read-only receipt accounting snapshot. Manifest identifies the enrolled
+    /// campaign, not a person. Counts describe admitted claims, not independent
+    /// execution proof. No clock, observation counter or proposal queue is inferred.
+    pub fn brace_observation(reg:&SignedRegistry)->[u8;BRACE_WIDTH]{
+        let mut b=[0u8;BRACE_WIDTH];
+        b[..32].copy_from_slice(&reg.inner.manifest);
+        b[32..64].copy_from_slice(&reg.tip());
+        let ranges=reg.inner.completed as u64;
+        let cases=reg.covered() as u64;
+        // Logical tick and past lives denote receipt ordinal/count.
+        // Present reads and future writes are deliberately untracked (zero).
+        for (i,v) in [ranges,ranges,0,0,ranges,cases].iter().enumerate(){
+            b[64+i*8..72+i*8].copy_from_slice(&v.to_be_bytes());
+        }
+        let mut domain=b"RSI-027/observation/v1".to_vec();
+        domain.extend_from_slice(&b[..112]);b[112..].copy_from_slice(&hash(&domain));b
+    }
     pub const RECEIPT_WIDTH:usize=184;
     /// Canonical record: three u64 values, three digests, one signature.
     pub fn encode_receipt(r:&ExecutionReceipt,sig:[u8;64])->[u8;RECEIPT_WIDTH]{
@@ -629,6 +647,27 @@ pub mod qualification_ranges {
                 assert_eq!(replay_receipts(fixture,signing.verifying_key(),&retained,pin).unwrap().covered(),CASES);
                 assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
             }
+        }
+        #[test] fn brace_observation_conservation(){
+            let (fixture,key,before,after,bytes)=process_receipt_fixture();
+            let reg=replay_receipts(fixture,key,&bytes,after).unwrap();
+            let original=brace_observation(&reg);
+            for _ in 0..360{
+                let observed=brace_observation(&reg);
+                assert_eq!(observed,original);
+                assert_eq!(&observed[..32],&reg.inner.manifest);
+                assert_eq!(&observed[32..64],&after);
+                assert_eq!(&observed[64..72],&1u64.to_be_bytes());
+                assert_eq!(&observed[72..80],&1u64.to_be_bytes());
+                assert_eq!(&observed[80..96],&[0u8;16]);
+                assert_eq!(&observed[96..104],&1u64.to_be_bytes());
+                assert_eq!(&observed[104..112],&(CASES as u64).to_be_bytes());
+                let mut domain=b"RSI-027/observation/v1".to_vec();domain.extend_from_slice(&observed[..112]);
+                assert_eq!(&observed[112..],&hash(&domain));
+            }
+            assert_eq!(reg.tip(),after);assert_eq!(reg.covered(),CASES);
+            let empty=SignedRegistry::new(fixture,reg.witness).unwrap();
+            assert_eq!(empty.tip(),before);assert_ne!(brace_observation(&empty),original);
         }
         #[test] fn ordered_receipt_admission(){
             use std::{fs,process::{Command,Stdio},time::{Instant,Duration}};

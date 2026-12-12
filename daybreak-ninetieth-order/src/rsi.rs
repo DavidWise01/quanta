@@ -405,6 +405,16 @@ pub mod qualification_ranges {
         let mut domain=b"RSI-027/observation/v1".to_vec();
         domain.extend_from_slice(&b[..112]);b[112..].copy_from_slice(&hash(&domain));b
     }
+    /// Verify exact reflection of the supplied authenticated registry.
+    /// The digest is not a signature. Trust depends on the registry and its pin.
+    pub fn verify_brace_observation(reg:&SignedRegistry,bytes:&[u8])->Result<[u8;BRACE_WIDTH],Denial>{
+        let snapshot:[u8;BRACE_WIDTH]=bytes.try_into().map_err(|_|Denial::Bounds)?;
+        let mut domain=b"RSI-027/observation/v1".to_vec();
+        domain.extend_from_slice(&snapshot[..112]);
+        if snapshot[112..]!=hash(&domain){return Err(Denial::Approval)}
+        if snapshot!=brace_observation(reg){return Err(Denial::Stale)}
+        Ok(snapshot)
+    }
     pub const RECEIPT_WIDTH:usize=184;
     /// Canonical record: three u64 values, three digests, one signature.
     pub fn encode_receipt(r:&ExecutionReceipt,sig:[u8;64])->[u8;RECEIPT_WIDTH]{
@@ -647,6 +657,32 @@ pub mod qualification_ranges {
                 assert_eq!(replay_receipts(fixture,signing.verifying_key(),&retained,pin).unwrap().covered(),CASES);
                 assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
             }
+        }
+        #[test] fn brace_reflection_authentication(){
+            let (fixture,key,before,after,bytes)=process_receipt_fixture();
+            let reg=replay_receipts(fixture,key,&bytes,after).unwrap();
+            let original=brace_observation(&reg);
+            assert_eq!(verify_brace_observation(&reg,&original).unwrap(),original);
+            for bit in 0..BRACE_WIDTH*8{
+                let mut bad=original;bad[bit/8]^=1u8<<(bit%8);
+                assert!(verify_brace_observation(&reg,&bad).is_err());
+            }
+            for offset in [0usize,32,64,72,80,88,96,104]{
+                let mut forged=original;forged[offset]^=1;
+                let mut domain=b"RSI-027/observation/v1".to_vec();domain.extend_from_slice(&forged[..112]);
+                forged[112..].copy_from_slice(&hash(&domain));
+                assert_eq!(verify_brace_observation(&reg,&forged),Err(Denial::Stale));
+            }
+            for len in 0..BRACE_WIDTH{
+                assert_eq!(verify_brace_observation(&reg,&original[..len]),Err(Denial::Bounds));
+            }
+            let mut extra=original.to_vec();extra.push(0);
+            assert_eq!(verify_brace_observation(&reg,&extra),Err(Denial::Bounds));
+            let empty=SignedRegistry::new(fixture,reg.witness).unwrap();
+            assert_eq!(empty.tip(),before);
+            assert_eq!(verify_brace_observation(&empty,&original),Err(Denial::Stale));
+            assert_eq!(verify_brace_observation(&reg,&original).unwrap(),original);
+            assert_eq!(reg.tip(),after);assert_eq!(reg.covered(),CASES);
         }
         #[test] fn brace_observation_conservation(){
             let (fixture,key,before,after,bytes)=process_receipt_fixture();

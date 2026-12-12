@@ -658,6 +658,30 @@ pub mod qualification_ranges {
                 assert!(!root.join("qualification.pending").exists());fs::remove_dir_all(root).unwrap();
             }
         }
+        #[test] fn paired_rehashed_reflection(){
+            let (fixture,key,_,after,bytes)=process_receipt_fixture();
+            let reg=replay_receipts(fixture,key,&bytes,after).unwrap();
+            let original=brace_observation(&reg);
+            assert_eq!(verify_brace_observation(&reg,&original).unwrap(),original);
+            let mut denied=0usize;
+            for first in 0..896usize{
+                for second in first+1..896{
+                    let mut forged=original;
+                    forged[first/8]^=1u8<<(first%8);
+                    forged[second/8]^=1u8<<(second%8);
+                    let mut domain=b"RSI-027/observation/v1".to_vec();
+                    domain.extend_from_slice(&forged[..112]);
+                    forged[112..].copy_from_slice(&hash(&domain));
+                    assert_eq!(verify_brace_observation(&reg,&forged),Err(Denial::Stale),"{{{{[[((reflection denial failed: bits {} {}))]]}}}}",first,second);
+                    assert_eq!(brace_observation(&reg),original,"{{{{[[((original reflection changed: bits {} {}))]]}}}}",first,second);
+                    denied+=1;
+                }
+            }
+            assert_eq!(denied,400960);
+            assert_eq!(verify_brace_observation(&reg,&original).unwrap(),original);
+            assert_eq!(reg.tip(),after);assert_eq!(reg.covered(),CASES);
+            println!("RSI-030 paired rehashed reflection denials: {}",denied);
+        }
         #[test] fn exhaustive_rehashed_reflection(){
             let (fixture,key,_,after,bytes)=process_receipt_fixture();
             let reg=replay_receipts(fixture,key,&bytes,after).unwrap();

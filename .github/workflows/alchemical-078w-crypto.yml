@@ -1,0 +1,61 @@
+name: Alchemical 078W cryptographic succession repair
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-078w-crypto.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen inputs and stage
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git -c core.autocrlf=false checkout HEAD -- ada/alchemical-053/vectors.py
+          python -c 'import hashlib,pathlib; p=pathlib.Path("ada/alchemical-053/vectors.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert hashlib.sha256(b).hexdigest()=="e9124ad4092736f6c97dea5273ff329126800e1cdb230390682c95cd7a328ef9"; p.write_bytes(b)'
+          python ada/alchemical-053/vectors.py
+          python -c 'import base64,hashlib,pathlib,tarfile,io,os,shutil; p=pathlib.Path("ada"); b=base64.b64decode((p/"alchemical-052/kernel.b64").read_bytes()); assert hashlib.sha256(b).hexdigest()=="8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05"; root=pathlib.Path(os.environ["RUNNER_TEMP"])/"alchemical"; root.mkdir(); t=tarfile.open(fileobj=io.BytesIO(b),mode="r:gz"); assert all(m.isfile() and (m.name=="Cargo.toml" or (m.name.startswith("src/") and m.name.count("/")==1 and m.name.endswith(".rs"))) for m in t.getmembers()); t.extractall(root); (root/"tests").mkdir(); files={"differential.rs":"fd4129b6786f17ca9a6418414b0eb52589d8f571efa51b81378bd8c3d5a6a62e","vectors.txt":"528bb3f5068fe215c7a17ce38b6469e66fd5e7091c17843b58be7ca90248070b"}; [(lambda data,name,h: (hashlib.sha256(data).hexdigest()==h or (_ for _ in ()).throw(ValueError(name)),(root/"tests"/name).write_bytes(data)))((p/"alchemical-053"/name).read_bytes().replace(b"\r\n",b"\n"),name,h) for name,h in files.items()]'
+      - name: Acquire compiler
+        shell: bash
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustc +1.85.1 -vV
+      - name: Stage pinned successor
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -c 'import pathlib,subprocess; p=pathlib.Path("ada/alchemical-078/stage-successor-v2.py"); b=p.read_bytes().replace(b"\r\n",b"\n"); assert subprocess.check_output(["git","hash-object","--stdin"],input=b).decode().strip()=="04e96b71a3a16054d3140b5a3fcae9b7984176d3"'
+          python ada/alchemical-078/stage-successor-v2.py
+      - name: Resolve and retain dependency lock evidence
+        working-directory: ${{ runner.temp }}/alchemical
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cargo +1.85.1 generate-lockfile
+          cargo +1.85.1 fetch --locked
+          cat Cargo.lock
+          python -c 'import hashlib,pathlib; print("LOCK_SHA256="+hashlib.sha256(pathlib.Path("Cargo.lock").read_bytes()).hexdigest())'
+      - name: Native debug and release parity
+        working-directory: ${{ runner.temp }}/alchemical
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cargo +1.85.1 test --locked --offline --lib
+          cargo +1.85.1 test --locked --offline --test differential -- --nocapture 2>&1 | tee debug.log
+          grep -F 'DIFFERENTIAL_ROWS=3909' debug.log
+          cargo +1.85.1 test --locked --offline --release --lib
+          cargo +1.85.1 test --locked --offline --release --test differential -- --nocapture 2>&1 | tee release.log
+          grep -F 'DIFFERENTIAL_ROWS=3909' release.log
+          echo 'SUCCESSOR_PARITY=7818; AUTHORITY=HOLD'

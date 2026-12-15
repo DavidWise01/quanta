@@ -1,0 +1,115 @@
+name: Alchemical 073R direct Rust benchmark
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-073r-direct.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen inputs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          echo "5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs" | sha256sum -c -
+          echo "2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/alchemical"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"
+      - name: Acquire portable compiler target
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup target add --toolchain 1.85.1 wasm32-unknown-unknown
+          rustc +1.85.1 -vV
+          node --version
+      - name: Build frozen kernel
+        working-directory: ${{ runner.temp }}/alchemical
+        run: cargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib
+      - name: Execute portable ABI qualification
+        shell: bash
+        run: |
+          set -euxo pipefail
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          sha256sum "$binary"
+          node ada/alchemical-054/probe.mjs "$binary" | tee "$RUNNER_TEMP/wasm-result.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' "$RUNNER_TEMP/wasm-result.json"
+      - name: Verify replay source and stage dependency
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-055/replay.mjs)" = 781d41073b8f2fc7f92b8b6990c229566e93722a
+          mkdir "$RUNNER_TEMP/replay"
+          cp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs "$RUNNER_TEMP/replay/"
+      - name: Execute exact compiled replay
+        working-directory: ${{ runner.temp }}/replay
+        shell: bash
+        run: |
+          set -euxo pipefail
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          node replay.mjs "$binary" | tee result.json
+          echo "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl" | sha256sum -c -
+          python3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'
+      - name: Build native release library
+        working-directory: ${{ runner.temp }}/alchemical
+        run: cargo +1.85.1 build --offline --release --lib
+      - name: Matched host interface benchmark
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-068/native.py)" = ab8a5435029e35e8499210f75bc2a4c8951d96b6
+          test "$(git hash-object ada/alchemical-068/portable.mjs)" = 4f7e940a58ca4f458ab3d50fad3e95bf73f0dddc
+          native="$RUNNER_TEMP/alchemical/target/release/libalchemical.so"
+          wasm="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          sha256sum "$native" "$wasm"
+          lscpu
+          python3 --version
+          node --version
+          python3 ada/alchemical-068/native.py "$native" | tee "$RUNNER_TEMP/native-bench.json"
+          node ada/alchemical-068/portable.mjs "$wasm" | tee "$RUNNER_TEMP/wasm-bench.json"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json,sys,pathlib,statistics
+          p=pathlib.Path(sys.argv[1])
+          a,b=[json.loads((p/n).read_text()) for n in ('native-bench.json','wasm-bench.json')]
+          assert a['substrate']=='native_ctypes' and b['substrate']=='wasm_node'
+          assert a['digest']==b['digest']
+          for r in (a,b):
+              assert r['calls']==46440 and r['authority']=='HOLD'
+              s=sorted(r['samples_ns'])
+              assert len(s)==31 and min(s)>0 and statistics.median(s)==r['median_ns']
+              print(json.dumps(dict(substrate=r['substrate'],median_ns=s[15],min_ns=s[0],max_ns=s[-1],p95_ns=s[29],calls_per_second=r['calls']*1e9/s[15],binary_bytes=r['binary_bytes'],digest=r['digest'])))
+          print('BENCHMARK_PARITY=2879280')
+          PY
+          sha256sum "$RUNNER_TEMP/"{native-bench,wasm-bench}.json
+      - name: Direct Rust ABI benchmark
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-073/direct.rs)" = cffdd46eface5127436b312081b0e813aa6d3154
+          lib="$RUNNER_TEMP/alchemical/target/release"
+          rustc +1.85.1 --edition=2021 -C opt-level=3 ada/alchemical-073/direct.rs -L "native=$lib" -l dylib=alchemical -o "$RUNNER_TEMP/direct"
+          LD_LIBRARY_PATH="$lib" "$RUNNER_TEMP/direct" "$RUNNER_TEMP/direct-output.bin" | tee "$RUNNER_TEMP/direct.json"
+          echo "2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420  $RUNNER_TEMP/direct-output.bin" | sha256sum -c -
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import json,pathlib,statistics,sys
+          p=pathlib.Path(sys.argv[1])
+          d=json.loads((p/'direct.json').read_text())
+          assert d['substrate']=='native_rust_abi' and d['authority']=='HOLD' and d['calls']==46440
+          s=sorted(d['samples_ns'])
+          assert len(s)==31 and min(s)>0 and statistics.median(s)==d['median_ns'] and s[29]==d['p95_ns']
+          assert (p/'direct-output.bin').stat().st_size==185760
+          for name in ('native-bench.json','wasm-bench.json'):
+              r=json.loads((p/name).read_text())
+              assert r['digest']=='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420'
+              print(json.dumps({'reference':r['substrate'],'reference_median_ns':r['median_ns'],'direct_median_ns':d['median_ns'],'reference_over_direct':r['median_ns']/d['median_ns']}))
+          print('DIRECT_RUST_PARITY=1439640; AUTHORITY=HOLD')
+          PY
+          sha256sum "$RUNNER_TEMP/direct" "$RUNNER_TEMP/direct.json"

@@ -1,0 +1,85 @@
+name: Alchemical 067R retained anchor custody
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-067r-custody.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen inputs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          echo "5f6a4fc30abb672810b584dd4d55488e419db181425993b3cb90e28bebd267bb  ada/alchemical-054/browser.mjs" | sha256sum -c -
+          echo "2348080212f018caef221b838d17386003587b62d5b78b482545a939f2669265  ada/alchemical-054/probe.mjs" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/alchemical"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"
+      - name: Acquire portable compiler target
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup target add --toolchain 1.85.1 wasm32-unknown-unknown
+          rustc +1.85.1 -vV
+          node --version
+      - name: Build frozen kernel
+        working-directory: ${{ runner.temp }}/alchemical
+        run: cargo +1.85.1 build --offline --release --target wasm32-unknown-unknown --lib
+      - name: Execute portable ABI qualification
+        shell: bash
+        run: |
+          set -euxo pipefail
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          sha256sum "$binary"
+          node ada/alchemical-054/probe.mjs "$binary" | tee "$RUNNER_TEMP/wasm-result.json"
+          python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["checks"]==19894 and r["authority"]=="HOLD" and not r["imports"]' "$RUNNER_TEMP/wasm-result.json"
+      - name: Verify replay source and stage dependency
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-055/replay.mjs)" = 781d41073b8f2fc7f92b8b6990c229566e93722a
+          mkdir "$RUNNER_TEMP/replay"
+          cp ada/alchemical-055/replay.mjs ada/alchemical-054/browser.mjs "$RUNNER_TEMP/replay/"
+      - name: Execute exact compiled replay
+        working-directory: ${{ runner.temp }}/replay
+        shell: bash
+        run: |
+          set -euxo pipefail
+          binary="$RUNNER_TEMP/alchemical/target/wasm32-unknown-unknown/release/alchemical.wasm"
+          node replay.mjs "$binary" | tee result.json
+          echo "68a8c73faa08aaf505452e37dd3d60e01d94dd89d17dde016ed691a496a5b122  replay.jsonl" | sha256sum -c -
+          python3 -c 'import json; r=json.load(open("result.json")); assert r["rows"]==1082 and r["fields"]==56 and r["wasm"]=="PASS" and r["authority"]=="HOLD" and r["js_sha256"]==r["wasm_sha256"]; assert len(open("replay.jsonl","rb").read())==227299'
+      - name: Execute persistent recovery overlay
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-066/recovery.py)" = 0c10a67e80300466ab6eb0d602b57800e75428a1
+          /usr/bin/python3 -c 'import cryptography; print(cryptography.__version__)'
+          /usr/bin/python3 ada/alchemical-066/recovery.py "$RUNNER_TEMP/replay/replay.jsonl" | tee "$RUNNER_TEMP/recovery.json"
+          /usr/bin/python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["total"]==133 and r["counts"]["actual_sigkill"]==7 and r["counts"]["restart_reopen"]==7 and r["authority"]=="HOLD" and r["independent_custody"]=="UNVERIFIED"' "$RUNNER_TEMP/recovery.json"
+          sha256sum "$RUNNER_TEMP/recovery.json"
+      - name: Retrieve pinned retained anchor
+        shell: bash
+        run: |
+          set -euxo pipefail
+          git fetch --no-tags --depth=1 origin afc9510fa925861c86583f7131c61c2d19cfc527
+          git show afc9510fa925861c86583f7131c61c2d19cfc527:ada/alchemical-067/retained-anchor.json > "$RUNNER_TEMP/retained-anchor.json"
+          test "$(git hash-object "$RUNNER_TEMP/retained-anchor.json")" = 2b80dd4191b561834967c7e11611fd431e747c66
+      - name: Execute retained anchor challenge
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object ada/alchemical-067/custody.py)" = 632aaef8f2cdfc653a3e5f9da6bea6a8d32271d2
+          /usr/bin/python3 ada/alchemical-067/custody.py "$RUNNER_TEMP/replay/replay.jsonl" "$RUNNER_TEMP/retained-anchor.json" | tee "$RUNNER_TEMP/custody.log"
+          tail -n 1 "$RUNNER_TEMP/custody.log" > "$RUNNER_TEMP/custody.json"
+          /usr/bin/python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["terminal_match"]==1 and r["joint_rollback_rejections"]==7 and r["anchor_bit_rejections"]>0 and r["total"]==8+r["anchor_bit_rejections"] and r["authority"]=="HOLD" and r["independent_custody"]=="UNVERIFIED"' "$RUNNER_TEMP/custody.json"
+          sha256sum "$RUNNER_TEMP/custody.json"

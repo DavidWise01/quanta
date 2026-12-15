@@ -1,0 +1,47 @@
+name: Alchemical 060S runtime evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-060s-runtime.yml'
+      - 'ada/alchemical-052/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and unpack frozen capsule
+        shell: bash
+        run: |
+          set -euxo pipefail
+          echo "RUN_ID=$GITHUB_RUN_ID HEAD=$GITHUB_SHA"
+          base64 -d ada/alchemical-052/kernel.b64 > "$RUNNER_TEMP/kernel.tar.gz"
+          echo "8f2564587f292fae2c311a106d29ccd95b5277c499c1ffb8ceffbf2491935e05  $RUNNER_TEMP/kernel.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/alchemical"
+          tar -xzf "$RUNNER_TEMP/kernel.tar.gz" -C "$RUNNER_TEMP/alchemical"
+      - name: Compiler identity
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustc +1.85.1 -vV
+          cargo +1.85.1 -V
+          openssl version
+      - name: Native debug qualification
+        working-directory: ${{ runner.temp }}/alchemical
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cargo +1.85.1 test --offline --all-targets -- --nocapture 2>&1 | tee "$RUNNER_TEMP/alchemical-debug.log"
+          sha256sum "$RUNNER_TEMP/alchemical-debug.log"
+      - name: Native release qualification
+        working-directory: ${{ runner.temp }}/alchemical
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cargo +1.85.1 test --offline --release --all-targets -- --nocapture 2>&1 | tee "$RUNNER_TEMP/alchemical-release.log"
+          sha256sum "$RUNNER_TEMP/alchemical-release.log"

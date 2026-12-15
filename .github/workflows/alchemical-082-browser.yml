@@ -1,0 +1,77 @@
+name: Alchemical 082 automatic binary admission
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/alchemical-082-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage published source and binary
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir "$RUNNER_TEMP/chamber"
+          git fetch --no-tags origin 58c0844fb1d808a67639a6a68daedd6d40af741e 0095c0153fbdfc474cb1a5da9f66c5f3821d4686
+          git show 58c0844fb1d808a67639a6a68daedd6d40af741e:ada/alchemical-080/index.html > "$RUNNER_TEMP/chamber/index.html"
+          git show 0095c0153fbdfc474cb1a5da9f66c5f3821d4686:ada/alchemical-080/kernel.b64 > "$RUNNER_TEMP/chamber/kernel.b64"
+          test "$(git hash-object "$RUNNER_TEMP/chamber/index.html")" = f6272a0d23d54d8c2171d8af6da10967c51f477d
+          test "$(git hash-object "$RUNNER_TEMP/chamber/kernel.b64")" = 94fc923b24bc6afde469cd932919331aa009a0a3
+          base64 -d "$RUNNER_TEMP/chamber/kernel.b64" > "$RUNNER_TEMP/chamber/alchemical.wasm"
+          echo "a0f3e90493b0ec25fcbbb19ac46be008be0f041c6e9b33d4d947710b0404654f  $RUNNER_TEMP/chamber/alchemical.wasm" | sha256sum -c -
+      - name: Acquire Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-venv"
+          "$RUNNER_TEMP/browser-venv/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Test automatic admission and publication faults
+        shell: bash
+        run: |
+          set -euxo pipefail
+          "$RUNNER_TEMP/browser-venv/bin/python" - <<'PY'
+          import os,pathlib,threading,http.server,functools,json,base64
+          from playwright.sync_api import sync_playwright
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'chamber'
+          encoded=(root/'kernel.b64').read_text()
+          binary=bytearray(base64.b64decode(encoded)); binary[100]^=1
+          corrupted=base64.b64encode(binary).decode()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          url=f'http://127.0.0.1:{server.server_port}/'
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page()
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto(url)
+              page.wait_for_function("document.querySelector('#status').textContent.includes('Published binary admitted')")
+              assert page.locator('#file').evaluate('(e)=>e.files.length')==0
+              for _ in range(16):
+                  page.locator('#run').click()
+                  page.wait_for_function("document.querySelector('#status').textContent.includes('Canonical fingerprint MATCH') && !document.querySelector('#run').disabled")
+                  assert json.loads(page.locator('#result').inner_text())==dict(calls=46440,digest='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420',linearBytes=1114112,outputBytes=185760,authority='HOLD')
+              for code,body,expected in [(404,'','publication unavailable'),(200,corrupted,'binary fingerprint'),(200,encoded[:100],'invalid publication encoding'),(200,'!'*28852,'invalid publication encoding')]:
+                  page.route('**/kernel.b64',lambda route:route.fulfill(status=code,body=body,content_type='text/plain'))
+                  page.locator('#published').click()
+                  page.wait_for_function("(s)=>document.querySelector('#status').textContent.includes('Rejected: '+s)",arg=expected)
+                  assert page.locator('#run').is_disabled()
+                  assert page.locator('#result').inner_text()=='No observations yet.'
+                  page.unroute('**/kernel.b64')
+              page.locator('#published').click()
+              page.wait_for_function("document.querySelector('#status').textContent.includes('Published binary admitted')")
+              page.locator('#run').click()
+              page.wait_for_function("document.querySelector('#status').textContent.includes('Canonical fingerprint MATCH') && !document.querySelector('#run').disabled")
+              assert json.loads(page.locator('#result').inner_text())['digest']=='2613119fa9a798909408a30947fdfdd1014b46c8613fc1d5d97b90d871a04420'
+              assert not errors,errors
+              print('AUTO_ADMISSION_CALLS=789480; FAULT_REJECTIONS=4; RECOVERY=PASS; AUTHORITY=HOLD')
+              browser.close()
+          server.shutdown()
+          PY
